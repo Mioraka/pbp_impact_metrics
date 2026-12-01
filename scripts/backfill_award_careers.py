@@ -3,9 +3,12 @@
 import argparse
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from functools import partial
+import gzip
+import hashlib
 import json
 from pathlib import Path
 import re
+from urllib.parse import urlencode
 
 import pandas as pd
 
@@ -13,8 +16,10 @@ from build_advanced_master import (
     ApiClient, LEAGUE_ENDPOINT, STATUS_FIELDS, calculate_metric, extract_totals_row,
     fetch_player_metrics, read_metric_definitions,
 )
+from pull_on_off_volume import API as VOLUME_ENDPOINT
 from pull_on_off_volume import STATS as VOLUME_STATS
-from pull_on_off_volume import get_payload as get_volume_payload, norm_name
+from pull_on_off_volume import cache_path, get_payload as get_volume_payload, norm_name
+from pull_on_off_volume import validate_payload as validate_volume
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / 'data'
@@ -40,6 +45,25 @@ def cache_volume(season):
 
 def fetch_volume(cache, season, task):
     season_type, team_id, stat = task
+    # The first run cached these same API responses in ApiClient's gzip format.
+    # Import them into the shared volume cache before considering a network pull.
+    query = urlencode(dict(Season=season, SeasonType=season_type, TeamId=team_id, Stat=stat))
+    digest = hashlib.sha256(f'{VOLUME_ENDPOINT}?{query}'.encode()).hexdigest()
+    old_path = cache.parent / f'{digest}.json.gz'
+    season_cache = cache if season_type == 'Regular Season' else cache / season_type
+    new_path = cache_path(season_cache, season, str(team_id), stat)
+    if old_path.is_file() and not new_path.exists():
+        try:
+            with gzip.open(old_path, 'rt', encoding='utf-8') as source:
+                saved = json.load(source)['payload']
+            validate_volume(saved)
+        except (OSError, EOFError, KeyError, TypeError, ValueError):
+            pass
+        else:
+            new_path.parent.mkdir(parents=True, exist_ok=True)
+            temporary = new_path.with_suffix('.tmp')
+            temporary.write_text(json.dumps(saved), encoding='utf-8')
+            temporary.replace(new_path)
     payload, _, _ = get_volume_payload(
         season, str(team_id), stat, timeout=35, attempts=3, cache=cache,
         wait_seconds=3, season_type=season_type,
