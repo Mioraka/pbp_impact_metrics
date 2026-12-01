@@ -219,6 +219,15 @@ def load_player_list(path: Path) -> tuple[list[str], list[dict[str, str]]]:
     return fields, rows
 
 
+def fetch_player_metrics(client: ApiClient, season: str, team_id: str | int,
+                         player_id: str | int, expected: set[str],
+                         season_type: str = SEASON_TYPE) -> list[dict]:
+    params = {"Season": season, "SeasonType": season_type, "TeamId": team_id, "PlayerId": player_id}
+    validate = lambda body: validate_player_payload(body, expected)
+    body, _ = client.get_json("player", PLAYER_ENDPOINT, params, validate)
+    return validate(body)
+
+
 def extract_players(client: ApiClient, player_list: Path, metrics: list[dict[str, str]], output: Path,
                     workers: int, batch_size: int, batch_delay: float) -> list[dict[str, str]]:
     source_fields, source_rows = load_player_list(player_list)
@@ -231,10 +240,7 @@ def extract_players(client: ApiClient, player_list: Path, metrics: list[dict[str
 
     def fetch(key):
         season, team_id, player_id = key
-        params = {"Season": season, "SeasonType": SEASON_TYPE, "TeamId": team_id, "PlayerId": player_id}
-        validate = lambda body: validate_player_payload(body, expected)
-        body, _ = client.get_json("player", PLAYER_ENDPOINT, params, validate)
-        return key, validate_player_payload(body, expected)
+        return key, fetch_player_metrics(client, season, team_id, player_id, expected)
 
     fetched = {}
     for start in range(0, len(keys), batch_size):

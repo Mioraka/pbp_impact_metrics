@@ -70,8 +70,9 @@ def cache_path(cache: Path, season: str, team: str, stat: str) -> Path:
 
 
 def get_payload(season: str, team: str, stat: str, timeout: int, attempts: int,
-                cache: Path, wait_seconds: float):
-    saved = cache_path(cache, season, team, stat)
+                cache: Path, wait_seconds: float, season_type: str = "Regular Season"):
+    season_cache = cache if season_type == "Regular Season" else cache / season_type
+    saved = cache_path(season_cache, season, team, stat)
     if saved.exists():
         try:
             payload = json.loads(saved.read_text(encoding="utf-8"))
@@ -80,7 +81,7 @@ def get_payload(season: str, team: str, stat: str, timeout: int, attempts: int,
         except (OSError, ValueError, json.JSONDecodeError):
             saved.unlink(missing_ok=True)
 
-    params = urlencode({"Season": season, "SeasonType": "Regular Season", "TeamId": team, "Stat": stat})
+    params = urlencode({"Season": season, "SeasonType": season_type, "TeamId": team, "Stat": stat})
     url = f"{API}?{params}"
     last_error = ""
     for attempt in range(1, attempts + 1):
