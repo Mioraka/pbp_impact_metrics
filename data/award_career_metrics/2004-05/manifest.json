@@ -1,0 +1,8 @@
+{
+  "season": "2004-05",
+  "expected_stints": 177,
+  "completed_stints": 177,
+  "expected_metrics": 105,
+  "failed_requests": 0,
+  "failures": []
+}
