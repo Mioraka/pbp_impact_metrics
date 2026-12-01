@@ -1,0 +1,218 @@
+[
+  {
+    "season": "2000-01",
+    "expected_stints": 179,
+    "completed_stints": 179,
+    "expected_metrics": 105,
+    "failed_requests": 0,
+    "failures": []
+  },
+  {
+    "season": "2001-02",
+    "expected_stints": 171,
+    "completed_stints": 171,
+    "expected_metrics": 105,
+    "failed_requests": 0,
+    "failures": []
+  },
+  {
+    "season": "2002-03",
+    "expected_stints": 172,
+    "completed_stints": 172,
+    "expected_metrics": 105,
+    "failed_requests": 0,
+    "failures": []
+  },
+  {
+    "season": "2003-04",
+    "expected_stints": 175,
+    "completed_stints": 175,
+    "expected_metrics": 105,
+    "failed_requests": 0,
+    "failures": []
+  },
+  {
+    "season": "2004-05",
+    "expected_stints": 177,
+    "completed_stints": 177,
+    "expected_metrics": 105,
+    "failed_requests": 0,
+    "failures": []
+  },
+  {
+    "season": "2005-06",
+    "expected_stints": 165,
+    "completed_stints": 165,
+    "expected_metrics": 105,
+    "failed_requests": 0,
+    "failures": []
+  },
+  {
+    "season": "2006-07",
+    "expected_stints": 166,
+    "completed_stints": 166,
+    "expected_metrics": 105,
+    "failed_requests": 0,
+    "failures": []
+  },
+  {
+    "season": "2007-08",
+    "expected_stints": 179,
+    "completed_stints": 179,
+    "expected_metrics": 105,
+    "failed_requests": 0,
+    "failures": []
+  },
+  {
+    "season": "2008-09",
+    "expected_stints": 172,
+    "completed_stints": 172,
+    "expected_metrics": 105,
+    "failed_requests": 0,
+    "failures": []
+  },
+  {
+    "season": "2009-10",
+    "expected_stints": 181,
+    "completed_stints": 181,
+    "expected_metrics": 105,
+    "failed_requests": 0,
+    "failures": []
+  },
+  {
+    "season": "2010-11",
+    "expected_stints": 188,
+    "completed_stints": 188,
+    "expected_metrics": 105,
+    "failed_requests": 0,
+    "failures": []
+  },
+  {
+    "season": "2011-12",
+    "expected_stints": 181,
+    "completed_stints": 181,
+    "expected_metrics": 105,
+    "failed_requests": 0,
+    "failures": []
+  },
+  {
+    "season": "2012-13",
+    "expected_stints": 175,
+    "completed_stints": 175,
+    "expected_metrics": 105,
+    "failed_requests": 0,
+    "failures": []
+  },
+  {
+    "season": "2013-14",
+    "expected_stints": 171,
+    "completed_stints": 171,
+    "expected_metrics": 105,
+    "failed_requests": 0,
+    "failures": []
+  },
+  {
+    "season": "2014-15",
+    "expected_stints": 170,
+    "completed_stints": 170,
+    "expected_metrics": 105,
+    "failed_requests": 0,
+    "failures": []
+  },
+  {
+    "season": "2015-16",
+    "expected_stints": 165,
+    "completed_stints": 165,
+    "expected_metrics": 105,
+    "failed_requests": 0,
+    "failures": []
+  },
+  {
+    "season": "2016-17",
+    "expected_stints": 163,
+    "completed_stints": 163,
+    "expected_metrics": 105,
+    "failed_requests": 0,
+    "failures": []
+  },
+  {
+    "season": "2017-18",
+    "expected_stints": 170,
+    "completed_stints": 170,
+    "expected_metrics": 105,
+    "failed_requests": 0,
+    "failures": []
+  },
+  {
+    "season": "2018-19",
+    "expected_stints": 161,
+    "completed_stints": 161,
+    "expected_metrics": 105,
+    "failed_requests": 0,
+    "failures": []
+  },
+  {
+    "season": "2019-20",
+    "expected_stints": 160,
+    "completed_stints": 160,
+    "expected_metrics": 105,
+    "failed_requests": 0,
+    "failures": []
+  },
+  {
+    "season": "2020-21",
+    "expected_stints": 175,
+    "completed_stints": 175,
+    "expected_metrics": 105,
+    "failed_requests": 0,
+    "failures": []
+  },
+  {
+    "season": "2021-22",
+    "expected_stints": 182,
+    "completed_stints": 182,
+    "expected_metrics": 105,
+    "failed_requests": 0,
+    "failures": []
+  },
+  {
+    "season": "2022-23",
+    "expected_stints": 171,
+    "completed_stints": 171,
+    "expected_metrics": 105,
+    "failed_requests": 0,
+    "failures": []
+  },
+  {
+    "season": "2023-24",
+    "expected_stints": 164,
+    "completed_stints": 164,
+    "expected_metrics": 105,
+    "failed_requests": 0,
+    "failures": []
+  },
+  {
+    "season": "2024-25",
+    "expected_stints": 161,
+    "completed_stints": 161,
+    "expected_metrics": 105,
+    "failed_requests": 0,
+    "failures": []
+  },
+  {
+    "season": "2025-26",
+    "expected_stints": 150,
+    "completed_stints": 150,
+    "expected_metrics": 105,
+    "failed_requests": 0,
+    "failures": []
+  },
+  {
+    "season": "2026-27",
+    "expected_stints": 85,
+    "completed_stints": 85,
+    "expected_metrics": 105,
+    "failed_requests": 0,
+    "failures": []
+  }
+]
