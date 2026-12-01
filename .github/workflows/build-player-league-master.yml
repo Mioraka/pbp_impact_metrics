@@ -6,14 +6,6 @@ on:
     # Toronto 07:00 is 11:00 UTC in summer and 12:00 UTC in winter.
     - cron: '0 11 * * *'
     - cron: '0 12 * * *'
-  push:
-    branches: [main]
-    paths:
-      - 'scripts/**'
-      - 'tests/**'
-      - 'data/player_list.csv'
-      - 'data/metric_definitions.csv'
-      - '.github/workflows/build-player-league-master.yml'
 
 concurrency:
   group: pbp-player-league-master
