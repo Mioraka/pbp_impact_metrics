@@ -1,0 +1,132 @@
+name: Backfill NBA award recipients' career PBP metrics
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/backfill-award-careers.yml
+      - scripts/backfill_award_careers.py
+      - data/career_backfill/**
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: award-career-pbp-backfill
+  cancel-in-progress: false
+
+jobs:
+  seasons:
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        season:
+          - '2000-01'
+          - '2001-02'
+          - '2002-03'
+          - '2003-04'
+          - '2004-05'
+          - '2005-06'
+          - '2006-07'
+          - '2007-08'
+          - '2008-09'
+          - '2009-10'
+          - '2010-11'
+          - '2011-12'
+          - '2012-13'
+          - '2013-14'
+          - '2014-15'
+          - '2015-16'
+          - '2016-17'
+          - '2017-18'
+          - '2018-19'
+          - '2019-20'
+          - '2020-21'
+          - '2021-22'
+          - '2022-23'
+          - '2023-24'
+          - '2024-25'
+          - '2025-26'
+          - '2026-27'
+    name: Career backfill ${{ matrix.season }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 140
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements.txt pandas pyarrow
+      - uses: actions/cache/restore@v4
+        with:
+          path: .cache/career-backfill
+          key: career-pbp-v1-${{ matrix.season }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            career-pbp-v1-${{ matrix.season }}-
+      - name: Retrieve and validate season
+        run: python -u scripts/backfill_award_careers.py --season '${{ matrix.season }}' --output 'results/${{ matrix.season }}'
+      - name: Checkpoint validated responses
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: .cache/career-backfill
+          key: career-pbp-v1-${{ matrix.season }}-${{ github.run_id }}-${{ github.run_attempt }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: award-career-${{ matrix.season }}
+          path: results/${{ matrix.season }}
+          overwrite: true
+          if-no-files-found: warn
+          retention-days: 30
+
+  publish:
+    runs-on: ubuntu-latest
+    needs: seasons
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: award-career-20*
+          path: staged
+      - name: Verify and publish complete historical backfill
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          import shutil
+          staged = Path('staged')
+          target = Path('data/award_career_metrics')
+          all_seasons = []
+          for year in range(2000, 2027):
+              season = f'{year}-{(year + 1) % 100:02}'
+              folder = staged / f'award-career-{season}'
+              manifest = json.loads((folder / 'manifest.json').read_text())
+              assert manifest['season'] == season and not manifest['failed_requests']
+              assert manifest['expected_stints'] == manifest['completed_stints'] > 0
+              destination = target / season
+              destination.mkdir(parents=True, exist_ok=True)
+              for name in ('player_on_off.parquet', 'league_metrics.parquet', 'team_metrics.parquet', 'manifest.json'):
+                  shutil.copy2(folder / name, destination / name)
+              all_seasons.append(manifest)
+          (target / 'manifest.json').write_text(json.dumps(all_seasons, indent=2) + '\n')
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add data/award_career_metrics
+          if ! git diff --cached --quiet; then
+            git commit -m 'Publish NBA award recipients career PBP archive [skip ci]'
+            for attempt in 1 2 3 4 5; do
+              git pull --rebase origin main
+              if git push origin HEAD:main; then
+                exit 0
+              fi
+            done
+            exit 1
+          fi
