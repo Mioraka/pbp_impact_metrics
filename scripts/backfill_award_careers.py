@@ -10,12 +10,11 @@ import re
 import pandas as pd
 
 from build_advanced_master import (
-    ApiClient, LEAGUE_ENDPOINT, PLAYER_ENDPOINT, STATUS_FIELDS, calculate_metric,
-    extract_totals_row, read_metric_definitions, validate_player_payload,
+    ApiClient, LEAGUE_ENDPOINT, STATUS_FIELDS, calculate_metric, extract_totals_row,
+    fetch_player_metrics, read_metric_definitions,
 )
-from pull_on_off_volume import API as VOLUME_ENDPOINT
 from pull_on_off_volume import STATS as VOLUME_STATS
-from pull_on_off_volume import norm_name, validate_payload as validate_volume
+from pull_on_off_volume import get_payload as get_volume_payload, norm_name
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / 'data'
@@ -39,10 +38,12 @@ def cache_volume(season):
     return by_key
 
 
-def fetch_volume(client, season, task):
+def fetch_volume(cache, season, task):
     season_type, team_id, stat = task
-    params = dict(Season=season, SeasonType=season_type, TeamId=team_id, Stat=stat)
-    payload, _ = client.get_json('volume', VOLUME_ENDPOINT, params, validate_volume)
+    payload, _, _ = get_volume_payload(
+        season, str(team_id), stat, timeout=35, attempts=3, cache=cache,
+        wait_seconds=3, season_type=season_type,
+    )
     return {
         (season_type, team_id, name_key(row['Name'])): row for row in payload['results']
     }
@@ -50,11 +51,9 @@ def fetch_volume(client, season, task):
 
 def fetch_player(client, expected, key):
     season, season_type, player_id, team_id = key
-    params = dict(Season=season, SeasonType=season_type, TeamId=team_id, PlayerId=player_id)
-    validate = partial(validate_player_payload, expected_metrics=expected)
-    payload, _ = client.get_json('player', PLAYER_ENDPOINT, params, validate)
+    payload = fetch_player_metrics(client, season, team_id, player_id, expected, season_type)
     return {row['Stat']: {status: float(row[status]) for status in STATUS_FIELDS}
-            for row in validate(payload)}
+            for row in payload}
 
 
 def validate_context(payload):
@@ -205,7 +204,7 @@ def build(season, output, workers, cache, rounds):
     jobs = [
         ('context', context_keys, partial(fetch_context, client, season), context),
         ('player', player_keys, partial(fetch_player, client, expected), players),
-        ('volume', missing_volume, partial(fetch_volume, client, season), volume_results),
+        ('volume', missing_volume, partial(fetch_volume, cache / 'volume', season), volume_results),
     ]
     for attempt in range(rounds):
         for category, keys, function, results in jobs:
