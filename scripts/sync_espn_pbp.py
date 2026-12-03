@@ -14,7 +14,10 @@ from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 from zoneinfo import ZoneInfo
 
+import pandas as pd
 import pyarrow.parquet as pq
+
+from espn_shot_mix import SHOT_MIX_FILENAME, summarize_season, write_shot_mix
 
 UPSTREAM = (
     "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_nba_pbp"
@@ -68,7 +71,7 @@ def scoreboard(day, year):
     if not isinstance(payload.get("events"), list):
         raise ValueError(f"Invalid ESPN scoreboard for {day}")
     return {
-        int(event["id"]): day
+        int(event["id"]): (day, event["season"]["type"])
         for event in payload["events"]
         if event["season"]["year"] == year
         and event["season"]["type"] in {2, 3, 5}
@@ -77,14 +80,17 @@ def scoreboard(day, year):
 
 
 def game_plays(item):
-    game, day = item
+    game, (day, season_type) = item
     summary = download(f"{ESPN}/summary?event={game}")
     plays = summary.get("plays")
     if not plays:
         raise ValueError(f"Completed ESPN game {game} has no plays")
     if int(summary["header"]["id"]) != game:
         raise ValueError(f"ESPN returned the wrong game for {game}")
-    return {"game_id": game, "game_date": day.isoformat(), "plays": plays}
+    return {
+        "game_id": game, "game_date": day.isoformat(), "season_type": season_type,
+        "plays": plays,
+    }
 
 
 def write_tail(output, today, year, bulk_games, bulk_through):
@@ -95,11 +101,11 @@ def write_tail(output, today, year, bulk_games, bulk_through):
         days = (start + timedelta(days=i) for i in range((end - start).days + 1))
         for games in pool.map(lambda day: scoreboard(day, year), days):
             live_games.update(games)
-        pending = sorted((game, day) for game, day in live_games.items() if game not in bulk_games)
+        pending = sorted((game, details) for game, details in live_games.items() if game not in bulk_games)
         records = list(pool.map(game_plays, pending))
     path = output / f"live_games_{year}.json.gz"
     path.write_bytes(gzip.compress(json.dumps(records, separators=(",", ":")).encode(), mtime=0))
-    through = max((day for _, day in pending), default=bulk_through)
+    through = max((day for _, (day, _) in pending), default=bulk_through)
     print(f"ESPN supplement: {len(records)} completed games through {through}")
     return path, len(records), through
 
@@ -145,6 +151,34 @@ def publish(repository, paths, assets):
             raise ValueError(f"Missing or incomplete release asset {path.name}")
 
 
+def build_shot_mix(output, year, current_path, supplement, assets):
+    previous_asset = (assets or {}).get(SHOT_MIX_FILENAME)
+    previous = None
+    if previous_asset:
+        previous_path = output / "previous_shot_mix.csv"
+        download(f"{previous_asset['browser_download_url']}?asset={previous_asset['id']}", previous_path)
+        previous = pd.read_csv(previous_path, keep_default_na=False, na_values=[""])
+        previous = previous[previous.season_end_year < year]
+
+    historical = [previous] if previous is not None and not previous.empty else []
+    existing_years = set(previous.season_end_year) if previous is not None else set()
+    historical_years = set(range(FIRST_SEASON, year))
+
+    def rebuild(season):
+        path = output / season_name(season)
+        if not path.exists():
+            release_asset = (assets or {}).get(path.name)
+            url = release_asset["browser_download_url"] if release_asset else f"{UPSTREAM}/{path.name}"
+            download(url, path)
+        return summarize_season(season, path)
+
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        historical.extend(pool.map(rebuild, sorted(historical_years - existing_years)))
+    current = summarize_season(year, current_path, supplement)
+    path = output / SHOT_MIX_FILENAME
+    write_shot_mix(path, historical, current, historical_years)
+    return path
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=Path(".cache/espn-pbp"))
@@ -166,6 +200,7 @@ def main():
     with ThreadPoolExecutor(max_workers=6) as pool:
         historical_paths = list(pool.map(lambda season: get_season(output, season, args.reuse)[0], archived))
     bulk_games, first_day, last_day = set(), None, None
+    current = None
     current_paths = []
     try:
         current, bulk_games, first_day, last_day = get_season(output, year, args.reuse)
@@ -185,8 +220,9 @@ def main():
         "completed_games_in_both_files": len(bulk_games) + added,
         "latest_game": str(supplemental_through) if supplemental_through else None,
     }, indent=2) + "\n")
+    shot_mix = build_shot_mix(output, year, current, live, assets)
     if args.repository:
-        publish(args.repository, [*historical_paths, *current_paths, live, manifest], assets)
+        publish(args.repository, [*historical_paths, *current_paths, live, shot_mix, manifest], assets)
 
 
 if __name__ == "__main__":
