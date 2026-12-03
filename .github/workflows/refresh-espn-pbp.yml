@@ -1,0 +1,33 @@
+name: Refresh ESPN NBA play-by-play
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/refresh-espn-pbp.yml'
+      - 'scripts/sync_espn_pbp.py'
+  schedule:
+    - cron: '23 15 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: espn-nba-play-by-play
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install pyarrow
+      - name: Publish ESPN play-by-play archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python -u scripts/sync_espn_pbp.py --repository "$GITHUB_REPOSITORY" --output "$RUNNER_TEMP/espn-pbp"
