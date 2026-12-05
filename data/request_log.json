@@ -2,11 +2,11 @@
   "requests": [
     {
       "kind": "player",
-      "url": "https://api.pbpstats.com/get-on-off/nba/team?Season=2026-27&SeasonType=Regular+Season&TeamId=1610612747&PlayerId=1629029",
+      "url": "https://api.pbpstats.com/get-on-off/nba/team?Season=2026-27&SeasonType=Regular+Season&TeamId=1610612743&PlayerId=203999",
       "status": 200,
       "attempts": 1,
-      "seconds": 4.207,
-      "retrieved_at_utc": "2026-12-04T20:17:44+00:00",
+      "seconds": 3.354,
+      "retrieved_at_utc": "2026-12-05T19:51:21+00:00",
       "error": ""
     },
     {
@@ -14,35 +14,8 @@
       "url": "https://api.pbpstats.com/get-on-off/nba/team?Season=2026-27&SeasonType=Regular+Season&TeamId=1610612737&PlayerId=1630700",
       "status": 200,
       "attempts": 1,
-      "seconds": 4.248,
-      "retrieved_at_utc": "2026-12-04T20:17:44+00:00",
-      "error": ""
-    },
-    {
-      "kind": "player",
-      "url": "https://api.pbpstats.com/get-on-off/nba/team?Season=2026-27&SeasonType=Regular+Season&TeamId=1610612738&PlayerId=1628369",
-      "status": 200,
-      "attempts": 1,
-      "seconds": 8.165,
-      "retrieved_at_utc": "2026-12-04T20:17:48+00:00",
-      "error": ""
-    },
-    {
-      "kind": "player",
-      "url": "https://api.pbpstats.com/get-on-off/nba/team?Season=2026-27&SeasonType=Regular+Season&TeamId=1610612743&PlayerId=203999",
-      "status": 200,
-      "attempts": 3,
-      "seconds": 8.338,
-      "retrieved_at_utc": "2026-12-04T20:17:48+00:00",
-      "error": ""
-    },
-    {
-      "kind": "player",
-      "url": "https://api.pbpstats.com/get-on-off/nba/team?Season=2026-27&SeasonType=Regular+Season&TeamId=1610612737&PlayerId=1630552",
-      "status": 200,
-      "attempts": 1,
-      "seconds": 8.357,
-      "retrieved_at_utc": "2026-12-04T20:17:48+00:00",
+      "seconds": 3.363,
+      "retrieved_at_utc": "2026-12-05T19:51:21+00:00",
       "error": ""
     },
     {
@@ -50,17 +23,44 @@
       "url": "https://api.pbpstats.com/get-on-off/nba/team?Season=2026-27&SeasonType=Regular+Season&TeamId=1610612743&PlayerId=1627750",
       "status": 200,
       "attempts": 1,
-      "seconds": 10.99,
-      "retrieved_at_utc": "2026-12-04T20:17:51+00:00",
+      "seconds": 3.432,
+      "retrieved_at_utc": "2026-12-05T19:51:21+00:00",
       "error": ""
     },
     {
       "kind": "player",
       "url": "https://api.pbpstats.com/get-on-off/nba/team?Season=2026-27&SeasonType=Regular+Season&TeamId=1610612745&PlayerId=201142",
       "status": 200,
+      "attempts": 3,
+      "seconds": 6.342,
+      "retrieved_at_utc": "2026-12-05T19:51:24+00:00",
+      "error": ""
+    },
+    {
+      "kind": "player",
+      "url": "https://api.pbpstats.com/get-on-off/nba/team?Season=2026-27&SeasonType=Regular+Season&TeamId=1610612737&PlayerId=1630552",
+      "status": 200,
       "attempts": 1,
-      "seconds": 10.991,
-      "retrieved_at_utc": "2026-12-04T20:17:51+00:00",
+      "seconds": 6.654,
+      "retrieved_at_utc": "2026-12-05T19:51:24+00:00",
+      "error": ""
+    },
+    {
+      "kind": "player",
+      "url": "https://api.pbpstats.com/get-on-off/nba/team?Season=2026-27&SeasonType=Regular+Season&TeamId=1610612738&PlayerId=1628369",
+      "status": 200,
+      "attempts": 1,
+      "seconds": 6.655,
+      "retrieved_at_utc": "2026-12-05T19:51:24+00:00",
+      "error": ""
+    },
+    {
+      "kind": "player",
+      "url": "https://api.pbpstats.com/get-on-off/nba/team?Season=2026-27&SeasonType=Regular+Season&TeamId=1610612747&PlayerId=1629029",
+      "status": 200,
+      "attempts": 1,
+      "seconds": 6.649,
+      "retrieved_at_utc": "2026-12-05T19:51:24+00:00",
       "error": ""
     },
     {
@@ -68,8 +68,8 @@
       "url": "https://api.pbpstats.com/get-on-off/nba/team?Season=2026-27&SeasonType=Regular+Season&TeamId=1610612738&PlayerId=1628401",
       "status": 200,
       "attempts": 4,
-      "seconds": 16.56,
-      "retrieved_at_utc": "2026-12-04T20:17:57+00:00",
+      "seconds": 10.033,
+      "retrieved_at_utc": "2026-12-05T19:51:27+00:00",
       "error": ""
     },
     {
@@ -77,44 +77,44 @@
       "url": "https://api.pbpstats.com/get-on-off/nba/team?Season=2026-27&SeasonType=Regular+Season&TeamId=1610612739&PlayerId=1628378",
       "status": 200,
       "attempts": 5,
-      "seconds": 19.839,
-      "retrieved_at_utc": "2026-12-04T20:18:00+00:00",
+      "seconds": 19.303,
+      "retrieved_at_utc": "2026-12-05T19:51:37+00:00",
       "error": ""
     },
     {
       "kind": "player",
-      "url": "https://api.pbpstats.com/get-on-off/nba/team?Season=2026-27&SeasonType=Regular+Season&TeamId=1610612759&PlayerId=1641705",
+      "url": "https://api.pbpstats.com/get-on-off/nba/team?Season=2026-27&SeasonType=Regular+Season&TeamId=1610612755&PlayerId=1627759",
       "status": 200,
       "attempts": 1,
-      "seconds": 2.078,
-      "retrieved_at_utc": "2026-12-04T20:18:03+00:00",
+      "seconds": 2.123,
+      "retrieved_at_utc": "2026-12-05T19:51:40+00:00",
       "error": ""
     },
     {
       "kind": "player",
-      "url": "https://api.pbpstats.com/get-on-off/nba/team?Season=2026-27&SeasonType=Regular+Season&TeamId=1610612760&PlayerId=1628983",
+      "url": "https://api.pbpstats.com/get-on-off/nba/team?Season=2026-27&SeasonType=Regular+Season&TeamId=1610612750&PlayerId=203497",
       "status": 200,
       "attempts": 1,
-      "seconds": 5.368,
-      "retrieved_at_utc": "2026-12-04T20:18:06+00:00",
+      "seconds": 2.133,
+      "retrieved_at_utc": "2026-12-05T19:51:40+00:00",
+      "error": ""
+    },
+    {
+      "kind": "player",
+      "url": "https://api.pbpstats.com/get-on-off/nba/team?Season=2026-27&SeasonType=Regular+Season&TeamId=1610612752&PlayerId=1628973",
+      "status": 200,
+      "attempts": 3,
+      "seconds": 6.153,
+      "retrieved_at_utc": "2026-12-05T19:51:44+00:00",
       "error": ""
     },
     {
       "kind": "player",
       "url": "https://api.pbpstats.com/get-on-off/nba/team?Season=2026-27&SeasonType=Regular+Season&TeamId=1610612752&PlayerId=1628384",
       "status": 200,
-      "attempts": 3,
-      "seconds": 10.038,
-      "retrieved_at_utc": "2026-12-04T20:18:11+00:00",
-      "error": ""
-    },
-    {
-      "kind": "player",
-      "url": "https://api.pbpstats.com/get-on-off/nba/team?Season=2026-27&SeasonType=Regular+Season&TeamId=1610612750&PlayerId=1630163",
-      "status": 200,
       "attempts": 4,
-      "seconds": 13.86,
-      "retrieved_at_utc": "2026-12-04T20:18:15+00:00",
+      "seconds": 9.85,
+      "retrieved_at_utc": "2026-12-05T19:51:48+00:00",
       "error": ""
     },
     {
@@ -122,35 +122,17 @@
       "url": "https://api.pbpstats.com/get-on-off/nba/team?Season=2026-27&SeasonType=Regular+Season&TeamId=1610612748&PlayerId=1628389",
       "status": 200,
       "attempts": 5,
-      "seconds": 21.372,
-      "retrieved_at_utc": "2026-12-04T20:18:22+00:00",
+      "seconds": 17.941,
+      "retrieved_at_utc": "2026-12-05T19:51:56+00:00",
       "error": ""
     },
     {
       "kind": "player",
-      "url": "https://api.pbpstats.com/get-on-off/nba/team?Season=2026-27&SeasonType=Regular+Season&TeamId=1610612755&PlayerId=1627759",
+      "url": "https://api.pbpstats.com/get-on-off/nba/team?Season=2026-27&SeasonType=Regular+Season&TeamId=1610612750&PlayerId=1630163",
       "status": 200,
       "attempts": 5,
-      "seconds": 21.5,
-      "retrieved_at_utc": "2026-12-04T20:18:22+00:00",
-      "error": ""
-    },
-    {
-      "kind": "player",
-      "url": "https://api.pbpstats.com/get-on-off/nba/team?Season=2026-27&SeasonType=Regular+Season&TeamId=1610612752&PlayerId=1628973",
-      "status": 200,
-      "attempts": 6,
-      "seconds": 37.9,
-      "retrieved_at_utc": "2026-12-04T20:18:39+00:00",
-      "error": ""
-    },
-    {
-      "kind": "player",
-      "url": "https://api.pbpstats.com/get-on-off/nba/team?Season=2026-27&SeasonType=Regular+Season&TeamId=1610612750&PlayerId=203497",
-      "status": 200,
-      "attempts": 6,
-      "seconds": 37.987,
-      "retrieved_at_utc": "2026-12-04T20:18:39+00:00",
+      "seconds": 18.497,
+      "retrieved_at_utc": "2026-12-05T19:51:56+00:00",
       "error": ""
     },
     {
@@ -158,8 +140,26 @@
       "url": "https://api.pbpstats.com/get-on-off/nba/team?Season=2026-27&SeasonType=Regular+Season&TeamId=1610612755&PlayerId=1630178",
       "status": 200,
       "attempts": 6,
-      "seconds": 38.85,
-      "retrieved_at_utc": "2026-12-04T20:18:40+00:00",
+      "seconds": 37.089,
+      "retrieved_at_utc": "2026-12-05T19:52:15+00:00",
+      "error": ""
+    },
+    {
+      "kind": "player",
+      "url": "https://api.pbpstats.com/get-on-off/nba/team?Season=2026-27&SeasonType=Regular+Season&TeamId=1610612759&PlayerId=1641705",
+      "status": 200,
+      "attempts": 6,
+      "seconds": 37.098,
+      "retrieved_at_utc": "2026-12-05T19:52:15+00:00",
+      "error": ""
+    },
+    {
+      "kind": "player",
+      "url": "https://api.pbpstats.com/get-on-off/nba/team?Season=2026-27&SeasonType=Regular+Season&TeamId=1610612760&PlayerId=1628983",
+      "status": 200,
+      "attempts": 6,
+      "seconds": 37.282,
+      "retrieved_at_utc": "2026-12-05T19:52:15+00:00",
       "error": ""
     },
     {
@@ -167,53 +167,44 @@
       "url": "https://api.pbpstats.com/get-on-off/nba/team?Season=2026-27&SeasonType=Regular+Season&TeamId=1610612761&PlayerId=202695",
       "status": 200,
       "attempts": 1,
-      "seconds": 3.367,
-      "retrieved_at_utc": "2026-12-04T20:18:44+00:00",
-      "error": ""
-    },
-    {
-      "kind": "player",
-      "url": "https://api.pbpstats.com/get-on-off/nba/team?Season=2026-27&SeasonType=Regular+Season&TeamId=1610612760&PlayerId=1641717",
-      "status": 200,
-      "attempts": 3,
-      "seconds": 7.814,
-      "retrieved_at_utc": "2026-12-04T20:18:49+00:00",
-      "error": ""
-    },
-    {
-      "kind": "player",
-      "url": "https://api.pbpstats.com/get-on-off/nba/team?Season=2026-27&SeasonType=Regular+Season&TeamId=1610612765&PlayerId=1631105",
-      "status": 200,
-      "attempts": 1,
-      "seconds": 10.124,
-      "retrieved_at_utc": "2026-12-04T20:18:51+00:00",
-      "error": ""
-    },
-    {
-      "kind": "player",
-      "url": "https://api.pbpstats.com/get-on-off/nba/team?Season=2026-27&SeasonType=Regular+Season&TeamId=1610612760&PlayerId=1631096",
-      "status": 200,
-      "attempts": 1,
-      "seconds": 10.131,
-      "retrieved_at_utc": "2026-12-04T20:18:51+00:00",
-      "error": ""
-    },
-    {
-      "kind": "player",
-      "url": "https://api.pbpstats.com/get-on-off/nba/team?Season=2026-27&SeasonType=Regular+Season&TeamId=1610612765&PlayerId=1641709",
-      "status": 200,
-      "attempts": 4,
-      "seconds": 12.101,
-      "retrieved_at_utc": "2026-12-04T20:18:53+00:00",
+      "seconds": 1.603,
+      "retrieved_at_utc": "2026-12-05T19:52:18+00:00",
       "error": ""
     },
     {
       "kind": "player",
       "url": "https://api.pbpstats.com/get-on-off/nba/team?Season=2026-27&SeasonType=Regular+Season&TeamId=1610612761&PlayerId=1630567",
       "status": 200,
-      "attempts": 5,
-      "seconds": 19.458,
-      "retrieved_at_utc": "2026-12-04T20:19:00+00:00",
+      "attempts": 1,
+      "seconds": 1.665,
+      "retrieved_at_utc": "2026-12-05T19:52:18+00:00",
+      "error": ""
+    },
+    {
+      "kind": "player",
+      "url": "https://api.pbpstats.com/get-on-off/nba/team?Season=2026-27&SeasonType=Regular+Season&TeamId=1610612765&PlayerId=1641709",
+      "status": 200,
+      "attempts": 2,
+      "seconds": 4.041,
+      "retrieved_at_utc": "2026-12-05T19:52:20+00:00",
+      "error": ""
+    },
+    {
+      "kind": "player",
+      "url": "https://api.pbpstats.com/get-on-off/nba/team?Season=2026-27&SeasonType=Regular+Season&TeamId=1610612760&PlayerId=1631096",
+      "status": 200,
+      "attempts": 4,
+      "seconds": 9.542,
+      "retrieved_at_utc": "2026-12-05T19:52:26+00:00",
+      "error": ""
+    },
+    {
+      "kind": "player",
+      "url": "https://api.pbpstats.com/get-on-off/nba/team?Season=2026-27&SeasonType=Regular+Season&TeamId=1610612765&PlayerId=1631105",
+      "status": 200,
+      "attempts": 4,
+      "seconds": 11.438,
+      "retrieved_at_utc": "2026-12-05T19:52:27+00:00",
       "error": ""
     },
     {
@@ -221,17 +212,26 @@
       "url": "https://api.pbpstats.com/get-on-off/nba/team?Season=2026-27&SeasonType=Regular+Season&TeamId=1610612765&PlayerId=1630595",
       "status": 200,
       "attempts": 5,
-      "seconds": 20.165,
-      "retrieved_at_utc": "2026-12-04T20:19:01+00:00",
+      "seconds": 20.178,
+      "retrieved_at_utc": "2026-12-05T19:52:36+00:00",
+      "error": ""
+    },
+    {
+      "kind": "player",
+      "url": "https://api.pbpstats.com/get-on-off/nba/team?Season=2026-27&SeasonType=Regular+Season&TeamId=1610612760&PlayerId=1641717",
+      "status": 200,
+      "attempts": 5,
+      "seconds": 20.287,
+      "retrieved_at_utc": "2026-12-05T19:52:36+00:00",
       "error": ""
     },
     {
       "kind": "league",
       "url": "https://api.pbpstats.com/get-totals/nba?Season=2026-27&SeasonType=Regular+Season&StartType=All&GroupBy=Season&Type=Team",
       "status": 200,
-      "attempts": 1,
-      "seconds": 2.816,
-      "retrieved_at_utc": "2026-12-04T20:19:04+00:00",
+      "attempts": 2,
+      "seconds": 2.729,
+      "retrieved_at_utc": "2026-12-05T19:52:39+00:00",
       "error": ""
     }
   ]
