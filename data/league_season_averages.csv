@@ -2313,92 +2313,92 @@ Season,SeasonType,metrics,Value,api_stat_id,retrieved_at_utc
 2025-26,Regular Season,TS%,0.5783414932680538,TsPct,2026-11-10T18:51:05+00:00
 2025-26,Regular Season,eFG%,0.5429337413397016,EfgPct,2026-11-10T18:51:05+00:00
 2025-26,Regular Season,eFG% - Defense,0.5429337413397016,league_symmetry:eFG%,2026-11-10T18:51:05+00:00
-2026-27,Regular Season,% of FG2A Blocked,0.08955490143608956,FG2APctBlocked,2026-12-08T01:15:34+00:00
-2026-27,Regular Season,% of FG3A Blocked,0.010901418356581878,FG3APctBlocked,2026-12-08T01:15:34+00:00
-2026-27,Regular Season,2pt FG%,0.5414919870365414,Fg2Pct,2026-12-08T01:15:34+00:00
-2026-27,Regular Season,2pt FG% - Defense,0.5414919870365414,league_symmetry:2pt FG%,2026-12-08T01:15:34+00:00
-2026-27,Regular Season,2pt FGM Assist%,0.5547441247529101,Assisted2sPct,2026-12-08T01:15:34+00:00
-2026-27,Regular Season,2pt Shooting Foul Drawn Rate,0.16431132124486933,TwoPtShootingFoulsDrawnPct,2026-12-08T01:15:34+00:00
-2026-27,Regular Season,3PAr,0.4321244048222065,FG3APct,2026-12-08T01:15:34+00:00
-2026-27,Regular Season,3PAr - Defense,0.4321244048222065,league_symmetry:3PAr,2026-12-08T01:15:34+00:00
-2026-27,Regular Season,3pt FG%,0.34861094830617745,Fg3Pct,2026-12-08T01:15:34+00:00
-2026-27,Regular Season,3pt FG% - Defense,0.34861094830617745,league_symmetry:3pt FG%,2026-12-08T01:15:34+00:00
-2026-27,Regular Season,3pt FGM Assist%,0.8519390271239632,Assisted3sPct,2026-12-08T01:15:34+00:00
-2026-27,Regular Season,3pt Shooting Foul Drawn Rate,0.01386368024715196,ThreePtShootingFoulsDrawnPct,2026-12-08T01:15:34+00:00
-2026-27,Regular Season,Arc 3 % Assisted,0.8060860114888992,Arc3PctAssisted,2026-12-08T01:15:34+00:00
-2026-27,Regular Season,Arc 3 DReb%,0.7171689761028476,DefArc3ReboundPct,2026-12-08T01:15:34+00:00
-2026-27,Regular Season,Arc 3 FG%,0.34306258322237015,Arc3Accuracy,2026-12-08T01:15:34+00:00
-2026-27,Regular Season,Arc 3 FG% - Defense,0.34306258322237015,league_symmetry:Arc 3 FG%,2026-12-08T01:15:34+00:00
-2026-27,Regular Season,Arc 3 OReb%,0.28281886024423336,OffArc3ReboundPct,2026-12-08T01:15:34+00:00
-2026-27,Regular Season,Arc 3 Shot Frequency,0.3170060446425556,Arc3Frequency,2026-12-08T01:15:34+00:00
-2026-27,Regular Season,Arc 3 Shot Frequency - Defense,0.3170060446425556,league_symmetry:Arc 3 Shot Frequency,2026-12-08T01:15:34+00:00
-2026-27,Regular Season,Assist Points per 100 Possessions,64.7579613039223,100*AssistPoints/OffPoss,2026-12-08T01:15:34+00:00
-2026-27,Regular Season,Assists per 100 Possessions,26.65662877362042,100*Assists/OffPoss,2026-12-08T01:15:34+00:00
-2026-27,Regular Season,At Rim % Assisted,0.6046316964285714,AtRimPctAssisted,2026-12-08T01:15:34+00:00
-2026-27,Regular Season,At Rim DReb%,0.6130192411436792,DefAtRimReboundPct,2026-12-08T01:15:34+00:00
-2026-27,Regular Season,At Rim FG%,0.6577353642870252,AtRimAccuracy,2026-12-08T01:15:34+00:00
-2026-27,Regular Season,At Rim FG% - Defense,0.6577353642870252,league_symmetry:At Rim FG%,2026-12-08T01:15:34+00:00
-2026-27,Regular Season,At Rim OReb%,0.38698075885632083,OffAtRimReboundPct,2026-12-08T01:15:34+00:00
-2026-27,Regular Season,At Rim Shot Frequency,0.27601053591328134,AtRimFrequency,2026-12-08T01:15:34+00:00
-2026-27,Regular Season,At Rim Shot Frequency - Defense,0.27601053591328134,league_symmetry:At Rim Shot Frequency,2026-12-08T01:15:34+00:00
-2026-27,Regular Season,At Rim or 3pt Shot Frequency,0.7081349407354878,AtRimFG3AFrequency,2026-12-08T01:15:34+00:00
-2026-27,Regular Season,Avg 2pt Shot Distance,6.208319210299409,Avg2ptShotDistance,2026-12-08T01:15:34+00:00
-2026-27,Regular Season,Avg 3pt Shot Distance,25.434770921453136,Avg3ptShotDistance,2026-12-08T01:15:34+00:00
-2026-27,Regular Season,Blocks Recovered %,0.574597386812519,BlocksRecoveredPct,2026-12-08T01:15:34+00:00
-2026-27,Regular Season,Corner 3 % Assisted,0.9709794437726723,Corner3PctAssisted,2026-12-08T01:15:34+00:00
-2026-27,Regular Season,Corner 3 DReb%,0.6995482278422058,DefCorner3ReboundPct,2026-12-08T01:15:34+00:00
-2026-27,Regular Season,Corner 3 FG%,0.36388970372543267,Corner3Accuracy,2026-12-08T01:15:34+00:00
-2026-27,Regular Season,Corner 3 FG% - Defense,0.36388970372543267,league_symmetry:Corner 3 FG%,2026-12-08T01:15:34+00:00
-2026-27,Regular Season,Corner 3 OReb%,0.30041918956683744,OffCorner3ReboundPct,2026-12-08T01:15:34+00:00
-2026-27,Regular Season,Corner 3 Shot Frequency,0.11511836017965082,Corner3Frequency,2026-12-08T01:15:34+00:00
-2026-27,Regular Season,Corner 3 Shot Frequency - Defense,0.11511836017965082,league_symmetry:Corner 3 Shot Frequency,2026-12-08T01:15:34+00:00
-2026-27,Regular Season,DReb%,0.6977600676206002,DefRebounds/(DefRebounds+OffRebounds),2026-12-08T01:15:34+00:00
-2026-27,Regular Season,DReb% - Missed 2s,0.6638083393336388,DefTwoPtReboundPct,2026-12-08T01:15:34+00:00
-2026-27,Regular Season,DReb% - Missed 3s,0.7124651879848816,DefThreePtReboundPct,2026-12-08T01:15:34+00:00
-2026-27,Regular Season,DReb% - Missed FGs,0.6887646109796769,DefFGReboundPct,2026-12-08T01:15:34+00:00
-2026-27,Regular Season,DReb% - Missed FTs,0.8576290414066932,DefFTReboundPct,2026-12-08T01:15:34+00:00
-2026-27,Regular Season,FTA per 100 Possessions,24.214409395467893,100*FTA/OffPoss,2026-12-08T01:15:34+00:00
-2026-27,Regular Season,First Chance Points Per 100 Possessions,98.52292403824437,FirstChancePtsPer100Poss,2026-12-08T01:15:34+00:00
-2026-27,Regular Season,Live Ball TO%,0.542081894425259,LiveBallTurnoverPct,2026-12-08T01:15:34+00:00
-2026-27,Regular Season,Long Mid % Assisted,0.4746059544658494,LongMidRangePctAssisted,2026-12-08T01:15:34+00:00
-2026-27,Regular Season,Long Mid Range FG%,0.40467753366406806,LongMidRangeAccuracy,2026-12-08T01:15:34+00:00
-2026-27,Regular Season,Long Mid Range FG% - Defense,0.40467753366406806,league_symmetry:Long Mid Range FG%,2026-12-08T01:15:34+00:00
-2026-27,Regular Season,Long Mid Range Shot Frequency,0.07147198865363186,LongMidRangeFrequency,2026-12-08T01:15:34+00:00
-2026-27,Regular Season,Long Mid Range Shot Frequency - Defense,0.07147198865363186,league_symmetry:Long Mid Range Shot Frequency,2026-12-08T01:15:34+00:00
-2026-27,Regular Season,Long Mid-Range DReb%,0.7486761710794297,DefLongMidRangeReboundPct,2026-12-08T01:15:34+00:00
-2026-27,Regular Season,Long Mid-Range OReb%,0.25132382892057026,OffLongMidRangeReboundPct,2026-12-08T01:15:34+00:00
-2026-27,Regular Season,Non Putback 2pt FGM Assist%,0.5715013010521552,NonPutbacksAssisted2sPct,2026-12-08T01:15:34+00:00
-2026-27,Regular Season,Non-Heave 3pt FG%,0.34861094830617745,NonHeaveFg3Pct,2026-12-08T01:15:34+00:00
-2026-27,Regular Season,Non-Heave Arc 3 FG%,0.34306258322237015,NonHeaveArc3Accuracy,2026-12-08T01:15:34+00:00
-2026-27,Regular Season,OReb%,0.3022399323793999,OffRebounds/(DefRebounds+OffRebounds),2026-12-08T01:15:34+00:00
-2026-27,Regular Season,OReb% - Missed 2s,0.3361916606663612,OffTwoPtReboundPct,2026-12-08T01:15:34+00:00
-2026-27,Regular Season,OReb% - Missed 3s,0.2875170956110904,OffThreePtReboundPct,2026-12-08T01:15:34+00:00
-2026-27,Regular Season,OReb% - Missed FGs,0.31122660459777446,OffFGReboundPct,2026-12-08T01:15:34+00:00
-2026-27,Regular Season,OReb% - Missed FTs,0.14237095859330687,OffFTReboundPct,2026-12-08T01:15:34+00:00
-2026-27,Regular Season,Pace,98.31379161891746,Pace,2026-12-08T01:15:34+00:00
-2026-27,Regular Season,Penalty Efficiency,114.38954276726149,PenaltyPtsPer100PossPenalty,2026-12-08T01:15:34+00:00
-2026-27,Regular Season,Penalty Efficiency Excluding Last Minute Take Foul Possessions,114.07172534441285,100*PenaltyPointsExcludingTakeFouls/PenaltyOffPossExcludingTakeFouls,2026-12-08T01:15:34+00:00
-2026-27,Regular Season,Penalty Points%,0.2786439065637882,PenaltyPointsPct,2026-12-08T01:15:34+00:00
-2026-27,Regular Season,Penalty Possessions%,0.27761165264891785,PenaltyOffPossPct,2026-12-08T01:15:34+00:00
-2026-27,Regular Season,Pts per 100 Possessions,113.96220733268088,PtsPer100Poss,2026-12-08T01:15:34+00:00
-2026-27,Regular Season,Pts per 100 Possessions - Defense,113.96220733268088,league_symmetry:Pts per 100 Possessions,2026-12-08T01:15:34+00:00
-2026-27,Regular Season,Second Chance Efficiency,120.62110339960005,SecondChancePtsPer100PossSecondChance,2026-12-08T01:15:34+00:00
-2026-27,Regular Season,Second Chance Points Per 100 Possessions,15.439283294436498,SecondChancePtsPer100Poss,2026-12-08T01:15:34+00:00
-2026-27,Regular Season,Second Chance Points%,0.1354772222809428,SecondChancePointsPct,2026-12-08T01:15:34+00:00
-2026-27,Regular Season,Second Chance Possessions Per 100 Possessions,12.799819317925168,SecondChanceOffPossPer100Poss,2026-12-08T01:15:34+00:00
-2026-27,Regular Season,Seconds Per Possession - Defense,14.646957802209714,league_symmetry:Seconds Per Possession - Offense,2026-12-08T01:15:34+00:00
-2026-27,Regular Season,Seconds Per Possession - Offense,14.646957802209714,SecondsPerPoss,2026-12-08T01:15:34+00:00
-2026-27,Regular Season,Shooting Foul Drawn Rate,0.10380655080836788,ShootingFoulsDrawnPct,2026-12-08T01:15:34+00:00
-2026-27,Regular Season,Short Mid Range % Assisted,0.4852966765268836,ShortMidRangePctAssisted,2026-12-08T01:15:34+00:00
-2026-27,Regular Season,Short Mid Range FG%,0.4402819275262392,ShortMidRangeAccuracy,2026-12-08T01:15:34+00:00
-2026-27,Regular Season,Short Mid Range FG% - Defense,0.4402819275262392,league_symmetry:Short Mid Range FG%,2026-12-08T01:15:34+00:00
-2026-27,Regular Season,Short Mid Range Shot Frequency,0.22039307061088034,ShortMidRangeFrequency,2026-12-08T01:15:34+00:00
-2026-27,Regular Season,Short Mid Range Shot Frequency - Defense,0.22039307061088034,league_symmetry:Short Mid Range Shot Frequency,2026-12-08T01:15:34+00:00
-2026-27,Regular Season,Short Mid-Range DReb%,0.674011844098609,DefShortMidRangeReboundPct,2026-12-08T01:15:34+00:00
-2026-27,Regular Season,Short Mid-Range OReb%,0.325988155901391,OffShortMidRangeReboundPct,2026-12-08T01:15:34+00:00
-2026-27,Regular Season,Shot Quality,0.5448066757354192,ShotQualityAvg,2026-12-08T01:15:34+00:00
-2026-27,Regular Season,Shot Quality - Defense,0.5448066757354192,league_symmetry:Shot Quality,2026-12-08T01:15:34+00:00
-2026-27,Regular Season,TOs per 100 Possessions,15.260106903560942,100*Turnovers/OffPoss,2026-12-08T01:15:34+00:00
-2026-27,Regular Season,TS%,0.5693013291492539,TsPct,2026-12-08T01:15:34+00:00
-2026-27,Regular Season,eFG%,0.5334650322493499,EfgPct,2026-12-08T01:15:34+00:00
-2026-27,Regular Season,eFG% - Defense,0.5334650322493499,league_symmetry:eFG%,2026-12-08T01:15:34+00:00
+2026-27,Regular Season,% of FG2A Blocked,0.08945405421279845,FG2APctBlocked,2026-12-08T23:05:49+00:00
+2026-27,Regular Season,% of FG3A Blocked,0.010861162646876933,FG3APctBlocked,2026-12-08T23:05:49+00:00
+2026-27,Regular Season,2pt FG%,0.5408358051158556,Fg2Pct,2026-12-08T23:05:49+00:00
+2026-27,Regular Season,2pt FG% - Defense,0.5408358051158556,league_symmetry:2pt FG%,2026-12-08T23:05:49+00:00
+2026-27,Regular Season,2pt FGM Assist%,0.5546264118158123,Assisted2sPct,2026-12-08T23:05:49+00:00
+2026-27,Regular Season,2pt Shooting Foul Drawn Rate,0.16454592098512058,TwoPtShootingFoulsDrawnPct,2026-12-08T23:05:49+00:00
+2026-27,Regular Season,3PAr,0.431754084408324,FG3APct,2026-12-08T23:05:49+00:00
+2026-27,Regular Season,3PAr - Defense,0.431754084408324,league_symmetry:3PAr,2026-12-08T23:05:49+00:00
+2026-27,Regular Season,3pt FG%,0.3491805813234385,Fg3Pct,2026-12-08T23:05:49+00:00
+2026-27,Regular Season,3pt FG% - Defense,0.3491805813234385,league_symmetry:3pt FG%,2026-12-08T23:05:49+00:00
+2026-27,Regular Season,3pt FGM Assist%,0.8517821562984281,Assisted3sPct,2026-12-08T23:05:49+00:00
+2026-27,Regular Season,3pt Shooting Foul Drawn Rate,0.013942472974521563,ThreePtShootingFoulsDrawnPct,2026-12-08T23:05:49+00:00
+2026-27,Regular Season,Arc 3 % Assisted,0.8058282208588957,Arc3PctAssisted,2026-12-08T23:05:49+00:00
+2026-27,Regular Season,Arc 3 DReb%,0.7171986708287181,DefArc3ReboundPct,2026-12-08T23:05:49+00:00
+2026-27,Regular Season,Arc 3 FG%,0.34337476300821573,Arc3Accuracy,2026-12-08T23:05:49+00:00
+2026-27,Regular Season,Arc 3 FG% - Defense,0.34337476300821573,league_symmetry:Arc 3 FG%,2026-12-08T23:05:49+00:00
+2026-27,Regular Season,Arc 3 OReb%,0.2827892926071998,OffArc3ReboundPct,2026-12-08T23:05:49+00:00
+2026-27,Regular Season,Arc 3 Shot Frequency,0.3168733207616441,Arc3Frequency,2026-12-08T23:05:49+00:00
+2026-27,Regular Season,Arc 3 Shot Frequency - Defense,0.3168733207616441,league_symmetry:Arc 3 Shot Frequency,2026-12-08T23:05:49+00:00
+2026-27,Regular Season,Assist Points per 100 Possessions,64.752451673388,100*AssistPoints/OffPoss,2026-12-08T23:05:49+00:00
+2026-27,Regular Season,Assists per 100 Possessions,26.65069420675903,100*Assists/OffPoss,2026-12-08T23:05:49+00:00
+2026-27,Regular Season,At Rim % Assisted,0.6034371840823454,AtRimPctAssisted,2026-12-08T23:05:49+00:00
+2026-27,Regular Season,At Rim DReb%,0.6112096488116353,DefAtRimReboundPct,2026-12-08T23:05:49+00:00
+2026-27,Regular Season,At Rim FG%,0.6573430798042651,AtRimAccuracy,2026-12-08T23:05:49+00:00
+2026-27,Regular Season,At Rim FG% - Defense,0.6573430798042651,league_symmetry:At Rim FG%,2026-12-08T23:05:49+00:00
+2026-27,Regular Season,At Rim OReb%,0.3887903511883647,OffAtRimReboundPct,2026-12-08T23:05:49+00:00
+2026-27,Regular Season,At Rim Shot Frequency,0.2762378385594847,AtRimFrequency,2026-12-08T23:05:49+00:00
+2026-27,Regular Season,At Rim Shot Frequency - Defense,0.2762378385594847,league_symmetry:At Rim Shot Frequency,2026-12-08T23:05:49+00:00
+2026-27,Regular Season,At Rim or 3pt Shot Frequency,0.7079919229678087,AtRimFG3AFrequency,2026-12-08T23:05:49+00:00
+2026-27,Regular Season,Avg 2pt Shot Distance,6.201938269066989,Avg2ptShotDistance,2026-12-08T23:05:49+00:00
+2026-27,Regular Season,Avg 3pt Shot Distance,25.43695057093696,Avg3ptShotDistance,2026-12-08T23:05:49+00:00
+2026-27,Regular Season,Blocks Recovered %,0.5728884881274421,BlocksRecoveredPct,2026-12-08T23:05:49+00:00
+2026-27,Regular Season,Corner 3 % Assisted,0.9709626093874304,Corner3PctAssisted,2026-12-08T23:05:49+00:00
+2026-27,Regular Season,Corner 3 DReb%,0.6992974671843225,DefCorner3ReboundPct,2026-12-08T23:05:49+00:00
+2026-27,Regular Season,Corner 3 FG%,0.3651946542707728,Corner3Accuracy,2026-12-08T23:05:49+00:00
+2026-27,Regular Season,Corner 3 FG% - Defense,0.3651946542707728,league_symmetry:Corner 3 FG%,2026-12-08T23:05:49+00:00
+2026-27,Regular Season,Corner 3 OReb%,0.3006702103073723,OffCorner3ReboundPct,2026-12-08T23:05:49+00:00
+2026-27,Regular Season,Corner 3 Shot Frequency,0.1148807636466799,Corner3Frequency,2026-12-08T23:05:49+00:00
+2026-27,Regular Season,Corner 3 Shot Frequency - Defense,0.1148807636466799,league_symmetry:Corner 3 Shot Frequency,2026-12-08T23:05:49+00:00
+2026-27,Regular Season,DReb%,0.6972373053284803,DefRebounds/(DefRebounds+OffRebounds),2026-12-08T23:05:49+00:00
+2026-27,Regular Season,DReb% - Missed 2s,0.6629648760330579,DefTwoPtReboundPct,2026-12-08T23:05:49+00:00
+2026-27,Regular Season,DReb% - Missed 3s,0.7124301297677968,DefThreePtReboundPct,2026-12-08T23:05:49+00:00
+2026-27,Regular Season,DReb% - Missed FGs,0.6882870504594673,DefFGReboundPct,2026-12-08T23:05:49+00:00
+2026-27,Regular Season,DReb% - Missed FTs,0.8561030235162373,DefFTReboundPct,2026-12-08T23:05:49+00:00
+2026-27,Regular Season,FTA per 100 Possessions,24.266730159674996,100*FTA/OffPoss,2026-12-08T23:05:49+00:00
+2026-27,Regular Season,First Chance Points Per 100 Possessions,98.53271626065865,FirstChancePtsPer100Poss,2026-12-08T23:05:49+00:00
+2026-27,Regular Season,Live Ball TO%,0.5418412079883098,LiveBallTurnoverPct,2026-12-08T23:05:49+00:00
+2026-27,Regular Season,Long Mid % Assisted,0.4759976865240023,LongMidRangePctAssisted,2026-12-08T23:05:49+00:00
+2026-27,Regular Season,Long Mid Range FG%,0.40434985968194576,LongMidRangeAccuracy,2026-12-08T23:05:49+00:00
+2026-27,Regular Season,Long Mid Range FG% - Defense,0.40434985968194576,league_symmetry:Long Mid Range FG%,2026-12-08T23:05:49+00:00
+2026-27,Regular Season,Long Mid Range Shot Frequency,0.07135824307861756,LongMidRangeFrequency,2026-12-08T23:05:49+00:00
+2026-27,Regular Season,Long Mid Range Shot Frequency - Defense,0.07135824307861756,league_symmetry:Long Mid Range Shot Frequency,2026-12-08T23:05:49+00:00
+2026-27,Regular Season,Long Mid-Range DReb%,0.7478822105687777,DefLongMidRangeReboundPct,2026-12-08T23:05:49+00:00
+2026-27,Regular Season,Long Mid-Range OReb%,0.25211778943122226,OffLongMidRangeReboundPct,2026-12-08T23:05:49+00:00
+2026-27,Regular Season,Non Putback 2pt FGM Assist%,0.5713486602897578,NonPutbacksAssisted2sPct,2026-12-08T23:05:49+00:00
+2026-27,Regular Season,Non-Heave 3pt FG%,0.3491805813234385,NonHeaveFg3Pct,2026-12-08T23:05:49+00:00
+2026-27,Regular Season,Non-Heave Arc 3 FG%,0.34337476300821573,NonHeaveArc3Accuracy,2026-12-08T23:05:49+00:00
+2026-27,Regular Season,OReb%,0.3027626946715198,OffRebounds/(DefRebounds+OffRebounds),2026-12-08T23:05:49+00:00
+2026-27,Regular Season,OReb% - Missed 2s,0.33703512396694213,OffTwoPtReboundPct,2026-12-08T23:05:49+00:00
+2026-27,Regular Season,OReb% - Missed 3s,0.28755232701305095,OffThreePtReboundPct,2026-12-08T23:05:49+00:00
+2026-27,Regular Season,OReb% - Missed FGs,0.31170427328879363,OffFGReboundPct,2026-12-08T23:05:49+00:00
+2026-27,Regular Season,OReb% - Missed FTs,0.1438969764837626,OffFTReboundPct,2026-12-08T23:05:49+00:00
+2026-27,Regular Season,Pace,98.31011912091182,Pace,2026-12-08T23:05:49+00:00
+2026-27,Regular Season,Penalty Efficiency,114.41335402065165,PenaltyPtsPer100PossPenalty,2026-12-08T23:05:49+00:00
+2026-27,Regular Season,Penalty Efficiency Excluding Last Minute Take Foul Possessions,114.10007548797584,100*PenaltyPointsExcludingTakeFouls/PenaltyOffPossExcludingTakeFouls,2026-12-08T23:05:49+00:00
+2026-27,Regular Season,Penalty Points%,0.2791338171565812,PenaltyPointsPct,2026-12-08T23:05:49+00:00
+2026-27,Regular Season,Penalty Possessions%,0.27815261354944504,PenaltyOffPossPct,2026-12-08T23:05:49+00:00
+2026-27,Regular Season,Pts per 100 Possessions,114.00764892334708,PtsPer100Poss,2026-12-08T23:05:49+00:00
+2026-27,Regular Season,Pts per 100 Possessions - Defense,114.00764892334708,league_symmetry:Pts per 100 Possessions,2026-12-08T23:05:49+00:00
+2026-27,Regular Season,Second Chance Efficiency,120.77816492450638,SecondChancePtsPer100PossSecondChance,2026-12-08T23:05:49+00:00
+2026-27,Regular Season,Second Chance Points Per 100 Possessions,15.474932662688433,SecondChancePtsPer100Poss,2026-12-08T23:05:49+00:00
+2026-27,Regular Season,Second Chance Points%,0.1357359160444839,SecondChancePointsPct,2026-12-08T23:05:49+00:00
+2026-27,Regular Season,Second Chance Possessions Per 100 Possessions,12.812690665039659,SecondChanceOffPossPer100Poss,2026-12-08T23:05:49+00:00
+2026-27,Regular Season,Seconds Per Possession - Defense,14.647505200908334,league_symmetry:Seconds Per Possession - Offense,2026-12-08T23:05:49+00:00
+2026-27,Regular Season,Seconds Per Possession - Offense,14.647505200908334,SecondsPerPoss,2026-12-08T23:05:49+00:00
+2026-27,Regular Season,Shooting Foul Drawn Rate,0.10403781519053393,ShootingFoulsDrawnPct,2026-12-08T23:05:49+00:00
+2026-27,Regular Season,Short Mid Range % Assisted,0.48656562177058216,ShortMidRangePctAssisted,2026-12-08T23:05:49+00:00
+2026-27,Regular Season,Short Mid Range FG%,0.4391166238088035,ShortMidRangeAccuracy,2026-12-08T23:05:49+00:00
+2026-27,Regular Season,Short Mid Range FG% - Defense,0.4391166238088035,league_symmetry:Short Mid Range FG%,2026-12-08T23:05:49+00:00
+2026-27,Regular Season,Short Mid Range Shot Frequency,0.22064983395357377,ShortMidRangeFrequency,2026-12-08T23:05:49+00:00
+2026-27,Regular Season,Short Mid Range Shot Frequency - Defense,0.22064983395357377,league_symmetry:Short Mid Range Shot Frequency,2026-12-08T23:05:49+00:00
+2026-27,Regular Season,Short Mid-Range DReb%,0.673992673992674,DefShortMidRangeReboundPct,2026-12-08T23:05:49+00:00
+2026-27,Regular Season,Short Mid-Range OReb%,0.326007326007326,OffShortMidRangeReboundPct,2026-12-08T23:05:49+00:00
+2026-27,Regular Season,Shot Quality,0.5447908534023495,ShotQualityAvg,2026-12-08T23:05:49+00:00
+2026-27,Regular Season,Shot Quality - Defense,0.5447908534023495,league_symmetry:Shot Quality,2026-12-08T23:05:49+00:00
+2026-27,Regular Season,TOs per 100 Possessions,15.275524933406746,100*Turnovers/OffPoss,2026-12-08T23:05:49+00:00
+2026-27,Regular Season,TS%,0.56941918363696,TsPct,2026-12-08T23:05:49+00:00
+2026-27,Regular Season,eFG%,0.5334679505365219,EfgPct,2026-12-08T23:05:49+00:00
+2026-27,Regular Season,eFG% - Defense,0.5334679505365219,league_symmetry:eFG%,2026-12-08T23:05:49+00:00
