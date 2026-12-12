@@ -113,6 +113,13 @@ def build():
     result = dict(players=int(stints.Player_id.nunique()), stints=len(stints), rows=len(stints)*315,
                   tracked_stints=len(tracked.drop_duplicates(KEY)), metrics=105, seasons=manifest)
     require(pq.read_metadata(temp).num_rows==result['rows'], 'Readback count mismatch')
+    check = pq.read_table(temp,columns=KEY+['Tracked','Court Status','metrics'],
+                          filters=[('Court Status','=','On'),('metrics','=','Minutes')]).to_pandas()
+    require(len(check)==len(stints) and not check.duplicated(KEY).any()
+            and int(check.Tracked.sum())==result['tracked_stints'], 'Readback cohort mismatch')
+    result['playoff_stints'] = sum(entry['playoffs'] for entry in manifest)
+    result['regular_stints'] = len(stints)-result['playoff_stints']
+    result['bytes'] = temp.stat().st_size
     temp.replace(OUTPUT)
     INDEX.write_text(json.dumps(result,indent=2)+'\n')
     print('Canonical master', {k:v for k,v in result.items() if k!='seasons'},OUTPUT.stat().st_size)
