@@ -1,0 +1,201 @@
+{
+  "players": 264,
+  "stints": 4529,
+  "rows": 1426635,
+  "tracked_stints": 566,
+  "metrics": 105,
+  "seasons": [
+    {
+      "season": "2000-01",
+      "stints": 179,
+      "playoffs": 68,
+      "rows": 56385,
+      "tracked_rows": 5454
+    },
+    {
+      "season": "2001-02",
+      "stints": 171,
+      "playoffs": 59,
+      "rows": 53865,
+      "tracked_rows": 5454
+    },
+    {
+      "season": "2002-03",
+      "stints": 172,
+      "playoffs": 68,
+      "rows": 54180,
+      "tracked_rows": 5757
+    },
+    {
+      "season": "2003-04",
+      "stints": 175,
+      "playoffs": 59,
+      "rows": 55125,
+      "tracked_rows": 5757
+    },
+    {
+      "season": "2004-05",
+      "stints": 177,
+      "playoffs": 59,
+      "rows": 55755,
+      "tracked_rows": 6363
+    },
+    {
+      "season": "2005-06",
+      "stints": 165,
+      "playoffs": 60,
+      "rows": 51975,
+      "tracked_rows": 6666
+    },
+    {
+      "season": "2006-07",
+      "stints": 166,
+      "playoffs": 60,
+      "rows": 52290,
+      "tracked_rows": 6666
+    },
+    {
+      "season": "2007-08",
+      "stints": 179,
+      "playoffs": 64,
+      "rows": 56385,
+      "tracked_rows": 6060
+    },
+    {
+      "season": "2008-09",
+      "stints": 172,
+      "playoffs": 60,
+      "rows": 54180,
+      "tracked_rows": 5757
+    },
+    {
+      "season": "2009-10",
+      "stints": 181,
+      "playoffs": 68,
+      "rows": 57015,
+      "tracked_rows": 6060
+    },
+    {
+      "season": "2010-11",
+      "stints": 188,
+      "playoffs": 65,
+      "rows": 59220,
+      "tracked_rows": 6363
+    },
+    {
+      "season": "2011-12",
+      "stints": 181,
+      "playoffs": 71,
+      "rows": 57015,
+      "tracked_rows": 5757
+    },
+    {
+      "season": "2012-13",
+      "stints": 175,
+      "playoffs": 69,
+      "rows": 55125,
+      "tracked_rows": 6060
+    },
+    {
+      "season": "2013-14",
+      "stints": 171,
+      "playoffs": 64,
+      "rows": 53865,
+      "tracked_rows": 6363
+    },
+    {
+      "season": "2014-15",
+      "stints": 170,
+      "playoffs": 60,
+      "rows": 53550,
+      "tracked_rows": 6363
+    },
+    {
+      "season": "2015-16",
+      "stints": 165,
+      "playoffs": 60,
+      "rows": 51975,
+      "tracked_rows": 6060
+    },
+    {
+      "season": "2016-17",
+      "stints": 163,
+      "playoffs": 60,
+      "rows": 51345,
+      "tracked_rows": 6060
+    },
+    {
+      "season": "2017-18",
+      "stints": 170,
+      "playoffs": 58,
+      "rows": 53550,
+      "tracked_rows": 6363
+    },
+    {
+      "season": "2018-19",
+      "stints": 161,
+      "playoffs": 53,
+      "rows": 50715,
+      "tracked_rows": 6060
+    },
+    {
+      "season": "2019-20",
+      "stints": 160,
+      "playoffs": 58,
+      "rows": 50400,
+      "tracked_rows": 6060
+    },
+    {
+      "season": "2020-21",
+      "stints": 175,
+      "playoffs": 59,
+      "rows": 55125,
+      "tracked_rows": 6060
+    },
+    {
+      "season": "2021-22",
+      "stints": 182,
+      "playoffs": 64,
+      "rows": 57330,
+      "tracked_rows": 7272
+    },
+    {
+      "season": "2022-23",
+      "stints": 171,
+      "playoffs": 60,
+      "rows": 53865,
+      "tracked_rows": 7575
+    },
+    {
+      "season": "2023-24",
+      "stints": 164,
+      "playoffs": 58,
+      "rows": 51660,
+      "tracked_rows": 7272
+    },
+    {
+      "season": "2024-25",
+      "stints": 161,
+      "playoffs": 57,
+      "rows": 50715,
+      "tracked_rows": 6969
+    },
+    {
+      "season": "2025-26",
+      "stints": 150,
+      "playoffs": 53,
+      "rows": 47250,
+      "tracked_rows": 7272
+    },
+    {
+      "season": "2026-27",
+      "stints": 85,
+      "playoffs": 0,
+      "rows": 26775,
+      "tracked_rows": 7575
+    }
+  ],
+  "playoff_stints": 1594,
+  "regular_stints": 2935,
+  "bytes": 23244195
+}
