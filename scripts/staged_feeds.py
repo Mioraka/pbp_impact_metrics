@@ -8,8 +8,9 @@ import zipfile
 from zoneinfo import ZoneInfo
 import pandas as pd
 import pyarrow.parquet as pq
+import pyarrow.compute as pc
 
-from pull_player_game_logs import SCHEMA, game_teams, publish_refresh
+from pull_player_game_logs import SCHEMA, publish_refresh
 from refresh_current_season import current_season
 from refresh_shotdetail import ZONES, publish
 
@@ -54,7 +55,7 @@ def games(log, info):
             or frame[['team_off_rating','team_def_rating']].isna().any().any()):
         raise ValueError('Incomplete staged NBA game data')
     old = pq.read_table(log)
-    if old['game_date'].to_pylist()[-1] > frame.game_date.max():
+    if pc.max(old['game_date']).as_py() > frame.game_date.max():
         raise ValueError('Stale staged game data')
     publish_refresh(log,old,date(int(info['season'][:4]),10,1),date.fromisoformat(info['date']),table)
 
