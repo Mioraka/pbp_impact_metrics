@@ -35,12 +35,24 @@ jobs:
       - name: Check checkpoint availability
         id: checkpoint
         run: |
-          if [ -f state/on_off_volume/seed.tar.gz.b64 ] || [ -f state/on_off_volume/cache/progress.json ]; then
-            echo 'ready=true' >> "$GITHUB_OUTPUT"
-          else
-            echo 'ready=false' >> "$GITHUB_OUTPUT"
-            echo 'Awaiting authorized transfer of the existing checkpoint. No collection started.' >> "$GITHUB_STEP_SUMMARY"
-          fi
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          state = Path("state/on_off_volume")
+          status = state / "status.json"
+          complete = status.exists() and json.loads(status.read_text())["status"] == "complete"
+          if complete and Path("data/player_on_off_volume.csv").exists():
+              print("Frozen collection complete. Use the daily master workflow for new data.")
+              ready = False
+          elif (state / "seed.tar.gz.b64").exists() or (state / "cache/progress.json").exists():
+              ready = True
+          else:
+              raise FileNotFoundError("Missing volume checkpoint and seed")
+          with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+              print(f"ready={str(ready).lower()}", file=output)
+          PY
       - name: Collect and checkpoint every 10 batches
         if: steps.checkpoint.outputs.ready == 'true'
         run: python -u scripts/continue_on_off_volume.py
