@@ -63,7 +63,19 @@ def collect(season, phase):
     try:
         rows = fetch(season, phase, "Player")
     except (OverflowError, requests.RequestException):
-        rows = [r for team in teams.index for r in fetch(season, phase, "Player", TeamId=team)]
+        rows = []
+        for team in teams.index:
+            batch = fetch(season, phase, "Player", TeamId=team)
+            if (any(str(r.get("TeamId")) != str(team) for r in batch)
+                    or len({r["EntityId"] for r in batch}) != len(batch)):
+                raise ValueError(f"Invalid team split for {team}")
+            rows.extend(batch)
     players = totals(rows, "player")
+    difference = teams.sum() - players.sum()
+    if difference.drop(["fg2a", "fg3a"]).ne(0).any():
+        raise ValueError("Player and team shooting totals disagree")
+    league = splits(teams.sum().to_frame().T)
+    for col in ["fg2a", "fg3a"]:
+        league[col + "_team_minus_player"] = difference[col]
     return {"team": splits(teams).reset_index(), "player": splits(players).reset_index(),
-            "league": splits(teams.sum().to_frame().T)}
+            "league": league}
