@@ -24,7 +24,7 @@ All times are scheduled start times. GitHub may start jobs later. Use **Actions 
 | --- | --- | --- |
 | [Daily master](.github/workflows/build-player-league-master.yml) | 07:00 Toronto, manual | Refresh the tracked season, join volume and publish the master, inputs and run logs |
 | [NBA play types](.github/workflows/nba-playtypes.yml) | 13:37 UTC, manual, selected PR checks | Update current player offense and fill missing historical partitions. PRs only validate |
-| [ESPN play-by-play](.github/workflows/refresh-espn-pbp.yml) | 15:23 UTC, manual, path | Publish seasonal files, live supplement, shot zones and manifest to [Releases](https://github.com/Mioraka/pbp_impact_metrics/releases/tag/espn-nba-play-by-play) |
+| [ESPN play-by-play](docs/disabled/refresh-espn-pbp.yml.disabled) | Disabled | Archived seasonal files, live supplement, shot zones and manifest to [Releases](https://github.com/Mioraka/pbp_impact_metrics/releases/tag/espn-nba-play-by-play) |
 | [NBA game logs](.github/workflows/refresh-player-game-logs.yml) | Push of `staged-game-log-refresh.json` to `game-log-refresh` only | Validate a prepared update and publish the player-game Parquet |
 | [Award careers](.github/workflows/backfill-award-careers.yml) | Manual, path | Build 27 season partitions, then publish after all jobs succeed |
 | [2025–26 selections](.github/workflows/test-nba-awards-2025-26.yml) | Manual, path | Validate and publish 15 All-NBA and 10 All-Defensive selections |
