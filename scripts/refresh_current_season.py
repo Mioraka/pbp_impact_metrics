@@ -54,7 +54,7 @@ def refresh(data, season, shared_cache=None):
         # Reuse validated responses within the same daily snapshot only.
         execute('pull_on_off_volume.py', '--input-master', stage / 'current_master.csv',
                 '--output-csv', stage / 'fresh_volume.csv', '--cache', cache / 'volume',
-                '--progress', stage / 'volume-progress.json', '--batch-limit', '100000')
+                '--workers', '1', '--timeout', '75', '--progress', stage / 'volume-progress.json', '--batch-limit', '100000')
         volume = combine_volume(pd.read_csv(data / 'player_on_off_volume.csv'),
                                 pd.read_csv(stage / 'fresh_volume.csv'), season)
         volume.to_csv(stage / 'player_on_off_volume.csv', index=False)

@@ -1,5 +1,4 @@
 """Use the same daily team responses for league, tracked and career datasets."""
-from concurrent.futures import ThreadPoolExecutor
 import json
 from datetime import datetime, timezone
 from pathlib import Path
@@ -20,16 +19,24 @@ def refresh_league(season, cache):
 
     def collect(job):
         team, stat = job
-        payload, _, _ = get_payload(season, team, stat, timeout=35, attempts=3,
+        payload, _, _ = get_payload(season, team, stat, timeout=75, attempts=3,
                                     cache=cache/'volume', wait_seconds=3)
         return [dict(Season=season, SeasonType='Regular Season', Team_id=team, Team=teams[team],
                      PlayerName=r['Name'], ResponseRow=i, Stat=stat, On=r['On'], Off=r['Off'],
                      OnOff=r['On-Off'], MinutesOn=r['MinutesOn'], MinutesOff=r['MinutesOff'])
                 for i,r in enumerate(payload['results'],1)]
 
-    with ThreadPoolExecutor(3) as pool:
-        batches = pool.map(collect, [(team,stat) for team in teams for stat in STATS])
-        fresh = pd.DataFrame([row for batch in batches for row in batch])
+    rows, failures = [], []
+    for team in teams:
+        for stat in STATS:
+            try:
+                rows.extend(collect((team,stat)))
+            except (ValueError,RuntimeError,OSError) as exc:
+                failures.append((team,stat,str(exc)))
+        print('Volume checkpoint',team,len(rows),'rows',len(failures),'pending',flush=True)
+    if failures:
+        raise RuntimeError(f'Incomplete volume, retry {len(failures)} requests: {failures[:3]}')
+    fresh = pd.DataFrame(rows)
     tracked = pd.read_csv('data/player_on_off_volume.csv', dtype=str)
     coverage = set(zip(fresh.Team_id, fresh.PlayerName.map(norm_name), fresh.Stat))
     for r in tracked[tracked.Season.eq(season)].itertuples():

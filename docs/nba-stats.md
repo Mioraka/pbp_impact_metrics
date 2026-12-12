@@ -101,3 +101,9 @@ archive. No NBA credentials are required.
 ## NBA ShotDetail
 
 The daily workflow retrieves ShotChartDetail in monthly slices for each active season phase represented in the game logs. The loader checks game attempts and duplicate events before replacing the current season. Two-point boundaries are 3, 10 and 16 feet. Three-pointers use the NBA corner classification and group remaining attempts above the break. The previous snapshot remains available if the feed fails validation.
+
+## Retrying current feeds
+
+The daily job caches successful NBA and PBPStats responses by date in GitHub Actions. PBPStats team volume uses one in-flight request with a 75-second timeout. The runner respects Retry-After on rate errors, increases spacing and retries failed steps after 90 and 300 seconds. Rerunning the job on the same day restores its saved responses.
+
+For a regular-season recovery when a hosted runner cannot reach NBA Stats, run `python scripts/prepare_recovery.py` from a checkout of current main with access to NBA Stats. The script compares completed games with the NBA schedule and game attempts with ShotDetail. Publish the generated feed-input directory only on the staged-data-refresh branch based on main, after the day's tracked master has succeeded. Keep the manifest and chunks in one commit. The workflow checks the source archive hash, Toronto date, season, game keys, team ratings, player attempts and makes before publication. Validated same-day PBPStats responses from .cache/daily/YYYY-MM-DD/pbp are included if present. Do not add the recovery directory to main.
