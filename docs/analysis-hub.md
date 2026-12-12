@@ -1,5 +1,7 @@
 # NBA analysis hub
 
+[Historical source dictionary and offline reader](historical-archive.md)
+
 Run from the repository root on Python 3.12. Install requirements-analysis.txt.
 Generated Parquet and per-table metadata live under data/hub/ and are ignored by Git.
 Each build inventories local Parquet files in data/hub/catalog.json. The existing
