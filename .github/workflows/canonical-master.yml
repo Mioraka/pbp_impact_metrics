@@ -1,0 +1,36 @@
+name: Canonical PBPStats master
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ['scripts/canonical_master.py', '.github/workflows/canonical-master.yml']
+  push:
+    branches: [main]
+    paths: ['scripts/canonical_master.py', '.github/workflows/canonical-master.yml', 'data/award_history.csv', 'data/award_career_metrics/**', 'data/player_league_master.csv']
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: ${{ github.event_name == 'pull_request' && 'canonical-test' || 'award-career-pbp-backfill' }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'pull_request' && github.sha || 'main' }}
+          persist-credentials: ${{ github.event_name != 'pull_request' }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements-analysis.txt
+      - run: python scripts/canonical_master.py
+      - if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        run: |
+          git add -f data/player_league_master.parquet data/canonical_master.json
+          git diff --cached --quiet && exit 0
+          git config user.name github-actions[bot]
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Publish canonical regular-season and playoff master [skip ci]'
+          git push origin HEAD:main

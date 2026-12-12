@@ -10,6 +10,7 @@ from tempfile import TemporaryDirectory
 
 import pandas as pd
 
+import canonical_master as canonical
 from current_volume import RAW, STATUS, refresh_league
 from coverage_refresh import DATA, CAREERS, current
 from refresh_current_season import current_season, refresh
@@ -90,7 +91,13 @@ def daily(cache):
     else:
         for key in ('award_careers', 'league_volume'):
             states.setdefault(key, {}).update(status='skipped', reason='master failed')
+    if not {'master','award_careers'}.intersection(failures):
+        run('canonical_master', canonical.build, [canonical.OUTPUT,canonical.INDEX])
+    else:
+        states.setdefault('canonical_master', {}).update(status='skipped', reason='incomplete PBP inputs')
     report.update(checked_at=stamp(), datasets=snapshot())
+    if canonical.INDEX.exists():
+        report['datasets']['canonical_master'] = json.loads(canonical.INDEX.read_text())
     REPORT.write_text(json.dumps(report, indent=2, default=str)+'\n')
     git('add','-f',REPORT)
     if failures:
