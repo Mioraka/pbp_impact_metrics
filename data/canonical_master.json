@@ -1,7 +1,7 @@
 {
   "players": 264,
-  "stints": 4529,
-  "rows": 1426635,
+  "stints": 4530,
+  "rows": 1426950,
   "tracked_stints": 566,
   "metrics": 105,
   "seasons": [
@@ -189,13 +189,13 @@
     },
     {
       "season": "2026-27",
-      "stints": 85,
+      "stints": 86,
       "playoffs": 0,
-      "rows": 26775,
+      "rows": 27090,
       "tracked_rows": 7575
     }
   ],
   "playoff_stints": 1594,
-  "regular_stints": 2935,
-  "bytes": 23244195
+  "regular_stints": 2936,
+  "bytes": 23247439
 }

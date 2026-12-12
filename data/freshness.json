@@ -1,14 +1,16 @@
 {
   "refresh": {
     "game_logs": {
-      "attempted_at": "2026-12-12T10:08:48.713491+00:00",
-      "status": "failed",
-      "error": "Command '['/opt/hostedtoolcache/Python/3.12.16/x64/bin/python', 'scripts/pull_player_game_logs.py', '--incremental']' returned non-zero exit status 1."
+      "attempted_at": "2026-12-12T18:30:08.534766+00:00",
+      "status": "success",
+      "run": "49010267432-1",
+      "last_success": "2026-12-12T18:30:10.624706+00:00"
     },
     "shotdetail": {
-      "attempted_at": "2026-12-12T10:11:31.124276+00:00",
-      "status": "failed",
-      "error": "shotchartdetail 2026-27 Regular Season: The read operation timed out"
+      "attempted_at": "2026-12-12T18:30:10.624747+00:00",
+      "status": "success",
+      "run": "49010267432-1",
+      "last_success": "2026-12-12T18:30:10.883405+00:00"
     },
     "master": {
       "attempted_at": "2026-12-12T10:14:12.465244+00:00",
@@ -16,28 +18,36 @@
       "last_success": "2026-12-12T10:23:57.602272+00:00"
     },
     "league_volume": {
-      "attempted_at": "2026-12-12T10:23:57.602308+00:00",
-      "status": "failed",
-      "error": "2026-27/1610612740/OpponentFGA failed after 3 attempts: HTTP 503: Service Temporarily Unavailable"
+      "attempted_at": "2026-12-12T18:30:10.883438+00:00",
+      "status": "success",
+      "run": "49010267432-1",
+      "last_success": "2026-12-12T18:30:11.402428+00:00"
     },
     "award_careers": {
-      "attempted_at": "2026-12-12T10:24:09.203444+00:00",
-      "status": "failed",
-      "error": "Missing raw ('2026-27', 'Regular Season', 201143, 1610612744) DefPoss: {('player', ('2026-27', 'Regular Season', 201935, 1610612739)): 'player request failed after 3 attempts: HTTPError: Retryable HTTP 503', ('player', ('2026-27', 'Regular Season', 201942, 1610612743)): 'player request failed after "
+      "attempted_at": "2026-12-12T18:30:11.402481+00:00",
+      "status": "success",
+      "run": "49010267432-1",
+      "last_success": "2026-12-12T18:30:11.947174+00:00"
+    },
+    "canonical_master": {
+      "run": "49010267432-1",
+      "attempted_at": "2026-12-12T18:30:11.947213+00:00",
+      "status": "success",
+      "last_success": "2026-12-12T18:30:20.375374+00:00"
     }
   },
-  "checked_at": "2026-12-12T10:30:29.964467+00:00",
+  "checked_at": "2026-12-12T18:30:20.375398+00:00",
   "datasets": {
     "game_logs": {
       "through": "2026-12-10",
       "games": 56769,
       "rows": 1167961,
-      "sha256": "f01056b9c0e55924fed5b26423e1be3ec6b657390538cac3054c6cde0311ca47"
+      "sha256": "92422810f2ef87f0d4f975b4e59532515dda97e4067199ddb6f513244e956da9"
     },
     "shotdetail": {
-      "season": "2025-26",
-      "rows": 20421,
-      "sha256": "8e5254d2b3bdf829f588311249a75581d915ff1551e539736cd04600e7f8f93f"
+      "season": "2026-27",
+      "rows": 20902,
+      "sha256": "f7770476c49fdc798c857354878cf19f2e0f1bdf24deb0c0f42ab3ab631ac8e2"
     },
     "master": {
       "season": "2026-27",
@@ -56,13 +66,13 @@
     },
     "league_volume": {
       "status": "complete",
-      "updated_at_utc": "2026-11-15T01:47:17.592361+00:00",
+      "updated_at_utc": "2026-12-12T18:30:11.096759+00:00",
       "total_team_seasons": 806,
       "complete_team_seasons": 806,
       "total_requests": 4836,
       "cached_responses": 4836,
       "remaining_requests": 0,
-      "raw_rows": 90646,
+      "raw_rows": 90838,
       "completed_batches": 376,
       "wait_seconds": 10,
       "batch_size": 7
@@ -70,7 +80,7 @@
     "award_careers": {
       "seasons": 27,
       "season": "2026-27",
-      "completed_stints": 4529,
+      "completed_stints": 4530,
       "raw_partitions": 27
     },
     "award_history": {
@@ -83,6 +93,207 @@
     },
     "espn_pbp": {
       "status": "disabled"
+    },
+    "canonical_master": {
+      "players": 264,
+      "stints": 4530,
+      "rows": 1426950,
+      "tracked_stints": 566,
+      "metrics": 105,
+      "seasons": [
+        {
+          "season": "2000-01",
+          "stints": 179,
+          "playoffs": 68,
+          "rows": 56385,
+          "tracked_rows": 5454
+        },
+        {
+          "season": "2001-02",
+          "stints": 171,
+          "playoffs": 59,
+          "rows": 53865,
+          "tracked_rows": 5454
+        },
+        {
+          "season": "2002-03",
+          "stints": 172,
+          "playoffs": 68,
+          "rows": 54180,
+          "tracked_rows": 5757
+        },
+        {
+          "season": "2003-04",
+          "stints": 175,
+          "playoffs": 59,
+          "rows": 55125,
+          "tracked_rows": 5757
+        },
+        {
+          "season": "2004-05",
+          "stints": 177,
+          "playoffs": 59,
+          "rows": 55755,
+          "tracked_rows": 6363
+        },
+        {
+          "season": "2005-06",
+          "stints": 165,
+          "playoffs": 60,
+          "rows": 51975,
+          "tracked_rows": 6666
+        },
+        {
+          "season": "2006-07",
+          "stints": 166,
+          "playoffs": 60,
+          "rows": 52290,
+          "tracked_rows": 6666
+        },
+        {
+          "season": "2007-08",
+          "stints": 179,
+          "playoffs": 64,
+          "rows": 56385,
+          "tracked_rows": 6060
+        },
+        {
+          "season": "2008-09",
+          "stints": 172,
+          "playoffs": 60,
+          "rows": 54180,
+          "tracked_rows": 5757
+        },
+        {
+          "season": "2009-10",
+          "stints": 181,
+          "playoffs": 68,
+          "rows": 57015,
+          "tracked_rows": 6060
+        },
+        {
+          "season": "2010-11",
+          "stints": 188,
+          "playoffs": 65,
+          "rows": 59220,
+          "tracked_rows": 6363
+        },
+        {
+          "season": "2011-12",
+          "stints": 181,
+          "playoffs": 71,
+          "rows": 57015,
+          "tracked_rows": 5757
+        },
+        {
+          "season": "2012-13",
+          "stints": 175,
+          "playoffs": 69,
+          "rows": 55125,
+          "tracked_rows": 6060
+        },
+        {
+          "season": "2013-14",
+          "stints": 171,
+          "playoffs": 64,
+          "rows": 53865,
+          "tracked_rows": 6363
+        },
+        {
+          "season": "2014-15",
+          "stints": 170,
+          "playoffs": 60,
+          "rows": 53550,
+          "tracked_rows": 6363
+        },
+        {
+          "season": "2015-16",
+          "stints": 165,
+          "playoffs": 60,
+          "rows": 51975,
+          "tracked_rows": 6060
+        },
+        {
+          "season": "2016-17",
+          "stints": 163,
+          "playoffs": 60,
+          "rows": 51345,
+          "tracked_rows": 6060
+        },
+        {
+          "season": "2017-18",
+          "stints": 170,
+          "playoffs": 58,
+          "rows": 53550,
+          "tracked_rows": 6363
+        },
+        {
+          "season": "2018-19",
+          "stints": 161,
+          "playoffs": 53,
+          "rows": 50715,
+          "tracked_rows": 6060
+        },
+        {
+          "season": "2019-20",
+          "stints": 160,
+          "playoffs": 58,
+          "rows": 50400,
+          "tracked_rows": 6060
+        },
+        {
+          "season": "2020-21",
+          "stints": 175,
+          "playoffs": 59,
+          "rows": 55125,
+          "tracked_rows": 6060
+        },
+        {
+          "season": "2021-22",
+          "stints": 182,
+          "playoffs": 64,
+          "rows": 57330,
+          "tracked_rows": 7272
+        },
+        {
+          "season": "2022-23",
+          "stints": 171,
+          "playoffs": 60,
+          "rows": 53865,
+          "tracked_rows": 7575
+        },
+        {
+          "season": "2023-24",
+          "stints": 164,
+          "playoffs": 58,
+          "rows": 51660,
+          "tracked_rows": 7272
+        },
+        {
+          "season": "2024-25",
+          "stints": 161,
+          "playoffs": 57,
+          "rows": 50715,
+          "tracked_rows": 6969
+        },
+        {
+          "season": "2025-26",
+          "stints": 150,
+          "playoffs": 53,
+          "rows": 47250,
+          "tracked_rows": 7272
+        },
+        {
+          "season": "2026-27",
+          "stints": 86,
+          "playoffs": 0,
+          "rows": 27090,
+          "tracked_rows": 7575
+        }
+      ],
+      "playoff_stints": 1594,
+      "regular_stints": 2936,
+      "bytes": 23247439
     }
   }
 }

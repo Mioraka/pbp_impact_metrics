@@ -209,8 +209,8 @@
   },
   {
     "season": "2026-27",
-    "expected_stints": 85,
-    "completed_stints": 85,
+    "expected_stints": 86,
+    "completed_stints": 86,
     "expected_metrics": 105,
     "failed_requests": 0,
     "failures": []
