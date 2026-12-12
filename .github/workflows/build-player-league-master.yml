@@ -2,13 +2,16 @@ name: Daily current-season player and league refresh
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/build-player-league-master.yml']
   schedule:
     # Toronto 07:00 is 11:00 UTC in summer and 12:00 UTC in winter.
     - cron: '0 11 * * *'
     - cron: '0 12 * * *'
 
 concurrency:
-  group: pbp-player-league-master
+  group: award-career-pbp-backfill
   cancel-in-progress: false
 permissions:
   contents: write
@@ -45,25 +48,26 @@ jobs:
       - name: Install dependencies and validate
         if: steps.clock.outputs.run == 'true'
         run: |
-          python -m pip install -r requirements.txt pandas
+          python -m pip install -r requirements-analysis.txt
           python -m unittest discover -s tests -v
-      - name: Refresh all current-season data and rebuild master
+      - name: Run independent NBA updates and shared PBPStats refresh
+        id: daily
         if: steps.clock.outputs.run == 'true'
-        run: python -u scripts/refresh_current_season.py
-      - name: Publish complete refresh
-        if: steps.clock.outputs.run == 'true'
+        run: python -u scripts/daily_data.py
+      - name: Publish validated outputs and freshness report
+        if: always() && !cancelled() && steps.clock.outputs.run == 'true'
         run: |
+          git diff --cached --quiet -- data/freshness.json && exit 1
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add data/player_advanced_metrics.csv data/league_season_averages.csv data/player_on_off_volume.csv data/player_league_master.csv data/run_manifest.json data/request_log.json
-          if ! git diff --cached --quiet; then
-            git commit -m 'Publish complete daily current-season refresh [skip ci]'
-            # Reject concurrent branch changes rather than mixing snapshots.
-            git push origin HEAD:main
-          fi
+          git commit -m 'Publish daily dataset updates and freshness report [skip ci]'
+          git pull --rebase origin main
+          git push origin HEAD:main
       - uses: actions/upload-artifact@v4
-        if: success() && steps.clock.outputs.run == 'true'
+        if: always() && steps.clock.outputs.run == 'true'
         with:
           name: daily-player-league-master
-          path: data/*.csv
+          path: |
+            data/*.csv
+            data/freshness.json
           retention-days: 30
