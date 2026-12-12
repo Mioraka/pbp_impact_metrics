@@ -1,5 +1,8 @@
 # NBA research in PBP Impact Stats
 
+[High-pressure scoring](docs/pressure.md) uses the verified possessions-v1 GitHub Release. For missing seasons, use `python -m nba_hub.possession_store fetch 2023` with the required starting years, or omit years for all 30. Run `python -m nba_hub.pressure` for the First Team leaderboard. No web search is needed.
+
+
 Start at the repository root. Read the relevant entry in [DATA_CATALOG.json](DATA_CATALOG.json),
 then [METRICS.md](METRICS.md) and the closest example in [QUERY_RECIPES.md](QUERY_RECIPES.md).
 Use Python 3.12 with requirements-analysis.txt. No build is required for tracked research tables.

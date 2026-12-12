@@ -1,0 +1,114 @@
+# High-pressure scoring
+
+Use the [published possession partitions](https://github.com/Mioraka/pbp_impact_metrics/releases/tag/possessions-v1)
+for player exposure and event totals. All references and cohort inputs are in this repository.
+Only the initial GitHub transfer requires network access. No archive or spreadsheet lookup is needed.
+
+## Reproduce the First Team leaderboard
+
+From the repository root, use Python 3.12 and GitHub CLI with repository read access.
+
+```sh
+python -m pip install -r requirements-possessions.txt
+python -m nba_hub.possession_store fetch
+python -m nba_hub.pressure
+```
+
+Skip fetch if the checked partitions already exist. The default is 1996–97 to
+2025–26, regular season plus playoffs, Q4 and every OT, last 24 seconds of each
+period. Trailing 1–3 needs 15 possessions and tied needs 10. The threshold
+only affects ranking. For example, Michael Jordan has 11 points on 10 tied
+possessions across 9 games, or 82.5 PTS/75. This is a small sample.
+
+The [reproduction workflow](../.github/workflows/pressure.yml) also runs manually
+in Actions. It downloads v1, verifies all partitions, compares the default
+query against the independent historical result and exports an English example.
+
+## Modify the sample
+
+```sh
+# Full closing periods, both phases, default five-point bands, top 20
+python -m nba_hub.pressure --seconds full --top 20 --out data/hub/full
+
+# Two minutes, playoff games only, ever All-NBA, without season exclusions
+python -m nba_hub.pressure --cohort ever_all_nba --phase po --seconds 120 --drop 0 --gp 0 --out data/hub/post
+
+# Three-player regular-season comparison in Q4 with three-point bins
+python -m nba_hub.pressure --cohort all --players 893 2544 977 --phase rs --periods q4 --seconds full --band -6 -4 0 --band -3 -1 0 --band 0 0 0 --band 1 3 0 --band 4 6 0 --charts both --out data/hub/comparison
+
+# One season. Disable career exclusions when the selection is too short.
+python -m nba_hub.possession_store fetch 2023
+python -m nba_hub.pressure --years 2023 2023 --cohort all --players 2544 --drop 0 --gp 0 --phase rs --seconds 120 --band -3 -1 1 --charts none --out data/hub/sample
+```
+
+--years takes inclusive starting years. --phase accepts rs, po or both.
+--periods accepts late, q4, ot or all. --seconds accepts full or a nonnegative
+integer. Repeat --band LOW HIGH MIN with disjoint inclusive integer ranges.
+For 120 seconds default bands are −5…−1 and 0…+5, minimum 15. For other
+non-24 windows they use minimum 100. Set minimums explicitly for exploratory work.
+
+The Python entry point `nba_hub.pressure.pressure_scoring` returns scores,
+season decisions and phase coverage. ID filters operate inside the chosen cohort.
+Use --cohort all for unrestricted NBA IDs.
+
+## Player selection and baselines
+
+| Cohort | Membership and statistics |
+|---|---|
+| ever_all_nba_first | First Team at least once through 2025–26. Frozen 117 names, 55 mapped IDs, 663 regular-season records in coverage. Keep unmapped names without attributing events. |
+| first_season | Same snapshot, only awarded player-seasons within the requested years. |
+| ever_all_nba | Any All-NBA selection in data/award_history.csv, matched on NBA_ID. |
+| all_nba_season | Only All-NBA award years, mapped from ending year to starting year. |
+| all | Players with regular-season game logs in the selected years. |
+
+The [First Team table](../scripts/pressure/first_team.csv) records selection
+ending years from the project's historical awards through 2024–25 and Basketball
+Reference for 2025–26. NBA IDs include the reviewed overrides for Barkley,
+Drexler, Price, Wilkins, Ewing and Jokić. The [season input](../scripts/pressure/first_team_seasons.csv)
+preserves the historical query's GP and displayed PPG precision. Refresh both
+together and recheck the cohort before extending First Team coverage.
+Other cohorts compute GP and unrounded PPG from regular-season game logs.
+Unresolved award IDs cannot assign player exposure.
+
+Within the selected years remove each player's two lowest regular-season PPG
+seasons first (earlier year first for ties), then exclude remaining seasons
+with fewer than 40 regular-season games. --drop and --gp change those settings.
+Same-season award restrictions follow these exclusions. Career PTS/75 uses
+the same retained years and phase, across all periods and margins. A restricted
+year range or phase yields a restricted baseline. Players whose careers began
+before 1996–97 have partial coverage. Check eligibility.csv and coverage.csv.
+
+## Counting and exports
+
+Clock and margin are measured at possession start from the player's team
+perspective. A qualifying possession includes its full event list. Count it once
+per eligible lineup member and credit individual statistics only to their
+recorded team and ID. Only counted possessions with valid starting lineups
+enter player rates. Defensive exposure uses the reversed offensive margin.
+See [metrics](../METRICS.md) and [restoration](possessions.md).
+
+Game counts and wins use distinct games with qualifying offensive exposure
+within each band. To infer the winner, use the last known starting margin
+in the final period and add net scoring on that possession, independent of
+the pressure filter. Unresolved ties and missing margins are excluded from win
+rate and reported in unknown_results. A game may contribute to multiple bands.
+
+Default output is data/hub/pressure. Use a separate --out per comparison.
+
+- scores.csv includes every player-band pair, underlying counts and coverage.
+- leaders.csv takes the top N qualified rows per band by unrounded PTS/75,
+  then possessions and player name. Equal rates share a rank.
+- eligibility.csv records exclusion reasons by player ID and starting year.
+- coverage.csv reports phase totals, restored, estimated and team-only rows.
+- settings.json records query options.
+- --charts board, distribution, both or none controls PNG export. Chinese is
+  the default. Install Noto Sans CJK or use --language en. Local circular portraits
+  use --portraits DIRECTORY with NBA_ID.png files. Missing photos leave text labels.
+  The distribution plots each player's shares of points and offensive exposure
+  across the selected bands before thresholds. More than six players are pooled.
+  Summed player exposures count teammates separately.
+
+Run `python -m unittest tests.test_pressure -v`. With all 30 partitions present,
+the historical regression compares a SHA-256 over the original 234 sorted
+player-band rows, including points, attempts, possessions, games, decisions,
+wins and baseline counts. The default engine never silently downloads data.

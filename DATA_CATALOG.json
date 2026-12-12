@@ -3,7 +3,7 @@
   "as_of": "2026-12-12",
   "guide": "AGENTS.md",
   "coverage_note": "Snapshot bounds, not guaranteed completeness. RS = Regular Season, PO = Playoffs. Archive pairs are starting years. Check freshness and local partitions.",
-  "storage_note": "git paths relative to repo. generated paths need a local build or Actions artifact. local files require supplied inputs. external_local paths relative to offline archive. release names relative to ESPN release.",
+  "storage_note": "git paths relative to repo. generated paths need a local build or Actions artifact. local files require supplied inputs. external_local paths relative to offline archive. ESPN release names are relative to the ESPN release. Possession assets use the pinned possessions-v1 release.",
   "schema_note": "Columns are field names. External columns are projections only. Empty arrays require schema_ref. Null keys mean no guaranteed key. Wildcards denote partition families.",
   "datasets": {
     "impact": {
@@ -429,7 +429,11 @@
       "columns": ["season_year", "season", "season_player", "player_name", "age", "team", "gp", "min", "fgm", "fga", "fg_pct", "fg3m", "fg3a", "fg3_pct", "ftm", "fta", "ft_pct", "oreb", "dreb", "reb", "ast", "stl", "blk", "tov", "pts", "season_type", "match_name", "player_id", "gp_logs", "pts_logs", "source_row", "gp_difference", "ppg_difference"],
       "input": "Local CSV or JSONL export of the first 25 columns from Raw Data"
     },
+    "first_team": {"path": "scripts/pressure/first_team.csv", "storage": "git", "grain": "First Team recipient", "key": ["player"], "coverage": "through 2025-26", "refresh": "Manual reviewed snapshot", "columns": ["player", "first_team_selections", "first_team_seasons_ending_year", "player_id", "zh"]},
+    "first_team_seasons": {"path": "scripts/pressure/first_team_seasons.csv", "storage": "git", "grain": "First Team player-season eligibility", "key": ["player_id", "season"], "coverage": "1996-97 through 2025-26", "refresh": "Manual reviewed snapshot", "columns": ["player_id", "season", "regular_gp", "regular_ppg"]},
     "possessions": {
+      "release": "https://github.com/Mioraka/pbp_impact_metrics/releases/tag/possessions-v1",
+      "guide": "docs/pressure.md",
       "path": "data/hub/possessions/[0-9][0-9][0-9][0-9].parquet",
       "storage": "local",
       "grain": "possessions",
@@ -441,6 +445,8 @@
       "nested_events": ["player_id", "team_id", "clock_cs", "margin", "value", "stat"]
     },
     "restoration": {
+      "release": "https://github.com/Mioraka/pbp_impact_metrics/releases/tag/possessions-v1",
+      "guide": "docs/pressure.md",
       "path": "data/hub/possessions/restoration.parquet",
       "storage": "local",
       "grain": "restoration",

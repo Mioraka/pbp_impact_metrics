@@ -5,6 +5,14 @@ possession partitions. The season impact master cannot reproduce these boundarie
 Use the [catalog](../DATA_CATALOG.json), [metrics](../METRICS.md) and
 [query 6](../QUERY_RECIPES.md). No web search or source discovery is required.
 
+## Published snapshot
+
+[Possessions v1](https://github.com/Mioraka/pbp_impact_metrics/releases/tag/possessions-v1)
+contains 30 season files, restoration.parquet and manifest.json. The pinned
+manifest SHA-256 is `07ddfe7008e5c667bb26814252183b44a85652c254d7af69bd41f240b3b6d025`.
+Use GitHub CLI with read access. The [analysis guide](pressure.md) covers cohorts,
+career baselines and charts.
+
 ## Fast path for a new session
 
 Use Python 3.12 at the repository root. Install the pinned parser and storage dependencies.
@@ -12,6 +20,7 @@ Use starting years for filenames. A request for 2023–24 uses 2023.
 
 ```sh
 python -m pip install -r requirements-possessions.txt
+python -m nba_hub.possession_store fetch 2023
 python -m nba_hub.possession_store verify 2023
 ```
 
@@ -124,14 +133,14 @@ The optional draft command uploads these partitions and the audit to a **draft**
 release using an authenticated GitHub CLI. Review redistribution permissions,
 coverage and provenance before publishing. Use a unique tag per revision.
 Record the released tag and trusted manifest digest in this guide after publication.
-No release is assumed available in this revision.
+The fetch command defaults to v1. Omit years for all historical seasons.
 
 ```sh
-python -m nba_hub.possession_store snapshot --tag possessions-v1
+python -m nba_hub.possession_store snapshot --tag possessions-v2
 # Only when release staging is authorized
-python -m nba_hub.possession_store draft --tag possessions-v1
+python -m nba_hub.possession_store draft --tag possessions-v2
 # After publication, supply the manifest SHA-256 from a trusted record
-python -m nba_hub.possession_store fetch 2023 2024 --tag possessions-v1 --sha256 "$SHA256"
+python -m nba_hub.possession_store fetch 2023 2024 --tag possessions-v2 --sha256 "$SHA256"
 ```
 
 Fetch downloads only requested years plus the audit and manifest. It verifies

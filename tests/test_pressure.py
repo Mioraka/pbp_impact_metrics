@@ -1,0 +1,149 @@
+import hashlib
+from importlib.util import find_spec
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest import TestCase, skipUnless
+from unittest.mock import patch
+
+import pandas as pd
+import pyarrow as pa
+import pyarrow.parquet as pq
+
+from nba_hub.pressure_cohorts import cohort_data, eligible
+
+
+class Cohorts(TestCase):
+    def test_order_and_ties(self):
+        rows = pd.DataFrame(
+            {
+                "player_id": [1] * 4,
+                "regular_ppg": [9, 10, 10, 18],
+                "season": [2001, 2003, 2002, 2004],
+                "regular_gp": [10, 50, 60, 20],
+            }
+        )
+        self.assertEqual(
+            list(eligible(rows, 2, 40).reason),
+            ["low_ppg", "low_ppg", "retained", "short"],
+        )
+
+    def test_snapshot(self):
+        p, a = cohort_data("ever_all_nba_first", range(1996, 2026), 2, 40)
+        self.assertEqual((len(p), p.player_id.nunique(), len(a)), (117, 55, 663))
+        self.assertEqual(len(a[a.reason == "low_ppg"]), 110)
+        self.assertEqual(p.loc[p.player == "Michael Jordan", "player_id"].item(), 893)
+
+
+@skipUnless(find_spec("duckdb"), "requires requirements-possessions.txt")
+class Pressure(TestCase):
+    def test_possession_grain_and_margins(self):
+        from nba_hub.pressure import pressure_scoring
+
+        def row(i, margin, stats, reverse=False, period=4, clock=2400):
+            return {
+                "game_id": "0022300001",
+                "period": period,
+                "season": "2023-24",
+                "season_type": "Regular Season",
+                "start_cs": clock,
+                "start_margin": margin,
+                "counted": True,
+                "possession_number": i,
+                "offense_team": 2 if reverse else 1,
+                "defense_team": 1 if reverse else 2,
+                "offense_players": [6, 7, 8, 9, 10] if reverse else [1, 2, 3, 4, 5],
+                "defense_players": [1, 2, 3, 4, 5] if reverse else [6, 7, 8, 9, 10],
+                "recovery_method": None,
+                "events": [
+                    {
+                        "stat": s,
+                        "player_id": p,
+                        "team_id": 1 if p < 6 else 2,
+                        "value": v,
+                    }
+                    for s, p, v in stats
+                ],
+            }
+
+        rows = [
+            row(1, 0, [("FGA", 1, 1)], period=1),
+            row(2, -3, [("FGA", 1, 1), ("FGM", 1, 1), ("PTS", 1, 2)]),
+            row(3, 1, [("FGA", 6, 1), ("BLK", 1, 1), ("DREB", 1, 1)], True),
+            row(4, -1, [("AST", 1, 1), ("FGA", 2, 1), ("FGM", 2, 1), ("PTS", 2, 2)]),
+            row(5, -1, [], clock=2401),
+            row(6, 1, [], period=5, clock=30000),
+        ]
+        rows[4]["recovery_method"] = "same_game_lineup"
+        rows.append(dict(rows[1], counted=False, possession_number=7))
+        rows.append(
+            dict(
+                rows[1],
+                possession_number=8,
+                recovery_method="team_reconstructed",
+                offense_players=None,
+                defense_players=None,
+            )
+        )
+        p = pd.DataFrame({"player_id": [1], "player": ["A"]})
+        a = pd.DataFrame({"player_id": [1], "season": [2023], "reason": ["retained"]})
+        with (
+            TemporaryDirectory() as tmp,
+            patch("nba_hub.pressure.cohort_data", return_value=(p, a)),
+        ):
+            pq.write_table(pa.Table.from_pylist(rows), Path(tmp) / "2023.parquet")
+            x, _, c = pressure_scoring(
+                seasons=(2023, 2023), phase="rs", folder=tmp, min_possessions=[2, 1]
+            )
+            r = x.iloc[0]
+            self.assertEqual(
+                (r.possessions, r.games, r.points, r.fga, r.team_wins), (2, 1, 2, 1, 1)
+            )
+            self.assertEqual(
+                (r.baseline_possessions, r.pp75, r.team_win_pct), (5, 75, 100)
+            )
+            self.assertEqual(
+                (r.defense_possessions, r.blk_pct, r.dreb_pct, r.ast_pct),
+                (1, 100, 100, 100),
+            )
+            self.assertEqual(c.team_only.item(), 1)
+            self.assertTrue(pd.isna(x.iloc[1].pp75))
+            with self.assertRaises(ValueError):
+                pressure_scoring(margins=[(-3, 0), (0, 3)])
+
+    @skipUnless(
+        all(
+            Path(f"data/hub/possessions/{y}.parquet").exists()
+            for y in range(1996, 2026)
+        ),
+        "requires all 30 partitions",
+    )
+    def test_original_first_team_result(self):
+        from nba_hub.pressure import pressure_scoring
+
+        x, _, _ = pressure_scoring()
+        self.assertEqual(len(x), 234)
+        counts = x.rename(
+            columns={
+                "baseline_points": "career_points",
+                "baseline_possessions": "career_possessions",
+            }
+        )
+        keys = ["player", "band"]
+        fields = keys + [
+            "points",
+            "fga",
+            "fta",
+            "possessions",
+            "games",
+            "team_wins",
+            "games_with_result",
+            "career_points",
+            "career_possessions",
+        ]
+        data = counts.sort_values(keys)[fields].to_csv(index=False, lineterminator="\n")
+        self.assertEqual(
+            hashlib.sha256(data.encode()).hexdigest(),
+            "98de12d58d476d1b510f4113ee4161860f4c4e24249115cb67fe14d1c52c7868",
+        )
+        jordan = x[(x.player_id == 893) & (x.band == 1)].iloc[0]
+        self.assertEqual((jordan.pp75, jordan.possessions, jordan.games), (82.5, 10, 9))
