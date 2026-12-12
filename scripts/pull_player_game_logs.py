@@ -1,6 +1,7 @@
 """Download NBA regular-season and playoff player game logs to one Parquet file."""
 
 import argparse
+import os
 import base64
 import hashlib
 import json
@@ -75,11 +76,39 @@ def request_player_logs(season, season_type, start=None, end=None):
 
 def request_logs(endpoint, params):
     query = urlencode(params)
+    root = os.getenv('NBA_CACHE')
+    cache = Path(root or '.') / (hashlib.sha256((endpoint+'?'+query).encode()).hexdigest()+'.json')
+    if root and cache.exists():
+        try:
+            saved = json.loads(cache.read_text())
+            if saved['resultSets'][0]['rowSet']:
+                return saved
+        except (KeyError, ValueError, IndexError, TypeError):
+            cache.unlink()
     request = Request(f"{NBA_STATS}/{endpoint}?{query}", headers=HEADERS)
     for attempt in range(4):
         try:
-            with urlopen(request, timeout=35) as response:
-                return json.load(response)
+            if attempt % 2:
+                import requests
+                alternate = dict(params)
+                if endpoint in ('teamgamelogs','leaguegamelog'):
+                    alternate.update(DateFrom='', DateTo='')
+                result = requests.get(f'{NBA_STATS}/{endpoint}',params=alternate,headers=HEADERS,timeout=60)
+                result.raise_for_status()
+                payload = result.json()
+            else:
+                with urlopen(request, timeout=35) as response:
+                    payload = json.load(response)
+            wanted = {'leaguegamelog':'LeagueGameLog','teamgamelogs':'TeamGameLogs',
+                      'shotchartdetail':'Shot_Chart_Detail'}[endpoint]
+            tables = payload.get('resultSets') or []
+            table = next((t for t in tables if t.get('name')==wanted),None)
+            if not table or not table.get('headers') or not isinstance(table.get('rowSet'),list):
+                raise ValueError('Invalid NBA response')
+            if root and table['rowSet']:
+                cache.parent.mkdir(parents=True,exist_ok=True)
+                atomic_write(cache,lambda p:p.write_text(json.dumps(payload)))
+            return payload
         except (URLError, TimeoutError, ValueError, OSError) as error:
             if attempt == 3 or (
                 isinstance(error, HTTPError) and error.code < 500 and error.code != 429

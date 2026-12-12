@@ -1,12 +1,14 @@
 """Publish only successful datasets, recording failures in the freshness report."""
 import hashlib
+import os
+import staged_feeds
 import json
 import subprocess
 import sys
 import traceback
 from datetime import datetime, timezone
 from pathlib import Path
-from tempfile import TemporaryDirectory
+
 
 import pandas as pd
 
@@ -64,6 +66,11 @@ def daily(cache):
 
     def run(name, action, paths):
         state = states.setdefault(name, {})
+        attempt = os.getenv('GITHUB_RUN_ID','')+'-'+os.getenv('GITHUB_RUN_ATTEMPT','')
+        if attempt != '-' and state.get('run') == attempt and state.get('status') == 'success':
+            print('Reusing successful output',name)
+            return
+        state['run'] = attempt
         state.update(attempted_at=stamp(), status='failed')
         try:
             action()
@@ -79,19 +86,30 @@ def daily(cache):
             state.pop('error', None)
             state.pop('reason', None)
 
-    run('game_logs', lambda: subprocess.run([sys.executable, 'scripts/pull_player_game_logs.py',
-                                             '--incremental'], check=True), [LOG])
-    run('shotdetail', shots, [ZONES])
-    run('master', lambda: refresh(DATA, season, cache), [DATA / name for name in (
-        'player_advanced_metrics.csv', 'league_season_averages.csv', 'player_on_off_volume.csv',
-        'player_league_master.csv', 'run_manifest.json', 'request_log.json')])
+    if os.getenv('STAGED_INPUT'):
+        info = staged_feeds.unpack(Path(os.environ['STAGED_INPUT']),cache,LOG)
+        if (states.get('master',{}).get('status') != 'success'
+                or states['master']['last_success'][:10] != stamp()[:10]):
+            raise ValueError('Run the daily tracked master first')
+        run('game_logs',lambda: staged_feeds.games(LOG,info),[LOG])
+        run('shotdetail',lambda: staged_feeds.zones(LOG,season),[ZONES])
+    else:
+        run('game_logs', lambda: subprocess.run([sys.executable, 'scripts/pull_player_game_logs.py',
+                                                 '--incremental'], check=True), [LOG])
+        run('shotdetail', shots, [ZONES])
+        run('master', lambda: refresh(DATA, season, cache), [DATA / name for name in (
+            'player_advanced_metrics.csv', 'league_season_averages.csv', 'player_on_off_volume.csv',
+            'player_league_master.csv', 'run_manifest.json', 'request_log.json')])
     if 'master' not in failures:
         run('league_volume', lambda: refresh_league(season, cache), [RAW, STATUS])
-        run('award_careers', lambda: current(cache), [CAREERS, DATA/'career_backfill/career_stints.csv.gz'])
+        if 'game_logs' in failures:
+            states.setdefault('award_careers',{}).update(status='skipped',reason='game logs unavailable')
+        else:
+            run('award_careers', lambda: current(cache), [CAREERS, DATA/'career_backfill/career_stints.csv.gz'])
     else:
         for key in ('award_careers', 'league_volume'):
             states.setdefault(key, {}).update(status='skipped', reason='master failed')
-    if not {'master','award_careers'}.intersection(failures):
+    if not {'master','award_careers','game_logs'}.intersection(failures):
         run('canonical_master', canonical.build, [canonical.OUTPUT,canonical.INDEX])
     else:
         states.setdefault('canonical_master', {}).update(status='skipped', reason='incomplete PBP inputs')
@@ -105,5 +123,7 @@ def daily(cache):
 
 
 if __name__ == '__main__':
-    with TemporaryDirectory() as tmp:
-        daily(Path(tmp))
+    root = Path('.cache/daily') / stamp()[:10]
+    os.environ['NBA_CACHE'] = str(root/'nba')
+    os.environ.setdefault('PBP_INTERVAL','2.5')
+    daily(root/'pbp')

@@ -65,8 +65,11 @@ def main():
         if expected.to_dict() != actual.to_dict():
             raise ValueError('ShotDetail totals differ from game logs')
         rows.extend(summarize(shots, season, phase))
+    publish(season,pd.DataFrame(rows))
+
+
+def publish(season,fresh):
     previous = pd.read_csv(TARGET, dtype=str, keep_default_na=False)
-    fresh = pd.DataFrame(rows)
     if fresh.empty or set(fresh) != set(previous):
         raise ValueError('Empty season or schema mismatch')
     old = previous[previous.season.eq(season)]
