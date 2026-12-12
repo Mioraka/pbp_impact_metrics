@@ -1,13 +1,6 @@
 name: Continue on-off volume collection
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/continue-on-off-volume.yml'
-      - 'scripts/pull_on_off_volume.py'
-      - 'scripts/continue_on_off_volume.py'
-      - 'scripts/join_on_off_volume_to_master.py'
 permissions:
   contents: write
   actions: write
@@ -24,63 +17,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: main
+          ref: archive/volume-checkpoints-20261212
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Set checkpoint author
+      - name: Validate frozen archive offline
         run: |
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-      - name: Check checkpoint availability
-        id: checkpoint
-        run: |
-          python - <<'PY'
-          import json
-          import os
-          from pathlib import Path
-
-          state = Path("state/on_off_volume")
-          status = state / "status.json"
-          complete = status.exists() and json.loads(status.read_text())["status"] == "complete"
-          if complete and Path("data/player_on_off_volume.csv").exists():
-              print("Frozen collection complete. Use the daily master workflow for new data.")
-              ready = False
-          elif (state / "seed.tar.gz.b64").exists() or (state / "cache/progress.json").exists():
-              ready = True
-          else:
-              raise FileNotFoundError("Missing volume checkpoint and seed")
-          with open(os.environ["GITHUB_OUTPUT"], "a") as output:
-              print(f"ready={str(ready).lower()}", file=output)
-          PY
-      - name: Collect and checkpoint every 10 batches
-        if: steps.checkpoint.outputs.ready == 'true'
-        run: python -u scripts/continue_on_off_volume.py
-      - name: Join on/off 2PA and 3PA rates into master
-        if: steps.checkpoint.outputs.ready == 'true'
-        run: |
-          status="$(python -c "import json; print(json.load(open('state/on_off_volume/status.json')).get('status', ''))")"
-          if [ "$status" = "complete" ]; then
-            python -m pip install pandas
-            python -u scripts/join_on_off_volume_to_master.py
-          else
-            echo "Collection is not complete; skipping the master join."
-          fi
-      - name: Preserve state after interruption
-        if: always()
-        run: |
-          git add state/on_off_volume data
-          if ! git diff --cached --quiet; then
-            git commit -m 'Preserve interrupted on/off collection [skip ci]'
-            git push origin HEAD:main
-          fi
-      - name: Upload checkpoint and output
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: on-off-volume-${{ github.run_id }}
-          path: |
-            state/on_off_volume
-            data/player_on_off_volume.csv
-          retention-days: 30
-
+          pip install -r requirements-analysis.txt
+          python scripts/check_data.py
