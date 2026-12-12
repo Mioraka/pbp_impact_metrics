@@ -85,6 +85,7 @@ print(g)
 ```
 
 ## 6. Clutch scoring with a local possession partition
+See [possession setup and verification](docs/possessions.md) for the reviewed inputs and a regression example.
 
 Requires data/hub/possessions/2023.parquet from the reviewed local import.
 The example selects Q4 and all OTs, the last 120 seconds of each, down

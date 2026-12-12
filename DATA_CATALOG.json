@@ -435,7 +435,7 @@
       "grain": "possessions",
       "key": ["season", "season_type", "game_id", "period", "possession_number"],
       "coverage": "1996-97 to 2025-26",
-      "refresh": "manual import",
+      "refresh": "Reviewed import or offline rebuild, then explicit NBA CDN updates from 2026-27. See docs/possessions.md",
       "columns": ["game_id", "period", "possession_number", "offense_team", "defense_team", "start_cs", "end_cs", "start_margin", "counted", "offense_players", "defense_players", "events", "recovery_method", "season", "season_type"],
       "input": "possession_source",
       "nested_events": ["player_id", "team_id", "clock_cs", "margin", "value", "stat"]
@@ -446,7 +446,7 @@
       "grain": "restoration",
       "key": ["season", "season_type", "game_id", "period"],
       "coverage": "1996-97 to 2025-26",
-      "refresh": "manual import",
+      "refresh": "Reviewed import or historical Q4 and OT restoration. See docs/possessions.md",
       "columns": ["season", "game_id", "period", "method", "counted_possessions", "recorded_away_points", "recorded_home_points", "original_error", "retry_error", "season_type"],
       "input": "audit_source"
     },

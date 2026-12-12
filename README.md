@@ -1,4 +1,5 @@
 # PBP Impact Stats
+[High-pressure scoring and possession pipeline](docs/possessions.md) ·
 [AI instructions](AGENTS.md) · [Full catalog](DATA_CATALOG.json) · [Metrics](METRICS.md) · [Query recipes](QUERY_RECIPES.md)
 
 [Analysis hub build and dataset contracts](docs/analysis-hub.md)
