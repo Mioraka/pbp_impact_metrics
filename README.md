@@ -90,3 +90,65 @@ after the archive's latest game and re-fetches the previous three Toronto
 calendar dates plus the current date for stat corrections. Only the
 affected date range is replaced. Run the same refresh manually with
 `python scripts/pull_player_game_logs.py --incremental`.
+
+## NBA player play types
+
+`data/nba_player_playtypes.csv.gz` contains the player offense rows published by
+NBA Stats Synergy from 2012-13 onward. It is independent of the player list
+and the PBPStats on/off tables. Use Python 3.10+ with IANA time zone data.
+
+```bash
+python scripts/pull_playtypes.py             # fill history gaps and update this season
+python scripts/pull_playtypes.py --verify    # check existing file offline
+python scripts/pull_playtypes.py --rebuild   # fetch all seasons again
+python -m unittest discover -s tests -p test_playtypes.py
+```
+
+The **NBA player play types** GitHub Actions workflow runs at 13:37 UTC
+daily and supports manual runs on main. Enable the rebuild input for a
+historical correction. A fresh archive requires 22 requests per completed
+season. The Toronto season rolls over in October. Normally the job makes
+11 requests for the current regular season, adding 11 playoff requests
+from April through September. The first run after rollover also fills
+any missing historical partitions.
+
+The script calls NBA Stats `synergyplaytypes` with LeagueID=00, PlayerOrTeam=P,
+TypeGrouping=offensive and PerMode=Totals. Each request selects a season,
+phase and one of the 11 play types. The archive keeps the response fields
+in lowercase plus season and season_type. A row is unique on
+`season, season_type, player_id, team_id, play_type`. Team stints are separate.
+For example, with pandas installed:
+
+```python
+import pandas as pd
+df = pd.read_csv("data/nba_player_playtypes.csv.gz")
+iso = df.query("season == '2026-27' and season_type == 'Regular Season' and play_type == 'Isolation'")
+print(iso.nlargest(10, "poss")[["player_name", "team_abbreviation", "poss", "pts", "ppp"]])
+```
+
+Use the following mapping for six-axis offense analysis. Calculate combined
+PPP as total pts divided by total poss. Do not sum GP across play types.
+
+| Group | API response play_type |
+| --- | --- |
+| 单打/背打 | Isolation, Postup |
+| 挡拆持球 | PRBallHandler |
+| 无球 | Spotup, Handoff, OffScreen, Cut, PRRollMan |
+| 转换 | Transition |
+| 补篮 | OffRebound |
+| 其他 | Misc |
+
+Coverage varies. For example, the initial 2022-23 playoff isolation response
+includes one-possession rows, while the 2023-24 minimum was ten. Some
+2025-26 playoff rows have zero poss_pct despite positive poss. Missing
+rows are unknown. Shares calculated from the downloaded possessions
+describe only the reported sample.
+
+A successful refresh replaces entire requested partitions, including rows
+that dropped out of the NBA results. An empty new current partition is
+allowed in October for regular season and April–May for playoffs. Empty historical or previously populated
+partitions, duplicate keys, schema changes and exhausted retries stop
+publication. The script checks a temporary compressed file before replacing
+the previous archive. If NBA Stats times out on a hosted runner, run the
+same command locally from an up-to-date checkout and commit the verified
+archive. No NBA credentials are required.
