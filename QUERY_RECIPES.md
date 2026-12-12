@@ -1,5 +1,8 @@
 # Offline NBA query recipes
 
+[High-pressure scoring](docs/pressure.md) uses the verified possessions-v1 GitHub Release. For missing seasons, use `python -m nba_hub.possession_store fetch 2023` with the required starting years, or omit years for all 30. Run `python -m nba_hub.pressure` for the First Team leaderboard. No web search is needed.
+
+
 Run each Python block independently from the repository root with
 requirements-analysis.txt installed. The [helpers](nba_hub/research.py)
 read existing files only. Replace the illustrative season, IDs and cutoffs.
