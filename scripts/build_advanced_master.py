@@ -168,7 +168,12 @@ class ApiClient:
         for attempt in range(1, self.attempts + 1):
             wait = min(60, 2 ** (attempt - 1)) + random.uniform(0, 1)
             try:
+                if os.getenv('PBP_INTERVAL'):
+                    import feed_pacing
+                    feed_pacing.before()
                 response = self.session().get(request_url, timeout=(15, self.timeout))
+                if os.getenv('PBP_INTERVAL'):
+                    feed_pacing.after(response.status_code, response.headers)
                 if response.status_code not in RETRYABLE:
                     response.raise_for_status()
                 else:

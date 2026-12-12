@@ -87,7 +87,12 @@ def get_payload(season: str, team: str, stat: str, timeout: int, attempts: int,
     for attempt in range(1, attempts + 1):
         try:
             request = Request(url, headers={"User-Agent": "pbp-impact-stats-volume/1.0", "Accept": "application/json"})
+            if os.getenv('PBP_INTERVAL'):
+                import feed_pacing
+                feed_pacing.before()
             with urlopen(request, timeout=timeout) as response:
+                if os.getenv('PBP_INTERVAL'):
+                    feed_pacing.after(response.status,response.headers)
                 if response.status != 200:
                     raise RuntimeError(f"HTTP {response.status}")
                 payload = json.loads(response.read())
@@ -98,6 +103,8 @@ def get_payload(season: str, team: str, stat: str, timeout: int, attempts: int,
             os.replace(temporary, saved)
             return payload, attempt, "ok"
         except HTTPError as exc:
+            if os.getenv('PBP_INTERVAL'):
+                feed_pacing.after(exc.code,exc.headers)
             last_error = f"HTTP {exc.code}: {exc.reason}"
             if exc.code not in RETRYABLE:
                 break

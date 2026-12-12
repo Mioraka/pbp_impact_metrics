@@ -36,6 +36,7 @@ def refresh(data, season, shared_cache=None):
         for name in ('player_list.csv', 'player_advanced_metrics.csv', 'league_season_averages.csv'):
             shutil.copy2(data / name, stage / name)
 
+        cache = shared_cache if shared_cache is not None else stage
         # append_missing_master rebuilds the base master from the two staged inputs.
         def execute(script, *arguments):
             subprocess.run([sys.executable, '-u', str(ROOT / 'scripts' / script), *map(str, arguments)], check=True)
@@ -44,18 +45,16 @@ def refresh(data, season, shared_cache=None):
                 '--metric-definitions', definitions, '--player-output', stage / 'player_advanced_metrics.csv',
                 '--league-output', stage / 'league_season_averages.csv', '--master-output', stage / 'player_league_master.csv',
                 '--end-year', season[:4], '--refresh-season', season, '--refresh-league-season', season,
-                '--cache', stage / 'advanced-cache')
+                '--cache', cache / 'advanced-cache')
         master = pd.read_csv(stage / 'player_league_master.csv', low_memory=False)
         subset = master.loc[master['Season'].eq(season)]
         if subset.empty:
             raise ValueError(f'No listed players for {season}; update data/player_list.csv')
         subset.to_csv(stage / 'current_master.csv', index=False)
-        # A new cache and progress file force fresh volume requests on every invocation.
+        # Reuse validated responses within the same daily snapshot only.
         execute('pull_on_off_volume.py', '--input-master', stage / 'current_master.csv',
-                '--output-csv', stage / 'fresh_volume.csv', '--cache', stage / 'volume-cache',
+                '--output-csv', stage / 'fresh_volume.csv', '--cache', cache / 'volume',
                 '--progress', stage / 'volume-progress.json', '--batch-limit', '100000')
-        if shared_cache is not None:
-            shutil.copytree(stage / 'volume-cache', shared_cache / 'volume')
         volume = combine_volume(pd.read_csv(data / 'player_on_off_volume.csv'),
                                 pd.read_csv(stage / 'fresh_volume.csv'), season)
         volume.to_csv(stage / 'player_on_off_volume.csv', index=False)
