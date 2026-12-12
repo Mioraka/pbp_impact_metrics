@@ -125,5 +125,5 @@ def daily(cache):
 if __name__ == '__main__':
     root = Path('.cache/daily') / stamp()[:10]
     os.environ['NBA_CACHE'] = str(root/'nba')
-    os.environ.setdefault('PBP_INTERVAL','2.5')
+    os.environ.setdefault('PBP_INTERVAL','3')
     daily(root/'pbp')
