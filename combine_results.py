@@ -1,5 +1,4 @@
-# DEPRECATED: use scripts/build_advanced_master.py.
-#!/usr/bin/env python3
+# Legacy all-roster tool. For the tracked player list use scripts/refresh_current_season.py.
 """Validate and combine independently downloaded season partitions."""
 import argparse
 import csv

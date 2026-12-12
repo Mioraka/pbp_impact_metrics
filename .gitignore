@@ -7,3 +7,6 @@ season_results/
 sample_data/
 .cache-one-season/
 validation/
+.ruff_cache/
+.venv/
+.pytest_cache/
