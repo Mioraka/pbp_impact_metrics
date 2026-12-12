@@ -24,6 +24,8 @@ for year in range(1979,2026):
         z = zones[zones.season.eq(s) & zones.season_phase.eq('playoffs')].set_index('nba_player_id')
         attempts = g.groupby('player_id').fga.sum()
         diff = attempts.sub(z.total_fga,fill_value=0)
+        if diff.ne(0).any():
+            print('delta',diff[diff.ne(0)].to_dict(),end=' ')
         print('zones',len(z),'FGA missing/excess',int(diff.clip(lower=0).sum()),int(-diff.clip(upper=0).sum()),end=' ')
     if year >= 2000:
         base = D/'award_career_metrics'/s
