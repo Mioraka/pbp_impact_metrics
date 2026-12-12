@@ -1,5 +1,7 @@
 # PBP Impact Stats
 
+Use [player_league_master.parquet](data/player_league_master.parquet) for PBPStats analysis from 2000–01 onward. [Coverage by season](data/canonical_master.json) includes regular season and playoffs. Filter SeasonType before aggregating. The unique key is Season, SeasonType, Player_id, Team_id, metrics and Court Status. Raw On and Off totals, games and awards repeat across metrics and statuses. Select one row per stint before summing counts. Tracked values and counts take precedence for overlaps. Team and league baselines come from the same phase of the career archive. Award flags apply to the season across all teams. Unknown awards are null. Differences from benchmarks are null for On-Off rows. Game logs, ShotDetail and play types remain separate.
+
 Use the **tracked master** for daily regular-season comparisons, the **career archive** for award recipients across seasons and playoffs, and **game logs** for individual box scores. Player on/off metrics describe team performance while the player is on or off the court.
 
 [Data catalog](docs/data.md) · [NBA Stats downloads](docs/nba-stats.md) · [Award cohort](data/career_backfill/README.md) · [ESPN archive](data/espn_play_by_play/README.md) · [GitHub Actions](https://github.com/Mioraka/pbp_impact_metrics/actions)
