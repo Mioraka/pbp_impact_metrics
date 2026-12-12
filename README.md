@@ -126,17 +126,18 @@ iso = df.query("season == '2026-27' and season_type == 'Regular Season' and play
 print(iso.nlargest(10, "poss")[["player_name", "team_abbreviation", "poss", "pts", "ppp"]])
 ```
 
-Use the following mapping for six-axis offense analysis. Calculate combined
+The derived UTF-8 column `playtype_category` groups the original `play_type`
+values below. Refreshes also populate it for older archives. Calculate group
 PPP as total pts divided by total poss. Do not sum GP across play types.
 
-| Group | API response play_type |
-| --- | --- |
-| 单打/背打 | Isolation, Postup |
-| 挡拆持球 | PRBallHandler |
-| 无球 | Spotup, Handoff, OffScreen, Cut, PRRollMan |
-| 转换 | Transition |
-| 补篮 | OffRebound |
-| 其他 | Misc |
+| playtype_category | API play_type | Chinese labels |
+| --- | --- | --- |
+| 单打/背打 | Isolation, Postup | 单打、背打 |
+| 持球挡拆 | PRBallHandler | 挡拆持球 |
+| 无球投射 | Spotup, Handoff, OffScreen | 定点投篮、手递手、无球掩护 |
+| 无球终结 | Cut, PRRollMan | 空切、挡拆接球 |
+| 转换进攻 | Transition | 快攻 |
+| 补篮及其他 | OffRebound, Misc | 补篮、其他 |
 
 Coverage varies. For example, the initial 2022-23 playoff isolation response
 includes one-possession rows, while the 2023-24 minimum was ten. Some

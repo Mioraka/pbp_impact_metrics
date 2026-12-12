@@ -79,3 +79,33 @@ class PlayTypes(unittest.TestCase):
             self.assertEqual(len(p.read_archive(self.path)), 11)
             with self.assertRaises(ValueError):
                 p.refresh(self.path, date(2016, 6, 1))
+
+    def test_six_categories(self):
+        expected = {
+            "单打/背打": {"Isolation", "Postup"},
+            "持球挡拆": {"PRBallHandler"},
+            "无球投射": {"Spotup", "Handoff", "OffScreen"},
+            "无球终结": {"Cut", "PRRollMan"},
+            "转换进攻": {"Transition"},
+            "补篮及其他": {"OffRebound", "Misc"},
+        }
+        actual = {}
+        for play in p.PLAYS:
+            row, = fixture((2025, p.RS, play))
+            actual.setdefault(row["playtype_category"], set()).add(row["play_type"])
+        self.assertEqual(actual, expected)
+
+    def test_legacy_archive(self):
+        import csv
+        import gzip
+
+        key = (2015, p.RS, "PRRollman")
+        with gzip.open(self.path, "wt", encoding="utf-8", newline="") as f:
+            writer = csv.DictWriter(f, p.SOURCE_COLUMNS, extrasaction="ignore")
+            writer.writeheader()
+            writer.writerows(fixture(key))
+        rows = p.read_archive(self.path, migrate=True)[key]
+        self.assertEqual(rows[0]["playtype_category"], "无球终结")
+        rows[0]["playtype_category"] = "无球投射"
+        with self.assertRaises(ValueError):
+            p.validate(key, rows)
