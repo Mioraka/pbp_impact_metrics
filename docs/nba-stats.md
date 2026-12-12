@@ -26,8 +26,7 @@ current season is fetched again on each run. Use `--start-year` and
 `--end-year` to pull a limited span or `--output` to change the output path.
 
 The game-log workflow runs when a producer pushes
-`staged-game-log-refresh.json` to the `game-log-refresh` branch. It has no
-cron schedule. Prepare a payload from the current main archive with
+`staged-game-log-refresh.json` to the `game-log-refresh` branch. The daily master independently runs the incremental download at 07:00 Toronto time. Prepare a payload from the current main archive with
 `python scripts/pull_player_game_logs.py --stage-refresh staged-game-log-refresh.json`.
 The publisher verifies the archive SHA-256 before applying the replacement.
 If the archive changes first, regenerate the payload. The incremental download backfills dates
@@ -98,3 +97,7 @@ publication. The script checks a temporary compressed file before replacing
 the previous archive. If NBA Stats times out on a hosted runner, run the
 same command locally from an up-to-date checkout and commit the verified
 archive. No NBA credentials are required.
+
+## NBA ShotDetail
+
+The daily workflow retrieves ShotChartDetail in monthly slices for each active season phase represented in the game logs. The loader checks game attempts and duplicate events before replacing the current season. Two-point boundaries are 3, 10 and 16 feet. Three-pointers use the NBA corner classification and group remaining attempts above the break. The previous snapshot remains available if the feed fails validation.

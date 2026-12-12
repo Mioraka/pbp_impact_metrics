@@ -14,7 +14,7 @@ python -m unittest discover -v
 python scripts/check_data.py
 ```
 
-The tests include the legacy collectors. The data check rebuilds the master in a temporary folder, compares the result with the published CSV, validates cached volume responses, checks career partition sizes and examines the NBA archives. It reads local files only. A passing check establishes internal consistency. Check dates separately for freshness.
+The tests include the legacy collectors. The data check rebuilds the master in a temporary folder, compares the result with the published CSV, validates cached volume responses when available, checks career partition sizes and examines the NBA archives. It reads local files only. A passing check establishes internal consistency. Check dates separately for freshness.
 
 ## Workflows
 
@@ -22,17 +22,17 @@ All times are scheduled start times. GitHub may start jobs later. Use **Actions 
 
 | Workflow | Trigger | Result |
 | --- | --- | --- |
-| [Daily master](.github/workflows/build-player-league-master.yml) | 07:00 Toronto, manual | Refresh the tracked season, join volume and publish the master, inputs and run logs |
+| [Daily master](.github/workflows/build-player-league-master.yml) | 07:00 Toronto, manual | Run [daily data](scripts/daily_data.py) for logs, ShotDetail, tracked master, league volume and award careers. See [freshness](data/freshness.json) |
 | [NBA play types](.github/workflows/nba-playtypes.yml) | 13:37 UTC, manual, selected PR checks | Update current player offense and fill missing historical partitions. PRs only validate |
 | [ESPN play-by-play](docs/disabled/refresh-espn-pbp.yml.disabled) | Disabled | Archived seasonal files, live supplement, shot zones and manifest to [Releases](https://github.com/Mioraka/pbp_impact_metrics/releases/tag/espn-nba-play-by-play) |
-| [NBA game logs](.github/workflows/refresh-player-game-logs.yml) | Push of `staged-game-log-refresh.json` to `game-log-refresh` only | Validate a prepared update and publish the player-game Parquet |
-| [Award careers](.github/workflows/backfill-award-careers.yml) | Manual, path | Build 27 season partitions, then publish after all jobs succeed |
+| [NBA game logs](.github/workflows/refresh-player-game-logs.yml) | Daily via master, staged branch as fallback | Validate a prepared update and publish the player-game Parquet |
+| [Award careers](.github/workflows/backfill-award-careers.yml) | Manual | Build 27 season partitions, then publish after all jobs succeed |
 | [2025–26 selections](.github/workflows/test-nba-awards-2025-26.yml) | Manual, path | Validate and publish 15 All-NBA and 10 All-Defensive selections |
-| [League volume](.github/workflows/fill-league-volume.yml) | Manual, path, continuation | Fill missing team responses and export league-wide raw volume |
-| [Tracked volume recovery](.github/workflows/continue-on-off-volume.yml) | Manual, path, continuation | Resume the original frozen sample from [checkpoints](state/on_off_volume/README.md) |
+| [Award volume](.github/workflows/award-volume.yml) | Manual or workflow change | Backfill raw team counts for career stints in both phases |
+| [Historical checkpoints](state/on_off_volume/README.md) | Manual verification | Check the frozen archive |
 | [Repository checks](.github/workflows/check-repository.yml) | PR, manual | Run all unit tests and local snapshot checks with read-only permissions |
 
-The daily master and both volume jobs share one concurrency group. The season rolls over in October. The master workflow uses two UTC slots and selects one by Toronto daylight saving time.
+Daily and historical award jobs share one concurrency group. The tracked master stays regular-season only. Use award_career_metrics seasonal files for playoffs. Each daily dataset is staged after successful validation. Inspect refresh status and last success in the manifest when a step fails. Run python scripts/audit_playoffs.py for playoff coverage. The season rolls over in October. The master workflow uses two UTC slots and selects one by Toronto daylight saving time.
 
 ## Refresh the tracked master
 
