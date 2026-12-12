@@ -1,0 +1,71 @@
+name: NBA player play types
+
+on:
+  pull_request:
+    paths:
+      - scripts/pull_playtypes.py
+      - tests/test_playtypes.py
+      - .github/workflows/nba-playtypes.yml
+  workflow_dispatch:
+    inputs:
+      rebuild:
+        description: Download all seasons again
+        type: boolean
+        default: false
+  schedule:
+    - cron: '37 13 * * *'
+
+permissions:
+  contents: read
+concurrency:
+  group: nba-playtypes-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s tests -p test_playtypes.py -v
+      - if: github.event_name == 'pull_request'
+        run: python scripts/pull_playtypes.py --verify
+
+  refresh:
+    needs: test
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Fetch and validate NBA data
+        env:
+          REBUILD: ${{ inputs.rebuild }}
+        run: |
+          if [[ "$REBUILD" == "true" ]]; then
+            python scripts/pull_playtypes.py --rebuild
+          else
+            python scripts/pull_playtypes.py
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nba-player-playtypes
+          path: data/nba_player_playtypes.csv.gz
+      - name: Publish changed data
+        run: |
+          git add -f data/nba_player_playtypes.csv.gz
+          git diff --cached --quiet && exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Refresh NBA player play types [skip ci]'
+          git pull --rebase origin main
+          git push origin HEAD:main
