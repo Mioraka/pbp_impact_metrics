@@ -9,7 +9,7 @@ Download the files from the [ESPN NBA play-by-play release](https://github.com/M
 | `espn-nba-player-season-shot-zones.csv` | Attempts, makes, and FG% for six zones by player, season, and phase. Each refresh rebuilds the live season with the Parquet and ESPN supplement. |
 | `espn_pbp_manifest.json` | Current season game counts and date coverage for the bulk file and supplement. |
 
-The workflow starts daily at 15:23 UTC. It downloads missing historical seasons, refreshes the active season Parquet, and uses ESPN's scoreboard and summary endpoints to fill the gap after the bulk snapshot. Each snapshot rebuilds the supplement using the bulk file's ESPN game IDs, so games that enter the bulk file leave the supplement. The Parquet retains the SportsDataverse schema. The supplemental plays retain ESPN's source JSON fields.
+The automatic publisher is disabled. The original script downloads missing historical seasons, refreshes the active season Parquet, and uses ESPN's scoreboard and summary endpoints to fill the gap after the bulk snapshot. Each snapshot rebuilds the supplement using the bulk file's ESPN game IDs, so games that enter the bulk file leave the supplement. The Parquet retains the SportsDataverse schema. The supplemental plays retain ESPN's source JSON fields.
 
 Download locally from the repository root:
 
