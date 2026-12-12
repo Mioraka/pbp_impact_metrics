@@ -137,3 +137,18 @@ python -m nba_hub.possession_store fetch 2023 2024 --tag possessions-v1 --sha256
 Fetch downloads only requested years plus the audit and manifest. It verifies
 hashes before installation and rejects conflicting local files. Use --folder
 to isolate revisions. A complete historical verification requires all 30 base years.
+
+## Reviewed v1 bundle and scoring reports
+
+Local bundle `possessions-v1.zip` contains 30 starting-year partitions, restoration.parquet
+and manifest.json. This digest identifies the verified local snapshot independently of release status.
+Extract to a fresh data/hub/possessions directory. From the repository root run:
+
+```sh
+echo '07ddfe7008e5c667bb26814252183b44a85652c254d7af69bd41f240b3b6d025  data/hub/possessions/manifest.json' | sha256sum -c -
+(cd data/hub/possessions && jq -r '.files|to_entries[]|.value+"  "+.key' manifest.json | sha256sum -c -)
+python -m nba_hub.possession_store verify
+python -m nba_hub.pressure 2023 --players 2544 --seconds 120 --out /tmp/lebron
+```
+
+[Scoring recipes](../QUERY_RECIPES.md#pressure-reports) cover cohort filters and export options.

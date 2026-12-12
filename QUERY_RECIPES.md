@@ -117,3 +117,28 @@ print(x[["name","ppg","ts"]])
 
 For play-by-play joins, chart shards or matchup roles follow the
 [archive extraction and matching recipes](docs/historical-archive.md).
+
+## Pressure reports
+
+Install requirements-possessions.txt and [verify the partitions](docs/possessions.md).
+Run from the root. Bash expands the year range. Use separate output folders per query.
+
+```sh
+python -m nba_hub.pressure {1996..2025} --phase both --award 'First Team' --drop 2 --minimum 40 --seconds 24 --low 0 --high 0 --min-pos 10 --out /tmp/tied
+python -m nba_hub.pressure {1996..2025} --phase rs --award All-NBA --mode season --by-season --seconds 120 --low -3 --high -1 --min-pos 15 --top 20 --out /tmp/trailing
+python -m nba_hub.pressure 2022 2023 --players 2544 201939 --phase po --period ot --low -5 --high 5 --metric ts_pct --out /tmp/ot
+```
+
+Default RS, Q4 plus OT (late), full period, trailing 1–3. Use q1 through q4, ot,
+all or late. Clock and margin limits are inclusive. Both pools RS and PO explicitly.
+Players are numeric NBA IDs. Award choices are All-NBA, All-Star, All-Defensive,
+MVP and First Team. Ever uses all recorded award years. Season restricts exposure
+and baseline to selection years. No GP or low-season exclusion by default.
+Use --min-games and --min-pos for leaderboard thresholds only.
+
+players.csv holds all positive-exposure rows. leaderboard.csv and leaders.png
+show the top qualifying rows. Orange dots mark eligible career PP75.
+eligibility.csv covers RS player-seasons, coverage.csv counts whole-window
+lineup exclusions and all estimates, unmatched.csv lists award records lacking
+a selected RS player ID, and query.json captures filters. Use --help for metrics.
+Inspect coverage and sample size before interpreting small differences.

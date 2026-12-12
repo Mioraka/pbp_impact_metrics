@@ -53,3 +53,5 @@ The incremental step fetches missing player rows and refreshes listed players an
 `build_advanced_master.py` and `append_missing_master.py` generate the 89-metric base. Running them directly with default outputs can overwrite the combined master. Use the daily entry point for the full 101 metrics. The root scripts `pull_on_off.py` and `combine_results.py` remain available for older all-roster exports. No current workflow calls them.
 
 Sources include [PBPStats](https://api.pbpstats.com/docs), [NBA Stats](https://www.nba.com/stats) and [SportsDataverse](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_nba_pbp). This is an independent project.
+
+For reusable high-pressure scoring leaderboards, charts and CSV exports see [Pressure reports](QUERY_RECIPES.md#pressure-reports).
