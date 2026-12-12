@@ -4,6 +4,25 @@ Use the [published possession partitions](https://github.com/Mioraka/pbp_impact_
 for player exposure and event totals. All references and cohort inputs are in this repository.
 Only the initial GitHub transfer requires network access. No archive or spreadsheet lookup is needed.
 
+## Run a new question or replay an existing analysis
+
+From the repository root, after installing the dependencies below, for example:
+
+```sh
+python -m nba_hub.possession_store fetch 2023
+python -m nba_hub.pressure --years 2023 2023 --phase rs --periods late --seconds 120 --band -3 -1 1 --players 2544 --cohort all --drop 0 --gp 0 --charts none --out /tmp/pressure-a
+python -m nba_hub.pressure --replay /tmp/pressure-a/settings.json --out /tmp/pressure-b
+```
+
+The example yields 9 games, 16 possessions and 8 points (37.5 PTS/75).
+Keep the run directory and repository revision. Replay checks SHA-256 for the
+analytical code, source tables and requested partitions before computing, then
+compares all four CSV hashes. Use --folder to relocate identical partitions.
+Hashes cover the numerical reports. Fonts, portraits and images can differ.
+If inputs change, recover the original revision and data for a strict replay
+or launch a fresh query with the desired settings and a different output path.
+Use --help for supported options. The defaults below describe one historical study.
+
 ## Reproduce the First Team leaderboard
 
 From the repository root, use Python 3.12 and GitHub CLI with repository read access.

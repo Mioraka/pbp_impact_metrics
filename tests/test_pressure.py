@@ -121,6 +121,40 @@ class Pressure(TestCase):
                 (1, 100, 100, 100),
             )
             self.assertEqual(c.team_only.item(), 1)
+            from nba_hub.pressure import main
+            import io
+            from contextlib import redirect_stderr
+
+            out = Path(tmp) / "original"
+            main(
+                [
+                    "--years",
+                    "2023",
+                    "2023",
+                    "--phase",
+                    "rs",
+                    "--results",
+                    "inferred",
+                    "--charts",
+                    "none",
+                    "--folder",
+                    tmp,
+                    "--out",
+                    str(out),
+                ]
+            )
+            replay = ["--replay", str(out / "settings.json"), "--out"]
+            main(replay + [str(Path(tmp) / "copy")])
+            self.assertEqual(
+                (out / "scores.csv").read_bytes(),
+                (Path(tmp) / "copy/scores.csv").read_bytes(),
+            )
+            with (
+                patch("nba_hub.pressure.digest", return_value="changed"),
+                redirect_stderr(io.StringIO()),
+                self.assertRaises(SystemExit),
+            ):
+                main(replay + [str(Path(tmp) / "changed")])
             with patch("nba_hub.pressure.ROOT", Path(tmp)):
                 (Path(tmp) / "data").mkdir()
                 logs = pd.DataFrame(
@@ -214,3 +248,23 @@ class Pressure(TestCase):
             (r.games, r.possessions, r.points, r.pp75, r.games_with_result),
             (9, 16, 8, 37.5, 9),
         )
+
+    @skipUnless(Path("data/hub/possessions/2023.parquet").exists(), "requires 2023")
+    def test_published_replay(self):
+        from nba_hub.pressure import main
+
+        with TemporaryDirectory() as tmp:
+            first = Path(tmp) / "first"
+            main(
+                "--years 2023 2023 --phase rs --periods late --seconds 120 --band -3 -1 1 --players 2544 --cohort all --drop 0 --gp 0 --charts none --out".split()
+                + [str(first)]
+            )
+            main(
+                [
+                    "--replay",
+                    str(first / "settings.json"),
+                    "--out",
+                    str(Path(tmp) / "second"),
+                ]
+            )
+            self.assertEqual(pd.read_csv(first / "leaders.csv").pp75.item(), 37.5)

@@ -281,7 +281,34 @@ def pressure_scoring(
     return x, audit, coverage
 
 
-def main():
+def digest(path):
+    import hashlib
+
+    with path.open("rb") as stream:
+        return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
+def inputs(a):
+    files = [
+        "nba_hub/pressure.py",
+        "nba_hub/pressure_cohorts.py",
+        "scripts/pressure/first_team.csv",
+    ]
+    if a.cohort in CHOICES[:2]:
+        files.append("scripts/pressure/first_team_seasons.csv")
+    elif a.cohort != "all":
+        files.append("data/award_history.csv")
+    if a.results == "recorded" or a.cohort not in CHOICES[:2]:
+        files.append("data/nba_player_game_logs.parquet")
+    checks = {name: digest(ROOT / name) for name in files}
+    for year in range(a.years[0], a.years[1] + 1):
+        checks[f"possessions/{year}.parquet"] = digest(a.folder / f"{year}.parquet")
+    return checks
+
+
+def main(argv=None):
+    import sys
+    import platform
     import json
 
     p = argparse.ArgumentParser(description=__doc__)
@@ -308,7 +335,28 @@ def main():
     p.add_argument("--by-season", action="store_true")
     p.add_argument("--min-games", type=int, default=1)
     p.add_argument("--metric", choices=METRICS, default="pp75")
-    a = p.parse_args()
+    p.add_argument(
+        "--replay", type=Path, help="Replay settings.json with --out NEW_DIRECTORY"
+    )
+    argv = sys.argv[1:] if argv is None else argv
+    a = p.parse_args(argv)
+    previous = None
+    if a.replay:
+        replay = argparse.ArgumentParser(allow_abbrev=False)
+        replay.add_argument("--replay", type=Path, required=True)
+        replay.add_argument("--out", type=Path, required=True)
+        replay.add_argument("--folder", type=Path)
+        opts = replay.parse_args(argv)
+        if opts.out.exists() and any(opts.out.iterdir()):
+            p.error("Replay needs a new or empty output directory")
+        previous = json.loads(opts.replay.read_text())
+        if previous.get("version") != 1:
+            p.error("Expected a version 1 pressure run")
+        a = argparse.Namespace(**previous["options"])
+        a.out = opts.out
+        a.folder = opts.folder or Path(a.folder)
+        a.portraits = Path(a.portraits) if a.portraits else None
+    vars(a).pop("replay", None)
     if (a.by_season or a.metric != "pp75") and a.charts != "none":
         p.error("Use --charts none for season rows or alternate ranking metrics")
     seconds = None if a.seconds == "full" else int(a.seconds)
@@ -319,6 +367,14 @@ def main():
             if seconds == 24
             else [[-5, -1, minimum], [0, 5, minimum]]
         )
+    checks = inputs(a)
+    if previous and checks != previous["inputs"]:
+        changed = [
+            k
+            for k in checks.keys() | previous["inputs"].keys()
+            if checks.get(k) != previous["inputs"].get(k)
+        ]
+        p.error("Changed data or engine: " + ", ".join(sorted(changed)))
     frame, audit, coverage = pressure_scoring(
         a.cohort,
         a.years,
@@ -345,7 +401,24 @@ def main():
         ("coverage", coverage),
     ]:
         data.to_csv(a.out / f"{name}.csv", index=False, encoding="utf-8-sig")
-    (a.out / "settings.json").write_text(json.dumps(vars(a), default=str, indent=2))
+    hashes = {
+        name: digest(a.out / (name + ".csv"))
+        for name in ("scores", "leaders", "eligibility", "coverage")
+    }
+    if previous and hashes != previous["tables"]:
+        p.error("Replay output differs from the original CSV hashes")
+    manifest = {
+        "version": 1,
+        "options": vars(a),
+        "inputs": checks,
+        "tables": hashes,
+        "runtime": {
+            "python": platform.python_version(),
+            "duckdb": duckdb.__version__,
+            "pandas": pd.__version__,
+        },
+    }
+    (a.out / "settings.json").write_text(json.dumps(manifest, default=str, indent=2))
     if a.charts != "none":
         from .pressure_charts import board, distribution
 
