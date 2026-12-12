@@ -47,6 +47,7 @@ A missing benchmark stays null. Team on/off is descriptive and affected by
 lineups and opponents.
 
 ## Possessions and close games
+[Recovery rules](docs/possessions.md) restrict estimated_count to unfiltered volume and team_reconstructed to team context. Player splits accept only original or same_game_lineup rows with valid lineups.
 
 For the reviewed master select counted=true for the denominator. Player
 offense requires membership in offense_players, defense in defense_players.
