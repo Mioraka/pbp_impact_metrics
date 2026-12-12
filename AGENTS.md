@@ -1,5 +1,30 @@
 # NBA research in PBP Impact Stats
 
+## High-pressure scoring, clutch and late-game player comparisons
+
+Use `python -m nba_hub.pressure` for possession-start analysis. Read
+[the engine guide](docs/pressure.md) before running. The First Team leaderboard
+is one example. Recompute each new question from the requested inputs.
+
+1. Map the request to explicit season start years, RS/PO, periods, clock,
+   player-relative margin bands, player IDs or cohort, GP, excluded seasons,
+   minimum possessions/games, metric and career baseline. For an unrestricted
+   player use `--cohort all --players ID --drop 0 --gp 0`. Use explicit bands.
+   Distinguish ever-selected from award-season membership. Never apply the
+   example's exclusions to an unrelated question without disclosing them.
+2. Fetch missing years from the pinned possessions-v1 release with
+   `python -m nba_hub.possession_store fetch 2023` (replace with needed years).
+   Verify existing files with `python -m nba_hub.possession_store verify 2023`.
+   Use recorded results. Reserve inferred outcomes for historical replication.
+3. Write to a separate --out directory. Inspect eligibility.csv, coverage.csv
+   and scores.csv, including unknown_results and restored counts. Report scope,
+   exclusions, games, exposures, denominators and partial career coverage.
+   Retain settings.json and the exact command with the report.
+4. For exact reproduction use --replay with a fresh --out. For changed questions
+   start a new run using the saved options as a reference. Never reuse old
+   rankings as new results. If event-time scoring or another unsupported
+   definition is requested, explain the scope difference before adapting it.
+
 Start at the repository root. Read the relevant entry in [DATA_CATALOG.json](DATA_CATALOG.json),
 then [METRICS.md](METRICS.md) and the closest example in [QUERY_RECIPES.md](QUERY_RECIPES.md).
 Use Python 3.12 with requirements-analysis.txt. No build is required for tracked research tables.

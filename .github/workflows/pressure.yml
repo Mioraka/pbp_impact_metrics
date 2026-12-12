@@ -1,0 +1,37 @@
+name: Verify pressure scoring against possessions v1
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'nba_hub/pressure*.py'
+      - 'nba_hub/possession_store.py'
+      - 'scripts/pressure/**'
+      - 'tests/test_pressure.py'
+      - 'requirements-possessions.txt'
+      - '.github/workflows/pressure.yml'
+permissions:
+  contents: read
+jobs:
+  reproduce:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: python -m pip install -r requirements-possessions.txt
+      - name: Download and verify the pinned release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python -m nba_hub.possession_store fetch
+      - run: python -m unittest tests.test_pressure -v
+      - run: python -m nba_hub.pressure --language en --charts both
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pressure-first-team-24s
+          path: data/hub/pressure/
+          if-no-files-found: error

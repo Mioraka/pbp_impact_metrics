@@ -18,6 +18,8 @@ REFERENCE = SCRIPTS / "reviewed.json"
 DEFAULT = Path("data/hub/possessions")
 REPO = "Mioraka/pbp_impact_metrics"
 YEARS = range(1996, 2026)
+V1 = "possessions-v1"
+V1_HASH = "07ddfe7008e5c667bb26814252183b44a85652c254d7af69bd41f240b3b6d025"
 
 
 def digest(path):
@@ -272,10 +274,11 @@ def main():
         p.add_argument("--folder", type=Path, default=DEFAULT)
         if action in ("fetch", "verify"):
             p.add_argument("years", type=int, nargs="*")
-        if action in ("fetch", "draft", "snapshot"):
+        if action in ("draft", "snapshot"):
             p.add_argument("--tag", required=True)
         if action == "fetch":
-            p.add_argument("--sha256", required=True)
+            p.add_argument("--tag", default=V1)
+            p.add_argument("--sha256")
         if action == "sync":
             p.add_argument("year", type=int)
             p.add_argument("--recent", type=int, default=3)
@@ -301,7 +304,11 @@ def main():
         if not re.fullmatch(r"possessions-[a-zA-Z0-9_.-]+", a.tag):
             raise ValueError("Invalid tag")
         if a.command == "fetch":
-            return fetch(a.folder, a.tag, a.years or YEARS, a.sha256)
+            if a.tag != V1 and not a.sha256:
+                parser.error("Supply a trusted --sha256 for other releases")
+            if a.tag == V1 and a.sha256 and a.sha256 != V1_HASH:
+                parser.error("Reviewed v1 digest mismatch")
+            return fetch(a.folder, a.tag, a.years or YEARS, a.sha256 or V1_HASH)
         target = a.folder / "manifest.json"
         target.write_text(json.dumps(manifest(a.folder, a.tag), indent=2) + "\n")
         print("Manifest SHA-256", digest(target), flush=True)
