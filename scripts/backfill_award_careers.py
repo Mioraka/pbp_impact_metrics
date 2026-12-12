@@ -190,7 +190,7 @@ def save_parquet(rows, path):
         frame.to_parquet(path, index=False)
 
 
-def build(season, output, workers, cache, rounds):
+def build(season, output, workers, cache, rounds, fresh=False, raw_only=False):
     stints = pd.read_csv(DATA / 'career_backfill/career_stints.csv.gz').query('Season == @season')
     assert not stints.empty and not stints.duplicated(KEYS).any()
     definitions = read_metric_definitions(DATA / 'metric_definitions.csv')
@@ -204,7 +204,7 @@ def build(season, output, workers, cache, rounds):
               frame[['metrics', 'Court Status', 'PlayerValue']].itertuples(index=False, name=None)}
         for key, frame in existing.groupby(KEYS)
     }
-    volume = cache_volume(season)
+    volume = {} if fresh else cache_volume(season)
     todo = list(stints[KEYS].itertuples(index=False, name=None))
     source_names = {}
     for *key, nba_name, player_name in stints[KEYS + ['NBAName', 'Player']].itertuples(index=False, name=None):
@@ -230,6 +230,8 @@ def build(season, output, workers, cache, rounds):
         ('player', player_keys, partial(fetch_player, client, expected), players),
         ('volume', missing_volume, partial(fetch_volume, cache / 'volume', season), volume_results),
     ]
+    if raw_only:
+        jobs = jobs[-1:]
     for attempt in range(rounds):
         for category, keys, function, results in jobs:
             run_tasks([key for key in keys if key not in results], function, results, errors, category, workers)
@@ -240,6 +242,21 @@ def build(season, output, workers, cache, rounds):
         for key, result in values.items():
             volume.setdefault(key, {})[task[2]] = result
 
+    output.mkdir(parents=True, exist_ok=True)
+    raw = []
+    for key in todo:
+        for stat in VOLUME_STATS:
+            for alias in source_names[key]:
+                record = volume.get((key[1], key[3], alias), {}).get(stat)
+                if record is not None:
+                    raw.append(dict(zip(KEYS, key), Stat=stat, **{
+                        field: float(record[field]) for field in ('On', 'Off', 'MinutesOn', 'MinutesOff')}))
+                    break
+            else:
+                raise ValueError(f'Missing raw {key} {stat}: {errors}')
+    save_parquet(raw, output / 'raw_volume.parquet')
+    if raw_only:
+        return
     rows, context_rows, league_rows, missing_stints = [], [], [], []
     baselines, teams = {}, {}
     for season_type in stints.SeasonType.unique():
@@ -307,7 +324,8 @@ if __name__ == '__main__':
     parser.add_argument('--cache', type=Path, default=Path('.cache/career-backfill'))
     parser.add_argument('--workers', type=int, default=3)
     parser.add_argument('--rounds', type=int, default=2)
+    parser.add_argument('--raw-only', action='store_true')
     args = parser.parse_args()
     if not re.fullmatch(r'20\d\d-\d\d', args.season):
         parser.error('Expected NBA season such as 2025-26')
-    build(args.season, args.output, args.workers, args.cache, args.rounds)
+    build(args.season, args.output, args.workers, args.cache, args.rounds, raw_only=args.raw_only)
