@@ -44,12 +44,12 @@ The Parquet archive includes regular season and playoffs from 2000–01 through 
 | --- | ---: | --- |
 | `nba_player_game_logs.parquet` | 1,165,959 | 56,675 games from 1979–80 through November 24, 2026. Keyed by game, player and team |
 | `nba_player_playtypes.csv.gz` | 66,587 | Player offense, 2012–13 through 2026–27. Regular season and playoffs, 11 play types and six categories |
-| `nba-shotdetail-player-season-shot-zones.csv` | 20,421 | Player-season-phase shot counts and percentages from 1996–97 through 2025–26. Static snapshot with no generator in this repository |
+| `nba-shotdetail-player-season-shot-zones.csv` | 20,421 | Player-season-phase shot counts and percentages from 1996–97 through 2025–26. Daily current-season updates via scripts/refresh_shotdetail.py |
 
 The [ESPN release](https://github.com/Mioraka/pbp_impact_metrics/releases/tag/espn-nba-play-by-play) holds 26 season Parquets for ending years 2002–2027, a live JSON supplement, a separate ESPN shot-zone CSV and a coverage manifest. At review the bulk file ended December 10 and the supplement extended coverage through December 11. [ESPN details](../data/espn_play_by_play/README.md). Check source IDs and shot definitions before combining providers.
 
 ## League volume and recovery
 
-`league_team_seasons.json` defines 806 regular-season team-seasons from 2000–01 through 2026–27. `league_player_on_off_volume_raw.csv` has 90,646 player-stat rows from 4,836 responses. Raw responses contain player names and response positions. Resolve identities before joining by player. The league-wide collection is a historical backfill, independent of the daily tracked-player volume.
+`league_team_seasons.json` defines 806 regular-season team-seasons from 2000–01 through 2026–27. `league_player_on_off_volume_raw.csv` has 90,646 player-stat rows from 4,836 responses. Raw responses contain player names and response positions. Resolve identities before joining by player. The daily job reuses tracked team responses for current league and award volume. The raw_volume.parquet files under award_career_metrics include both phases for the award cohort. The award_history.csv table preserves all selection records, with blank NBA IDs where no matching career was available.
 
 The [checkpoint guide](../state/on_off_volume/README.md) explains the shared cache, frozen input, recovery seed and progress files. The original tracked sample uses a subset of the league-wide cache.
