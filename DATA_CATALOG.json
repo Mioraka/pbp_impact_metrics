@@ -1,0 +1,724 @@
+{
+  "version": 1,
+  "as_of": "2026-12-12",
+  "guide": "AGENTS.md",
+  "coverage_note": "Snapshot bounds, not guaranteed completeness. RS = Regular Season, PO = Playoffs. Archive pairs are starting years. Check freshness and local partitions.",
+  "storage_note": "git paths relative to repo. generated paths need a local build or Actions artifact. local files require supplied inputs. external_local paths relative to offline archive. release names relative to ESPN release.",
+  "schema_note": "Columns are field names. External columns are projections only. Empty arrays require schema_ref. Null keys mean no guaranteed key. Wildcards denote partition families.",
+  "datasets": {
+    "impact": {
+      "path": "data/player_league_master.parquet",
+      "storage": "git",
+      "grain": "team performance by player stint, metric and status",
+      "key": ["Season", "SeasonType", "Player_id", "Team_id", "metrics", "Court Status"],
+      "coverage": "2000-01 to 2026-27 RS and available PO",
+      "refresh": "daily and on canonical input changes",
+      "columns": ["Season", "SeasonType", "Player_id", "Team_id", "metrics", "Court Status", "PlayerValue", "LeagueAverage", "TeamAverage", "source_row", "PlayerMinusLeague", "PlayerMinusTeam", "PLAYER_NAME", "Team", "Games", "BoxScoreMinutes", "ALL_DEF", "ALL_NBA", "ALL_STAR", "MVP", "DPOY", "SEASON_YEAR", "DefPoss_On", "FGA_On", "FTA_On", "OffPoss_On", "OpponentFGA_On", "OpponentFTA_On", "DefPoss_Off", "FGA_Off", "FTA_Off", "OffPoss_Off", "OpponentFGA_Off", "OpponentFTA_Off", "MinutesOn", "MinutesOff", "Tracked"]
+    },
+    "tracked": {
+      "path": "data/player_league_master.csv",
+      "storage": "git",
+      "grain": "tracked selection by metric and status",
+      "key": ["source_row", "metrics", "Court Status"],
+      "coverage": "2000-01 to 2026-27 RS",
+      "refresh": "daily",
+      "columns": ["source_row", "SEASON_YEAR", "SEASON", "Season", "SeasonType", "Season_Player", "PLAYER_NAME", "Player_id", "Team_id", "ALL_STAR", "ALL_NBA", "ALL_DEF", "MVP", "DPOY", "Any Award", "metrics", "Court Status", "PlayerValue", "LeagueAverage", "PlayerMinusLeague"]
+    },
+    "game_logs": {
+      "path": "data/nba_player_game_logs.parquet",
+      "storage": "git",
+      "grain": "player appearance for one team",
+      "key": ["game_id", "player_id", "team_id"],
+      "coverage": "1979-80 to 2026-27 RS and available PO. Team ratings from 1996-97",
+      "refresh": "daily",
+      "columns": ["game_date", "season", "season_type", "season_id", "player_name", "team_abbreviation", "team_name", "game_id", "matchup", "wl", "player_id", "team_id", "fgm", "fga", "fg3m", "fg3a", "ftm", "fta", "oreb", "dreb", "reb", "ast", "stl", "blk", "tov", "pf", "pts", "video_available", "min", "fg_pct", "fg3_pct", "ft_pct", "plus_minus", "fantasy_pts", "team_off_rating", "team_def_rating"]
+    },
+    "playtypes": {
+      "path": "data/nba_player_playtypes.csv.gz",
+      "storage": "git",
+      "grain": "Synergy player offense",
+      "key": ["season", "season_type", "player_id", "team_id", "play_type"],
+      "coverage": "2012-13 to 2026-27 RS and available PO",
+      "refresh": "daily",
+      "columns": ["season", "season_type", "season_id", "player_id", "player_name", "team_id", "team_abbreviation", "team_name", "play_type", "type_grouping", "percentile", "gp", "poss_pct", "ppp", "fg_pct", "ft_poss_pct", "tov_poss_pct", "sf_poss_pct", "plusone_poss_pct", "score_poss_pct", "efg_pct", "poss", "pts", "fgm", "fga", "fgmx", "playtype_category"]
+    },
+    "zones": {
+      "path": "data/nba-shotdetail-player-season-shot-zones.csv",
+      "storage": "git",
+      "grain": "shot zones by player",
+      "key": ["season", "season_phase", "nba_player_id"],
+      "coverage": "1996-97 to 2026-27 RS and available PO",
+      "refresh": "daily",
+      "columns": ["season_end_year", "season", "season_phase", "nba_player_id", "player", "games_with_fga", "total_fga", "total_fgm", "total_fg_pct", "0_3_fga", "0_3_fgm", "0_3_fg_pct", "3_10_fga", "3_10_fgm", "3_10_fg_pct", "10_16_fga", "10_16_fgm", "10_16_fg_pct", "16_to_3p_fga", "16_to_3p_fgm", "16_to_3p_fg_pct", "arc_3_fga", "arc_3_fgm", "arc_3_fg_pct", "corner_3_fga", "corner_3_fgm", "corner_3_fg_pct", "unclassified_fga", "unclassified_fgm"]
+    },
+    "awards": {
+      "path": "data/award_history.csv",
+      "storage": "git",
+      "grain": "award selection. player_id is Basketball Reference, NBA_ID is the NBA crosswalk",
+      "key": ["season", "player_id", "Award"],
+      "coverage": "1947 to 2026 ending years",
+      "refresh": "manual",
+      "columns": ["season", "player", "player_id", "Award", "NBA_ID"]
+    },
+    "award_candidates": {
+      "path": "data/award_candidates_2025-26.csv",
+      "storage": "git",
+      "grain": "selection",
+      "key": ["season", "player_id", "award"],
+      "coverage": "2025-26",
+      "refresh": "manual",
+      "columns": ["player", "player_id", "season", "team", "team_id", "award", "selection_team", "source_url"]
+    },
+    "player_award_selections": {
+      "path": "data/player_award_selections_2025-26.csv",
+      "storage": "git",
+      "grain": "selection",
+      "key": ["season", "player_id", "award"],
+      "coverage": "2025-26",
+      "refresh": "manual",
+      "columns": ["player", "season", "team", "player_id", "team_id", "award", "selection_team", "source_url"]
+    },
+    "player_list": {
+      "path": "data/player_list.csv",
+      "storage": "git",
+      "grain": "ordered input selection. Physical row index maps to source_row starting at 1",
+      "key": null,
+      "coverage": "2000-01 to 2026-27 RS",
+      "refresh": "manual",
+      "columns": ["SEASON_YEAR", "SEASON", "Season_Player", "PLAYER_NAME", "Player_id", "Team_id", "ALL_STAR", "ALL_NBA", "ALL_DEF", "MVP", "DPOY", "Any Award"]
+    },
+    "player_advanced_metrics": {
+      "path": "data/player_advanced_metrics.csv",
+      "storage": "git",
+      "grain": "source metric and status",
+      "key": ["source_row", "metrics", "Court Status"],
+      "coverage": "2000-01 to 2026-27 RS",
+      "refresh": "daily",
+      "columns": ["source_row", "SEASON_YEAR", "SEASON", "Season_Player", "PLAYER_NAME", "Player_id", "Team_id", "ALL_STAR", "ALL_NBA", "ALL_DEF", "MVP", "DPOY", "Any Award", "metrics", "Court Status", "Value"]
+    },
+    "player_on_off_volume": {
+      "path": "data/player_on_off_volume.csv",
+      "storage": "git",
+      "grain": "selection counts",
+      "key": ["source_row"],
+      "coverage": "2000-01 to 2026-27 RS",
+      "refresh": "daily",
+      "columns": ["source_row", "SEASON", "Season", "SeasonType", "PLAYER_NAME", "Player_id", "Team_id", "API_PLAYER_NAME", "OFF_POSS_ON", "OFF_POSS_OFF", "DEF_POSS_ON", "DEF_POSS_OFF", "FGA_ON", "FGA_OFF", "FTA_ON", "FTA_OFF", "OPP_FGA_ON", "OPP_FGA_OFF", "OPP_FTA_ON", "OPP_FTA_OFF", "MIN_ON", "MIN_OFF", "3PAr_ON", "OPP_3PAr_ON", "FTR_ON", "OPP_FTR_ON", "FGA_PER_100_OFF_POSS_ON", "FTA_PER_100_OFF_POSS_ON", "2PA_PER_100_OFF_POSS_ON", "3PA_PER_100_OFF_POSS_ON", "OPP_FGA_PER_100_DEF_POSS_ON", "OPP_FTA_PER_100_DEF_POSS_ON", "OPP_2PA_PER_100_DEF_POSS_ON", "OPP_3PA_PER_100_DEF_POSS_ON", "3PAr_OFF", "OPP_3PAr_OFF", "FTR_OFF", "OPP_FTR_OFF", "FGA_PER_100_OFF_POSS_OFF", "FTA_PER_100_OFF_POSS_OFF", "2PA_PER_100_OFF_POSS_OFF", "3PA_PER_100_OFF_POSS_OFF", "OPP_FGA_PER_100_DEF_POSS_OFF", "OPP_FTA_PER_100_DEF_POSS_OFF", "OPP_2PA_PER_100_DEF_POSS_OFF", "OPP_3PA_PER_100_DEF_POSS_OFF"]
+    },
+    "league_season_averages": {
+      "path": "data/league_season_averages.csv",
+      "storage": "git",
+      "grain": "league rate",
+      "key": ["Season", "SeasonType", "metrics"],
+      "coverage": "2000-01 to 2026-27 RS",
+      "refresh": "daily",
+      "columns": ["Season", "SeasonType", "metrics", "Value", "api_stat_id", "retrieved_at_utc"]
+    },
+    "league_player_on_off_volume_raw": {
+      "path": "data/league_player_on_off_volume_raw.csv",
+      "storage": "git",
+      "grain": "provider response stat",
+      "key": ["Season", "SeasonType", "Team_id", "Stat", "ResponseRow"],
+      "coverage": "2000-01 to 2026-27 RS",
+      "refresh": "daily",
+      "columns": ["Season", "SeasonType", "Team_id", "Team", "PlayerName", "ResponseRow", "Stat", "On", "Off", "OnOff", "MinutesOn", "MinutesOff"]
+    },
+    "metric_definitions": {
+      "path": "data/metric_definitions.csv",
+      "storage": "git",
+      "grain": "API mapping",
+      "key": ["metrics"],
+      "coverage": "2000-01 to 2026-27 RS",
+      "refresh": "manual",
+      "columns": ["metrics", "api_stat_id"]
+    },
+    "league_team_seasons": {
+      "path": "data/league_team_seasons.json",
+      "storage": "git",
+      "grain": "team in season",
+      "key": ["Season", "Team_id"],
+      "coverage": "2000-01 to 2026-27 RS",
+      "refresh": "manual",
+      "columns": ["Season", "Team_id", "Team"]
+    },
+    "award_selections": {
+      "path": "data/career_backfill/award_selections.csv.gz",
+      "storage": "git",
+      "grain": "Basketball Reference selection",
+      "key": ["season", "player_id", "Award"],
+      "coverage": "1947 to 2026 ending years",
+      "refresh": "backfill",
+      "columns": ["season", "player", "player_id", "Award"]
+    },
+    "career_stints": {
+      "path": "data/career_backfill/career_stints.csv.gz",
+      "storage": "git",
+      "grain": "NBA award cohort stint",
+      "key": ["Season", "SeasonType", "Player_id", "Team_id"],
+      "coverage": "1979-80 onward",
+      "refresh": "daily current season or backfill",
+      "columns": ["Season", "SeasonType", "Player_id", "Team_id", "Player", "NBAName", "Team", "Awards", "BoxScoreMinutes", "Games"]
+    },
+    "historical_regular_box_scores": {
+      "path": "data/career_backfill/historical_regular_box_scores.csv.gz",
+      "storage": "git",
+      "grain": "Basketball Reference player and team totals",
+      "key": null,
+      "coverage": "1947 to 2000 ending years RS",
+      "refresh": "backfill",
+      "columns": ["season", "lg", "player", "player_id", "age", "team", "pos", "g", "gs", "mp", "fg", "fga", "fg_percent", "x3p", "x3pa", "x3p_percent", "x2p", "x2pa", "x2p_percent", "e_fg_percent", "ft", "fta", "ft_percent", "orb", "drb", "trb", "ast", "stl", "blk", "tov", "pf", "pts", "trp_dbl"]
+    },
+    "career_league_metrics": {
+      "path": "data/award_career_metrics/*/league_metrics.parquet",
+      "storage": "git",
+      "grain": "career league metrics",
+      "key": ["Season", "SeasonType", "Metric"],
+      "coverage": "2000-01 to 2026-27 RS and available PO",
+      "refresh": "daily current season or backfill",
+      "columns": ["Season", "SeasonType", "Metric", "Value"]
+    },
+    "career_team_metrics": {
+      "path": "data/award_career_metrics/*/team_metrics.parquet",
+      "storage": "git",
+      "grain": "career team metrics",
+      "key": ["Season", "SeasonType", "Team_id", "Metric"],
+      "coverage": "2000-01 to 2026-27 RS and available PO",
+      "refresh": "daily current season or backfill",
+      "columns": ["Season", "SeasonType", "Team_id", "Metric", "Value"]
+    },
+    "career_player_on_off": {
+      "path": "data/award_career_metrics/*/player_on_off.parquet",
+      "storage": "git",
+      "grain": "career player on off",
+      "key": ["Season", "SeasonType", "Player_id", "Team_id", "Metric", "CourtStatus"],
+      "coverage": "2000-01 to 2026-27 RS and available PO",
+      "refresh": "daily current season or backfill",
+      "columns": ["Season", "SeasonType", "Player_id", "Team_id", "Metric", "CourtStatus", "Value", "LeagueAverage", "TeamAverage"]
+    },
+    "career_raw_volume": {
+      "path": "data/award_career_metrics/*/raw_volume.parquet",
+      "storage": "git",
+      "grain": "career raw volume",
+      "key": ["Season", "SeasonType", "Player_id", "Team_id", "Stat"],
+      "coverage": "2000-01 to 2026-27 RS and available PO",
+      "refresh": "daily current season or backfill",
+      "columns": ["Season", "SeasonType", "Player_id", "Team_id", "Stat", "On", "Off", "MinutesOn", "MinutesOff"]
+    },
+    "career_missing_stints": {
+      "path": "data/award_career_metrics/*/missing_stints.csv",
+      "storage": "git",
+      "grain": "career missing stints",
+      "key": ["Season", "SeasonType", "Player_id", "Team_id"],
+      "coverage": "only where published",
+      "refresh": "daily current season or backfill",
+      "columns": ["Season", "SeasonType", "Player_id", "Team_id", "Missing"]
+    },
+    "data_canonical_master": {
+      "path": "data/canonical_master.json",
+      "storage": "git",
+      "grain": "run metadata or coverage",
+      "key": null,
+      "coverage": "producer specific",
+      "refresh": "on producer run",
+      "columns": ["players", "stints", "rows", "tracked_stints", "metrics", "seasons", "playoff_stints", "regular_stints", "bytes"]
+    },
+    "data_freshness": {
+      "path": "data/freshness.json",
+      "storage": "git",
+      "grain": "run metadata or coverage",
+      "key": null,
+      "coverage": "producer specific",
+      "refresh": "on producer run",
+      "columns": ["refresh", "checked_at", "datasets"]
+    },
+    "data_request_log": {
+      "path": "data/request_log.json",
+      "storage": "git",
+      "grain": "run metadata or coverage",
+      "key": null,
+      "coverage": "producer specific",
+      "refresh": "on producer run",
+      "columns": ["requests"]
+    },
+    "data_run_manifest": {
+      "path": "data/run_manifest.json",
+      "storage": "git",
+      "grain": "run metadata or coverage",
+      "key": null,
+      "coverage": "producer specific",
+      "refresh": "on producer run",
+      "columns": ["complete", "started_at_utc", "finished_at_utc", "season_type", "player_source_rows", "player_metric_status_rows", "league_season_metric_rows", "master_rows", "metric_count", "player_row_key", "league_row_key", "join_key", "request_count", "failed_requests", "incremental_player_source_rows", "refreshed_or_added_league_seasons", "base_metric_count", "base_finished_at_utc", "refreshed_season", "volume_refresh_complete", "volume_join"]
+    },
+    "data_award_career_metrics_manifest": {
+      "path": "data/award_career_metrics/manifest.json",
+      "storage": "git",
+      "grain": "run metadata or coverage",
+      "key": null,
+      "coverage": "producer specific",
+      "refresh": "on producer run",
+      "columns": ["season", "expected_stints", "completed_stints", "expected_metrics", "failed_requests", "failures"]
+    },
+    "data_award_career_metrics_season_manifest": {
+      "path": "data/award_career_metrics/*/manifest.json",
+      "storage": "git",
+      "grain": "run metadata or coverage",
+      "key": null,
+      "coverage": "producer specific",
+      "refresh": "on producer run",
+      "columns": ["season", "expected_stints", "completed_stints", "expected_metrics", "failed_requests", "failures"]
+    },
+    "state_league_volume_status": {
+      "path": "state/league_volume/status.json",
+      "storage": "git",
+      "grain": "run metadata or coverage",
+      "key": null,
+      "coverage": "producer specific",
+      "refresh": "on producer run",
+      "columns": ["status", "updated_at_utc", "total_team_seasons", "complete_team_seasons", "total_requests", "cached_responses", "remaining_requests", "raw_rows", "completed_batches", "wait_seconds", "batch_size"]
+    },
+    "state_on_off_volume_status": {
+      "path": "state/on_off_volume/status.json",
+      "storage": "git",
+      "grain": "run metadata or coverage",
+      "key": null,
+      "coverage": "producer specific",
+      "refresh": "on producer run",
+      "columns": ["next_job", "completed_batches", "wait_seconds", "current_batch_size", "failure_streak", "total_jobs", "team_season_pairs", "stats_per_pair", "status", "updated_at", "last_error", "run_url"]
+    },
+    "volume_input": {
+      "path": "state/on_off_volume/input.csv",
+      "storage": "git",
+      "grain": "checkpoint input",
+      "key": ["source_row", "metrics", "Court Status"],
+      "coverage": "historical RS",
+      "refresh": "frozen",
+      "columns": ["source_row", "SEASON", "Team_id", "PLAYER_NAME", "SeasonType", "Player_id", "Court Status", "metrics", "PlayerValue"]
+    },
+    "volume_seed": {
+      "path": "state/on_off_volume/seed.tar.gz.b64",
+      "storage": "git",
+      "grain": "checkpoint bundle",
+      "key": null,
+      "coverage": "historical RS",
+      "refresh": "frozen",
+      "columns": [],
+      "schema_ref": "state/on_off_volume/README.md"
+    },
+    "cdn_player_games": {
+      "path": "data/hub/cdn/*/player_games.parquet",
+      "storage": "generated",
+      "grain": "cdn player games",
+      "key": ["season", "season_type", "game_id", "team_id", "player_id"],
+      "coverage": "requested RS",
+      "refresh": "daily build",
+      "columns": ["pts", "reb", "ast", "stl", "blk", "tov", "fgm", "fga", "fg3m", "fg3a", "ftm", "fta", "oreb", "dreb", "pf", "season", "season_type", "game_id", "game_date", "team_id", "player_id", "player_name", "min"],
+      "source": "NBA CDN"
+    },
+    "cdn_recent": {
+      "path": "data/hub/cdn/*/recent.parquet",
+      "storage": "generated",
+      "grain": "cdn recent",
+      "key": ["season", "season_type", "game_id", "team_id", "player_id"],
+      "coverage": "requested RS",
+      "refresh": "manual sample",
+      "columns": ["pts", "reb", "ast", "stl", "blk", "tov", "fgm", "fga", "fg3m", "fg3a", "ftm", "fta", "oreb", "dreb", "pf", "season", "season_type", "game_id", "game_date", "team_id", "player_id", "player_name", "min"],
+      "source": "NBA CDN"
+    },
+    "cdn_schedule": {
+      "path": "data/hub/cdn/*/schedule.parquet",
+      "storage": "generated",
+      "grain": "cdn schedule",
+      "key": ["season", "season_type", "game_id"],
+      "coverage": "requested RS",
+      "refresh": "daily build",
+      "columns": ["season", "season_type", "game_id", "date", "status", "status_text", "home_id", "away_id"],
+      "source": "NBA CDN"
+    },
+    "ft_league": {
+      "path": "data/hub/free_throws/*/*/league.parquet",
+      "storage": "generated",
+      "grain": "ft league",
+      "key": ["season", "season_type"],
+      "coverage": "requested year and phase",
+      "refresh": "daily build",
+      "columns": ["fg2a", "fg3a", "fta", "foul2", "foul3", "and1_2", "and1_3", "fta2", "fta3", "other_fta", "ftr2", "share2", "ftr3", "share3", "season", "season_type", "fg2a_team_minus_player", "fg3a_team_minus_player"],
+      "source": "PBPStats"
+    },
+    "ft_player": {
+      "path": "data/hub/free_throws/*/*/player.parquet",
+      "storage": "generated",
+      "grain": "ft player",
+      "key": ["season", "season_type", "player_id"],
+      "coverage": "requested year and phase",
+      "refresh": "daily build",
+      "columns": ["player_id", "fg2a", "fg3a", "fta", "foul2", "foul3", "and1_2", "and1_3", "fta2", "fta3", "other_fta", "ftr2", "share2", "ftr3", "share3", "season", "season_type"],
+      "source": "PBPStats"
+    },
+    "ft_team": {
+      "path": "data/hub/free_throws/*/*/team.parquet",
+      "storage": "generated",
+      "grain": "ft team",
+      "key": ["season", "season_type", "team_id"],
+      "coverage": "requested year and phase",
+      "refresh": "daily build",
+      "columns": ["team_id", "fg2a", "fg3a", "fta", "foul2", "foul3", "and1_2", "and1_3", "fta2", "fta3", "other_fta", "ftr2", "share2", "ftr3", "share3", "season", "season_type"],
+      "source": "PBPStats"
+    },
+    "legacy_league": {
+      "path": "data/hub/free_throws/legacy_league.parquet",
+      "storage": "generated",
+      "grain": "legacy league",
+      "key": ["season", "season_type"],
+      "coverage": "2000-01 to 2025-26 RS",
+      "refresh": "pinned snapshot",
+      "columns": ["season", "FG%", "Dist_Tot", "%_FG_2P", "%_FG_0-3", "%_FG_Dunks", "%_FG_1-3", "%_FG_3-10", "%_FG_10-16", "%_FG_16-3P", "%_FG_C3", "%_FG_A3", "%_FG_3P", "FG%_2P", "FG%_0-3", "FG%_3-10", "FG%_10-16", "FG%_16-3P", "FG%_3P", "FG%_C3", "FG%_A3", "FGA_2P", "FGA_3P", "FTA_2P", "FTA_3P", "FTA_Other", "FTA_Total", "FGA_Total", "Dist_2P", "FTA_Shooting_Total", "FGA_Dunks", "FGA_1-3", "FGA_3-10", "FGA_10-16", "FGA_16-3P", "FGA_C3", "FGA_A3", "season_type"]
+    },
+    "legacy_player": {
+      "path": "data/hub/free_throws/legacy_player.parquet",
+      "storage": "generated",
+      "grain": "legacy player",
+      "key": ["season", "season_type", "player_id"],
+      "coverage": "2000-01 to 2026-27 RS",
+      "refresh": "pinned snapshot",
+      "columns": ["ID", "season", "player_id", "player", "team_ids", "teams", "games_played", "FGA_2P", "FGA_3P", "FTA_Total", "Foul_2P", "Foul_2P1", "FTA_2P", "Foul_3P", "Foul_3P1", "FTA_3P", "FTA_Other", "fta_from_2pt_per_2pa", "fta_from_3pt_per_3pa", "2PT_FT_Share", "3PT_FT_Share", "Dist_Total", "Dist_2P", "FGA_0-3", "FGA_Dunks", "FGA_1-3", "FGA_3-10", "FGA_10-16", "FGA_16-3P", "FGA_C3", "FGA_A3", "PPG Rank", "PPG", "Star_Flag", "Scorer_Flag", "2PT Shot Distance", "season_type"]
+    },
+    "player_season_averages": {
+      "path": "data/hub/history/player_season_averages.parquet",
+      "storage": "generated",
+      "grain": "player season averages",
+      "key": ["season", "season_type", "player_id"],
+      "coverage": "1979-80 to 2026-27",
+      "refresh": "daily build",
+      "columns": ["season", "season_type", "player_id", "min", "fgm", "fga", "fg3m", "fg3a", "ftm", "fta", "oreb", "dreb", "reb", "ast", "stl", "blk", "tov", "pf", "pts", "gp", "player_name", "fg_pct", "fg3_pct", "ft_pct"]
+    },
+    "player_season_stats_table": {
+      "path": "data/hub/history/player_season_stats_table.parquet",
+      "storage": "generated",
+      "grain": "player season stats table",
+      "key": ["season", "season_type", "player_id"],
+      "coverage": "1979-80 to 2026-27",
+      "refresh": "daily build",
+      "columns": ["season", "season_type", "player_id", "min", "fgm", "fga", "fg3m", "fg3a", "ftm", "fta", "oreb", "dreb", "reb", "ast", "stl", "blk", "tov", "pf", "pts", "gp", "player_name", "fg_pct", "fg3_pct", "ft_pct", "FTA_Total", "FTA_2P", "FTA_3P", "FTA_Other", "FGA_2P", "FGA_3P", "pbp_FGA 2PT", "pbp_FGA 3PT", "pbp_FGA Total", "pbp_FTA Normal 2PT", "pbp_FTA Normal 3PT", "pbp_FTA Normal Unknown", "pbp_FTA +1 2PT", "pbp_FTA +1 3PT", "pbp_FTA +1 Unknown", "pbp_FTA Unresolved Unknown", "pbp_FTA Awarded Total", "pbp_Shooting Fouls", "pbp_FTM Linked", "pbp_FTA Count Missing", "AVG_Dist", "2P_Dist", "Distance_FGA", "Distance_2P_FGA", "Award"]
+    },
+    "player_season_totals": {
+      "path": "data/hub/history/player_season_totals.parquet",
+      "storage": "generated",
+      "grain": "player season totals",
+      "key": ["season", "season_type", "player_id"],
+      "coverage": "1979-80 to 2026-27",
+      "refresh": "daily build",
+      "columns": ["season", "season_type", "player_id", "min", "fgm", "fga", "fg3m", "fg3a", "ftm", "fta", "oreb", "dreb", "reb", "ast", "stl", "blk", "tov", "pf", "pts", "gp", "player_name"]
+    },
+    "sheet_playoffs": {
+      "path": "data/hub/history/sheet_playoffs.parquet",
+      "storage": "local",
+      "grain": "sheet playoffs",
+      "key": ["source_row"],
+      "coverage": "1979-80 to 2025-26",
+      "refresh": "manual import",
+      "columns": ["season_year", "season", "season_player", "player_name", "age", "team", "gp", "min", "fgm", "fga", "fg_pct", "fg3m", "fg3a", "fg3_pct", "ftm", "fta", "ft_pct", "oreb", "dreb", "reb", "ast", "stl", "blk", "tov", "pts", "season_type", "match_name", "player_id", "gp_logs", "pts_logs", "source_row", "gp_difference", "ppg_difference"],
+      "input": "Local CSV or JSONL export of the first 25 columns from Raw Data Post Season"
+    },
+    "sheet_regular": {
+      "path": "data/hub/history/sheet_regular.parquet",
+      "storage": "local",
+      "grain": "sheet regular",
+      "key": ["source_row"],
+      "coverage": "1979-80 to 2026-27",
+      "refresh": "manual import",
+      "columns": ["season_year", "season", "season_player", "player_name", "age", "team", "gp", "min", "fgm", "fga", "fg_pct", "fg3m", "fg3a", "fg3_pct", "ftm", "fta", "ft_pct", "oreb", "dreb", "reb", "ast", "stl", "blk", "tov", "pts", "season_type", "match_name", "player_id", "gp_logs", "pts_logs", "source_row", "gp_difference", "ppg_difference"],
+      "input": "Local CSV or JSONL export of the first 25 columns from Raw Data"
+    },
+    "possessions": {
+      "path": "data/hub/possessions/[0-9][0-9][0-9][0-9].parquet",
+      "storage": "local",
+      "grain": "possessions",
+      "key": ["season", "season_type", "game_id", "period", "possession_number"],
+      "coverage": "1996-97 to 2025-26",
+      "refresh": "manual import",
+      "columns": ["game_id", "period", "possession_number", "offense_team", "defense_team", "start_cs", "end_cs", "start_margin", "counted", "offense_players", "defense_players", "events", "recovery_method", "season", "season_type"],
+      "input": "possession_source",
+      "nested_events": ["player_id", "team_id", "clock_cs", "margin", "value", "stat"]
+    },
+    "restoration": {
+      "path": "data/hub/possessions/restoration.parquet",
+      "storage": "local",
+      "grain": "restoration",
+      "key": ["season", "season_type", "game_id", "period"],
+      "coverage": "1996-97 to 2025-26",
+      "refresh": "manual import",
+      "columns": ["season", "game_id", "period", "method", "counted_possessions", "recorded_away_points", "recorded_home_points", "original_error", "retry_error", "season_type"],
+      "input": "audit_source"
+    },
+    "player_aliases": {
+      "path": "data/hub/reference/player_aliases.parquet",
+      "storage": "generated",
+      "grain": "player aliases",
+      "key": ["player_id", "player_name"],
+      "coverage": "derived from historical game logs",
+      "refresh": "daily build",
+      "columns": ["player_id", "player_name"]
+    },
+    "players": {
+      "path": "data/hub/reference/players.parquet",
+      "storage": "generated",
+      "grain": "players",
+      "key": ["player_id"],
+      "coverage": "derived from historical game logs",
+      "refresh": "daily build",
+      "columns": ["player_id", "player_name"]
+    },
+    "seasons": {
+      "path": "data/hub/reference/seasons.parquet",
+      "storage": "generated",
+      "grain": "seasons",
+      "key": ["season", "season_type"],
+      "coverage": "1979-80 to 2026-27",
+      "refresh": "daily build",
+      "columns": ["season", "season_type"]
+    },
+    "teams": {
+      "path": "data/hub/reference/teams.parquet",
+      "storage": "generated",
+      "grain": "teams",
+      "key": ["season", "team_id"],
+      "coverage": "1979-80 to 2026-27",
+      "refresh": "daily build",
+      "columns": ["season", "team_id", "team_name", "team_abbreviation"]
+    },
+    "by_distance": {
+      "path": "data/hub/shooting/by_distance.parquet",
+      "storage": "generated",
+      "grain": "by distance",
+      "key": ["season", "season_type", "player_id", "distance_band"],
+      "coverage": "2016-17 to 2024-25",
+      "refresh": "pinned snapshot",
+      "columns": ["Player", "season", "Season Code", "player_id", "distance_band", "FGA 2PT", "FGA 3PT", "FGA Total", "FTA Normal 2PT", "FTA Normal 3PT", "FTA Normal Unknown", "FTA +1 2PT", "FTA +1 3PT", "FTA +1 Unknown", "FTA Unresolved Unknown", "FTA Awarded Total", "Shooting Fouls", "FTM Linked", "FTA Count Missing", "player_key", "scorer_flag", "award_flag", "AVG_Dist", "2P_Dist", "Distance_FGA", "Distance_2P_FGA", "season_type"]
+    },
+    "workbook_player": {
+      "path": "data/hub/shooting/raw/NBA_FT_Dist_Player.xlsx",
+      "storage": "generated",
+      "grain": "FT workbook Player",
+      "key": ["season", "player_id"],
+      "coverage": "2001 to 2027 ending years",
+      "refresh": "pinned snapshot",
+      "columns": ["ID", "season", "player_id", "player", "team_ids", "teams", "games_played", "FGA_2P", "FGA_3P", "FTA_Total", "Foul_2P", "Foul_2P1", "FTA_2P", "Foul_3P", "Foul_3P1", "FTA_3P", "FTA_Other", "fta_from_2pt_per_2pa", "fta_from_3pt_per_3pa", "2PT_FT_Share", "3PT_FT_Share", "Dist_Total", "Dist_2P", "FGA_0-3", "FGA_Dunks", "FGA_1-3", "FGA_3-10", "FGA_10-16", "FGA_16-3P", "FGA_C3", "FGA_A3", "PPG Rank", "PPG", "Star_Flag", "Scorer_Flag", "2PT Shot Distance"]
+    },
+    "workbook_league": {
+      "path": "data/hub/shooting/raw/NBA_FT_Dist_League.xlsx",
+      "storage": "generated",
+      "grain": "FT workbook League",
+      "key": ["Season"],
+      "coverage": "2001 to 2026 ending years",
+      "refresh": "pinned snapshot",
+      "columns": ["Season", "FG%", "Dist_Tot", "%_FG_2P", "%_FG_0-3", "%_FG_Dunks", "%_FG_1-3", "%_FG_3-10", "%_FG_10-16", "%_FG_16-3P", "%_FG_C3", "%_FG_A3", "%_FG_3P", "FG%_2P", "FG%_0-3", "FG%_3-10", "FG%_10-16", "FG%_16-3P", "FG%_3P", "FG%_C3", "FG%_A3", "FGA_2P", "FGA_3P", "FTA_2P", "FTA_3P", "FTA_Other", "FTA_Total", "FGA_Total", "Dist_2P", "FTA_Shooting_Total", "FGA_Dunks", "FGA_1-3", "FGA_3-10", "FGA_10-16", "FGA_16-3P", "FGA_C3", "FGA_A3"]
+    },
+    "shooting_source": {
+      "path": "data/hub/shooting/processed/player_shooting_foul_details.parquet",
+      "storage": "generated",
+      "grain": "native shooting foul band",
+      "key": ["Player ID", "Season", "Type", "Shot_Dist"],
+      "coverage": "2016-17 to 2024-25",
+      "refresh": "pinned snapshot",
+      "columns": ["Player", "Season", "Season Code", "Type", "Player ID", "Shot_Dist", "FGA 2PT", "FGA 3PT", "FGA Total", "FTA Normal 2PT", "FTA Normal 3PT", "FTA Normal Unknown", "FTA +1 2PT", "FTA +1 3PT", "FTA +1 Unknown", "FTA Unresolved Unknown", "FTA Awarded Total", "Shooting Fouls", "FTM Linked", "FTA Count Missing", "player_key", "scorer_flag", "award_flag", "AVG_Dist", "2P_Dist", "Distance_FGA", "Distance_2P_FGA"]
+    },
+    "possession_source": {
+      "path": "nba-possession-master.parquet",
+      "storage": "local",
+      "grain": "raw reconstructed possession",
+      "key": ["season", "phase", "game_id", "period", "possession_number"],
+      "coverage": "1996-97 to 2025-26",
+      "refresh": "manual",
+      "columns": ["game_id", "period", "possession_number", "offense_team", "defense_team", "start_cs", "end_cs", "start_margin", "counted", "offense_players", "defense_players", "events", "recovery_method", "season", "phase"]
+    },
+    "audit_source": {
+      "path": "nba-late-period-restoration-audit.parquet",
+      "storage": "local",
+      "grain": "restored period",
+      "key": ["season", "phase", "game_id", "period"],
+      "coverage": "1996-97 to 2025-26",
+      "refresh": "manual",
+      "columns": ["season", "game_id", "period", "method", "counted_possessions", "recorded_away_points", "recorded_home_points", "original_error", "retry_error", "phase"]
+    },
+    "espn_play_by_play_YYYY": {
+      "path": "play_by_play_YYYY.parquet",
+      "storage": "release",
+      "grain": "ESPN release asset",
+      "key": null,
+      "coverage": "release manifest, 2002 to 2027 ending years, partial",
+      "refresh": "disabled",
+      "columns": [],
+      "schema_ref": "data/espn_play_by_play/README.md"
+    },
+    "espn_live_games_YYYY": {
+      "path": "live_games_YYYY.json.gz",
+      "storage": "release",
+      "grain": "ESPN release asset",
+      "key": null,
+      "coverage": "release manifest, 2002 to 2027 ending years, partial",
+      "refresh": "disabled",
+      "columns": [],
+      "schema_ref": "data/espn_play_by_play/README.md"
+    },
+    "espn_espn-nba-player-season-shot-zones": {
+      "path": "espn-nba-player-season-shot-zones.csv",
+      "storage": "release",
+      "grain": "ESPN release asset",
+      "key": null,
+      "coverage": "release manifest, 2002 to 2027 ending years, partial",
+      "refresh": "disabled",
+      "columns": [],
+      "schema_ref": "data/espn_play_by_play/README.md"
+    },
+    "espn_espn_pbp_manifest": {
+      "path": "espn_pbp_manifest.json",
+      "storage": "release",
+      "grain": "ESPN release asset",
+      "key": null,
+      "coverage": "release manifest, 2002 to 2027 ending years, partial",
+      "refresh": "disabled",
+      "columns": [],
+      "schema_ref": "data/espn_play_by_play/README.md"
+    },
+    "archive_nbastats": {
+      "path": "merged/nbastats.parquet",
+      "storage": "external_local",
+      "grain": "legacy event",
+      "key": null,
+      "coverage": [1996, 2024],
+      "refresh": "manual",
+      "columns": ["_season", "_season_type", "PERIOD", "EVENTNUM", "EVENTMSGTYPE"],
+      "schema_ref": "nba_hub/archive_catalog.json",
+      "alternative": "per_season/nbastats/{prefix}{year}.parquet",
+      "candidate_key": ["GAME_ID", "EVENTNUM"]
+    },
+    "archive_nbastatsv3": {
+      "path": "merged/nbastatsv3.parquet",
+      "storage": "external_local",
+      "grain": "NBA Stats V3 action",
+      "key": null,
+      "coverage": [1996, 2025],
+      "refresh": "manual",
+      "columns": ["_season", "_season_type", "period", "actionNumber", "clock"],
+      "schema_ref": "nba_hub/archive_catalog.json",
+      "alternative": "per_season/nbastatsv3/{prefix}{year}.parquet",
+      "candidate_key": ["gameId", "actionNumber"]
+    },
+    "archive_cdnnba": {
+      "path": "merged/cdnnba.parquet",
+      "storage": "external_local",
+      "grain": "CDN action",
+      "key": null,
+      "coverage": [2020, 2025],
+      "refresh": "manual",
+      "columns": ["_season", "_season_type", "period", "actionNumber", "actionType"],
+      "schema_ref": "nba_hub/archive_catalog.json",
+      "alternative": "per_season/cdnnba/{prefix}{year}.parquet",
+      "candidate_key": ["gameId", "actionNumber"]
+    },
+    "archive_datanba": {
+      "path": "merged/datanba.parquet",
+      "storage": "external_local",
+      "grain": "legacy data.nba action",
+      "key": null,
+      "coverage": [2016, 2024],
+      "refresh": "manual",
+      "columns": ["_season", "_season_type", "PERIOD", "evt", "etype"],
+      "schema_ref": "nba_hub/archive_catalog.json",
+      "alternative": "per_season/datanba/{prefix}{year}.parquet",
+      "candidate_key": ["GAME_ID", "evt"]
+    },
+    "archive_pbpstats": {
+      "path": "merged/pbpstats.parquet",
+      "storage": "external_local",
+      "grain": "provider possession",
+      "key": null,
+      "coverage": [2000, 2024],
+      "refresh": "manual",
+      "columns": ["_season", "_season_type", "PERIOD", "STARTTIME", "ENDTIME", "STARTTYPE"],
+      "schema_ref": "nba_hub/archive_catalog.json",
+      "alternative": "per_season/pbpstats/{prefix}{year}.parquet",
+      "candidate_key": null
+    },
+    "archive_shotdetail": {
+      "path": "merged/shotdetail.parquet",
+      "storage": "external_local",
+      "grain": "field goal attempt",
+      "key": null,
+      "coverage": [1996, 2025],
+      "refresh": "manual",
+      "columns": ["_season", "_season_type", "PLAYER_ID", "SHOT_DISTANCE", "SHOT_MADE_FLAG"],
+      "schema_ref": "nba_hub/archive_catalog.json",
+      "alternative": "per_season/shotdetail/{prefix}{year}.parquet",
+      "candidate_key": ["GAME_ID", "GAME_EVENT_ID"]
+    },
+    "archive_matchups": {
+      "path": "merged/matchups.parquet",
+      "storage": "external_local",
+      "grain": "offense and defense player pairing",
+      "key": null,
+      "coverage": [2017, 2025],
+      "refresh": "manual",
+      "columns": ["_season", "_season_type", "offPersonId", "defPersonId"],
+      "schema_ref": "nba_hub/archive_catalog.json",
+      "alternative": "per_season/matchups/{prefix}{year}.parquet",
+      "candidate_key": ["gameId", "offPersonId", "defPersonId"]
+    },
+    "chart_format.json": {
+      "path": "shot-chart-shards/format.json",
+      "storage": "external_local",
+      "grain": "Version 2 column dictionary",
+      "key": null,
+      "coverage": "inspect local snapshot",
+      "refresh": "manual",
+      "columns": [],
+      "schema_ref": "docs/historical-archive.md"
+    },
+    "chart_players.json": {
+      "path": "shot-chart-shards/players.json",
+      "storage": "external_local",
+      "grain": "Player lookup index",
+      "key": null,
+      "coverage": "inspect local snapshot",
+      "refresh": "manual",
+      "columns": [],
+      "schema_ref": "docs/historical-archive.md"
+    },
+    "chart_{player_id}.json": {
+      "path": "shot-chart-shards/players/*/{player_id}.json",
+      "storage": "external_local",
+      "grain": "Player shot columns and interned code tables",
+      "key": null,
+      "coverage": "inspect local snapshot",
+      "refresh": "manual",
+      "columns": [],
+      "schema_ref": "docs/historical-archive.md"
+    },
+    "chart_aggregates.csv": {
+      "path": "shot-chart-shards/aggregates.csv",
+      "storage": "external_local",
+      "grain": "Precomputed chart summaries",
+      "key": null,
+      "coverage": "inspect local snapshot",
+      "refresh": "manual",
+      "columns": [],
+      "schema_ref": "docs/historical-archive.md"
+    },
+    "chart_aggregates.csv.gz": {
+      "path": "shot-chart-shards/aggregates.csv.gz",
+      "storage": "external_local",
+      "grain": "Compressed alternative to aggregates.csv",
+      "key": null,
+      "coverage": "inspect local snapshot",
+      "refresh": "manual",
+      "columns": [],
+      "schema_ref": "docs/historical-archive.md"
+    }
+  },
+  "generated_metadata": {
+    "runtime_catalog": "data/hub/catalog.json",
+    "table_metadata": "Adjacent .json files list keys, row counts, source and coverage where available. Runtime data may be newer than this index.",
+    "build_guide": "docs/analysis-hub.md",
+    "artifact_retention_days": 14
+  }
+}

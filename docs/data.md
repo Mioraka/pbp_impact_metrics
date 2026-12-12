@@ -1,10 +1,11 @@
 # Data catalog
+For current table contracts, consult [the full catalog](../DATA_CATALOG.json). The daily CSV and canonical Parquet cover different player samples and phases.
 
 [Repository guide](../README.md) · [NBA download instructions and six-category mapping](nba-stats.md)
 
 Counts below describe the [December 12, 2026 snapshot](https://github.com/Mioraka/pbp_impact_metrics/tree/921564f6765f2656ecf6b7815d2c1e137b8ac546). Paths are relative to `data/`. Run `python scripts/check_data.py` for current local counts. Each pipeline has its own coverage date.
 
-## Daily PBPStats master
+## Daily PBPStats tracked CSV
 
 Regular season only, 2000–01 through 2026–27. The tracked sample contains 168 players. Keep traded stints separate and account for repeated award selections when aggregating.
 
@@ -18,7 +19,7 @@ Regular season only, 2000–01 through 2026–27. The tracked sample contains 16
 | `player_league_master.csv` | 171,801 | 567 selections × 101 metrics × 3 statuses |
 | `run_manifest.json`, `request_log.json` | | Completion, row counts, join summary and base request history |
 
-Use `source_row`, `metrics` and `Court Status` as the master key. Use `Season` (2025-26) for league joins and `SEASON` (2025-2026) for the original label. On and Off measure team rates. On-Off is a difference and can vary from subtraction of rounded figures. For an on/off swing use `PlayerValue` on On-Off rows. For performance relative to the league use `PlayerMinusLeague` on On or Off rows.
+Use `source_row`, `metrics` and `Court Status` as the tracked CSV key. Use `Season` (2025-26) for league joins and `SEASON` (2025-2026) for the original label. On and Off measure team rates. On-Off is a difference and can vary from subtraction of rounded figures. For an on/off swing use `PlayerValue` on On-Off rows. For performance relative to the league use `PlayerMinusLeague` on On or Off rows.
 
 PBPStats provides team on/off results and league totals. League defensive baselines mirror the corresponding offensive values. The volume join refreshes offensive FTA per 100 and adds minutes, offensive and defensive 2PA and 3PA rates, defensive FTA rate and six shot-zone rates. The 12 added metrics have blank league comparisons.
 
