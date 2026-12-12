@@ -3,8 +3,8 @@ name: Daily current-season player and league refresh
 on:
   workflow_dispatch:
   push:
-    branches: [main]
-    paths: ['.github/workflows/build-player-league-master.yml']
+    branches: [staged-data-refresh]
+    paths: ['feed-input/manifest.json']
   schedule:
     # Toronto 07:00 is 11:00 UTC in summer and 12:00 UTC in winter.
     - cron: '0 11 * * *'
@@ -50,10 +50,40 @@ jobs:
         run: |
           python -m pip install -r requirements-analysis.txt
           python -m unittest discover -s tests -v
+      - name: Load recovery inputs
+        if: github.event_name == 'push'
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          path: staging
+          sparse-checkout: feed-input
+          persist-credentials: false
+      - name: Identify daily checkpoint set
+        if: steps.clock.outputs.run == 'true'
+        id: checkpoint
+        run: echo "day=$(date -u +%F)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache/restore@v4
+        if: steps.clock.outputs.run == 'true'
+        with:
+          path: .cache/daily
+          key: feeds-v2-${{ steps.checkpoint.outputs.day }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            feeds-v2-${{ steps.checkpoint.outputs.day }}-
       - name: Run independent NBA updates and shared PBPStats refresh
         id: daily
         if: steps.clock.outputs.run == 'true'
-        run: python -u scripts/daily_data.py
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = push ]; then export STAGED_INPUT=staging/feed-input; fi
+          for delay in 0 90 300; do
+            sleep "$delay"
+            if python -u scripts/daily_data.py; then exit 0; fi
+          done
+          exit 1
+      - uses: actions/cache/save@v4
+        if: always() && steps.clock.outputs.run == 'true' && steps.checkpoint.outputs.day != ''
+        with:
+          path: .cache/daily
+          key: feeds-v2-${{ steps.checkpoint.outputs.day }}-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Publish validated outputs and freshness report
         if: always() && !cancelled() && steps.clock.outputs.run == 'true'
         run: |
