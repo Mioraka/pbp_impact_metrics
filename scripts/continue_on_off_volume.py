@@ -13,7 +13,6 @@ from urllib.request import Request, urlopen
 from datetime import datetime, timezone
 
 ROOT = Path(__file__).resolve().parents[1]
-os.chdir(ROOT)
 STATE = Path('state/on_off_volume')
 CACHE = STATE / 'cache'
 PROGRESS = CACHE / 'progress.json'
@@ -42,7 +41,7 @@ def publish(status, error=''):
     body += ('Each successful batch increases concurrency by one, up to 9. Wait increases by 5 seconds after failure and decreases by 5 seconds after success, to a floor of 0. The first failed pass holds '
              'concurrency; a second failed pass lowers it by one. Successful responses are retained.\n\n'
              'The workflow checkpoints every 10 completed batches (and on errors or time limits). '
-             'Live logs show every batch and request failure. Scheduled runs resume from the checkpoint.\n')
+             'Live logs show every batch and request failure. Resume unfinished jobs by dispatching the workflow from Actions.\n')
     (STATE / 'STATUS.md').write_text(body)
     summary = os.environ.get('GITHUB_STEP_SUMMARY')
     if summary:
@@ -104,11 +103,12 @@ def cancel_older_runs():
     print(f'Cancelled older collection runs: {cancelled}', flush=True)
 
 def main():
-    cancel_older_runs()
+    os.chdir(ROOT)
     initialize()
     if OUTPUT.exists() and json.loads(PROGRESS.read_text())['next_job'] == json.loads(PROGRESS.read_text())['total_jobs']:
         print('Already complete; no requests needed.', flush=True)
         return
+    cancel_older_runs()
     deadline = time.monotonic() + 50*60
     publish('running')
     while time.monotonic() < deadline:

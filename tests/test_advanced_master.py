@@ -86,6 +86,14 @@ class AdvancedMasterTests(unittest.TestCase):
             self.assertEqual(rows[0]["LeagueAverage"], 10.0)
             self.assertEqual(rows[0]["PlayerMinusLeague"], -9.0)
 
+            # A reordered or edited player list must never inherit cached statistics.
+            with player_list.open("w", newline="", encoding="utf-8") as handle:
+                writer = csv.DictWriter(handle, fieldnames=player_fields)
+                writer.writeheader()
+                writer.writerow({**player, "Team_id": "3"})
+            with self.assertRaisesRegex(ValueError, "identity changed"):
+                build_master(player_list, stats, league, master, self.definitions)
+
 
 if __name__ == "__main__":
     unittest.main()

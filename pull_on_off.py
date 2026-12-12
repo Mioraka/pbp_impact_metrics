@@ -1,5 +1,4 @@
-# DEPRECATED: use scripts/build_advanced_master.py.
-#!/usr/bin/env python3
+# Legacy all-roster tool. For the tracked player list use scripts/refresh_current_season.py.
 """Download all NBA player-season-team on/off metrics from PBP Stats.
 
 Python 3.10+; pip install -r requirements.txt
