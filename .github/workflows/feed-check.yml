@@ -1,0 +1,16 @@
+name: Check NBA feeds
+on:
+  push:
+    branches: [maintenance/resume-feeds]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          for url in 'https://cdn.nba.com/static/json/staticData/scheduleLeagueV2_1.json' 'https://cdn.nba.com/static/json/staticData/scheduleLeagueV2.json' 'https://cdn.nba.com/static/json/liveData/playbyplay/playbyplay_0022600001.json' 'https://stats.nba.com/stats/leaguegamelog?Counter=0&DateFrom=&DateTo=&Direction=ASC&LeagueID=00&PlayerOrTeam=P&Season=2026-27&SeasonType=Regular+Season&Sorter=DATE' 'https://cdn.nba.com/static/json/liveData/boxscore/boxscore_0022600001.json' 'https://api.pbpstats.com/docs' 'https://raw.githubusercontent.com/shufinskiy/nba_data/main/README.md'; do
+            echo "$url"
+            curl -m 12 -sSL -A 'Mozilla/5.0' -e 'https://www.nba.com/' "$url" -o /tmp/file -w '%{http_code} %{size_download}\n' && head -c 380 /tmp/file || true
+            echo
+          done
