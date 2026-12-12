@@ -70,3 +70,25 @@ Period 4 is Q4, 5 and higher are overtime. The recipe credits the full
 eligible possession. For event-time queries filter the event clock and
 margin explicitly and describe the denominator separately. Compare PP75
 against a career baseline with the same season eligibility and phase.
+
+### Pressure report conventions
+
+The pressure module uses counted offensive exposures and full-possession scoring
+as above. TS% = 50 × PTS / (FGA + 0.44 × FTA). TOV% is per offensive possession.
+AST and OREB are totals. Win% uses distinct game/team results in the tracked
+game logs, leaving conflicting or absent results unknown. This can differ from
+legacy final-margin reconstruction. Undefined ratios are blank.
+
+Eligibility requires an RS appearance in the tracked logs, even for playoff splits.
+Rank full-precision RS PPG within requested years by NBA ID, earlier years first on
+ties. Drop the requested lowest seasons before testing minimum GP, then apply
+award membership (ending year = start + 1). This avoids merging namesakes such
+as Patrick Ewing (121) and the 2010–11 player (201607). First Team comes from
+the saved All-NBA First Team close-scoring query, Historical Season Awards through
+2025 plus the 2026 Basketball Reference selection. Its 117 recipients include
+55 mapped IDs. Missing IDs never join. Other cohorts use award_history.csv.
+
+Career PP75 pools all periods and margins in the same eligible seasons and
+phase selection, including for a by-season leaderboard. Change is 100 times
+the ratio to that baseline minus 100. Coverage starts in 1996–97, so careers
+can be partial. Rank before rounding, lowest first for turnover rate.
