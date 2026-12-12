@@ -14,7 +14,20 @@ from urllib.request import Request, urlopen
 from zoneinfo import ZoneInfo
 
 FIRST_YEAR = 2012
-PLAYS = "Isolation Transition PRBallHandler PRRollman Postup Spotup Handoff Cut OffScreen OffRebound Misc".split()
+PLAY_CATEGORIES = {
+    "Isolation": "单打/背打",
+    "Transition": "转换进攻",
+    "PRBallHandler": "持球挡拆",
+    "PRRollman": "无球终结",
+    "Postup": "单打/背打",
+    "Spotup": "无球投射",
+    "Handoff": "无球投射",
+    "Cut": "无球终结",
+    "OffScreen": "无球投射",
+    "OffRebound": "补篮及其他",
+    "Misc": "补篮及其他",
+}
+PLAYS = list(PLAY_CATEGORIES)
 RS, PO = "Regular Season", "Playoffs"
 URL = "https://stats.nba.com/stats/synergyplaytypes"
 HEADERS = {"Referer": "https://www.nba.com/", "User-Agent": "Mozilla/5.0", "Accept": "application/json"}
@@ -36,7 +49,8 @@ def download(key):
 
 
 OUTPUT = Path("data/nba_player_playtypes.csv.gz")
-COLUMNS = ["season", "season_type"] + [name.lower() for name in FIELDS]
+SOURCE_COLUMNS = ["season", "season_type"] + [name.lower() for name in FIELDS]
+COLUMNS = SOURCE_COLUMNS + ["playtype_category"]
 
 
 def validate(key, rows):
@@ -46,6 +60,7 @@ def validate(key, rows):
     for row in rows:
         identity = (int(row["player_id"]), int(row["team_id"]))
         if (row["season_id"] != expected_id or row["play_type"].lower() != play.lower()
+                or row["playtype_category"] != PLAY_CATEGORIES[play]
                 or row["type_grouping"].lower() != "offensive"
                 or int(row["poss"]) <= 0 or int(row["pts"]) < 0 or identity in seen):
             raise ValueError(f"Invalid or duplicate record for {key} {identity}")
@@ -63,6 +78,7 @@ def parse(key, payload):
     for values in result["rowSet"]:
         raw = dict(zip(result["headers"], values, strict=True))
         rows.append(dict(season=params["SeasonYear"], season_type=key[1],
+                         playtype_category=PLAY_CATEGORIES[key[2]],
                          **{k.lower(): v for k, v in raw.items()}))
     validate(key, rows)
     return rows
@@ -81,15 +97,18 @@ def fetch(key):
             time.sleep(3 * (attempt + 1))
 
 
-def read_archive(path):
+def read_archive(path, *, migrate=False):
     groups = {}
     with gzip.open(path, "rt", encoding="utf-8", newline="") as f:
         reader = csv.DictReader(f)
-        if reader.fieldnames != COLUMNS:
+        legacy = migrate and reader.fieldnames == SOURCE_COLUMNS
+        if not legacy and reader.fieldnames != COLUMNS:
             raise ValueError("Unexpected archive columns")
         for row in reader:
             phase = row["season_type"]
             play = next(p for p in PLAYS if p.lower() == row["play_type"].lower())
+            if legacy:
+                row["playtype_category"] = PLAY_CATEGORIES[play]
             key = int(row["season"][:4]), phase, play
             if phase not in (RS, PO) or row["season"] != parameters(key)["SeasonYear"]:
                 raise ValueError(f"Invalid season for {key}")
@@ -120,7 +139,7 @@ def counts(groups):
 
 def refresh(path, today, rebuild=False, verify=False):
     current = today.year - (today.month < 10)
-    groups = read_archive(path) if path.exists() else {}
+    groups = read_archive(path, migrate=not verify) if path.exists() else {}
     required = {(y, phase, play) for y in range(FIRST_YEAR, current)
                 for phase in (RS, PO) for play in PLAYS}
     # New play types can take several games to appear in the NBA feed.
