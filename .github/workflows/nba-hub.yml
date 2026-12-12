@@ -1,0 +1,68 @@
+name: NBA analysis hub
+on:
+  workflow_dispatch:
+    inputs:
+      year:
+        description: Season starting year (blank uses current season)
+        required: false
+        type: string
+      phase:
+        type: choice
+        options: ['Regular Season', 'Playoffs']
+  schedule:
+    - cron: '35 13 * * *'
+  pull_request:
+    paths: ['nba_hub/**', 'tests/test_hub.py', '.github/workflows/nba-hub.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        source: [history, cdn, pbp]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: python -m pip install -r requirements-analysis.txt
+      - uses: actions/cache@v4
+        if: matrix.source == 'cdn' && github.event_name != 'pull_request'
+        with:
+          path: data/hub/cdn
+          key: nba-cdn-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: nba-cdn-v1-
+      - name: Build independent datasets
+        env:
+          JOB: ${{ matrix.source }}
+          YEAR: ${{ inputs.year }}
+          PHASE: ${{ inputs.phase }}
+        run: |
+          set -eu
+          YEAR=${YEAR:-$(python -c "from datetime import date; d=date.today(); print(d.year-int(d.month<10))")}
+          [[ "$YEAR" =~ ^[0-9]{4}$ ]]
+          if [[ "$JOB" == history ]]; then
+            python -m nba_hub.build
+            python -m nba_hub.history
+          elif [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
+            python -m unittest discover -p test_hub.py
+          elif [[ "$JOB" == cdn ]]; then
+            python -m nba_hub.cdn "$YEAR"
+          else
+            python -m nba_hub.build --year "$YEAR" --phase "${PHASE:-Regular Season}"
+          fi
+      - uses: actions/upload-artifact@v4
+        if: github.event_name != 'pull_request' || matrix.source == 'history'
+        with:
+          name: nba-hub-${{ matrix.source }}
+          path: data/hub/
+          if-no-files-found: error
+          retention-days: 14
