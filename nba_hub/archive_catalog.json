@@ -1,0 +1,65 @@
+{
+  "source": "cdechoch/nba-data-archive",
+  "inventory_date": "2026-12-12",
+  "coverage_basis": "Directory listings only. Bounds are season start years, not completeness guarantees.",
+  "layouts": ["per_season/{kind}/{prefix}{year}.parquet", "merged/{kind}.parquet"],
+  "phases": {"rg": "Regular Season", "po": "Playoffs"},
+  "datasets": {
+    "nbastats": {
+      "years": [1996, 2024], "grain": "legacy event",
+      "use": "substitutions, fouls, historical event order",
+      "fields": ["PERIOD", "EVENTNUM", "EVENTMSGTYPE"],
+      "roles": {"actor": ["PLAYER1_ID"], "secondary": ["PLAYER2_ID"], "third": ["PLAYER3_ID"]},
+      "candidate_key": ["GAME_ID", "EVENTNUM"]
+    },
+    "nbastatsv3": {
+      "years": [1996, 2025], "grain": "NBA Stats V3 action",
+      "use": "modern play by play, shot result, running score",
+      "fields": ["period", "actionNumber", "clock"],
+      "roles": {"actor": ["personId"]},
+      "candidate_key": ["gameId", "actionNumber"]
+    },
+    "cdnnba": {
+      "years": [2020, 2025], "grain": "CDN action",
+      "use": "action types, assists, steals, blocks, possession team",
+      "fields": ["period", "actionNumber", "actionType"],
+      "roles": {"actor": ["personId"], "assist": ["assistPersonId"], "block": ["blockPersonId"], "steal": ["stealPersonId"]},
+      "candidate_key": ["gameId", "actionNumber"]
+    },
+    "datanba": {
+      "years": [2016, 2024], "grain": "legacy data.nba action",
+      "use": "action coordinates, scoring and offensive team",
+      "fields": ["PERIOD", "evt", "etype"],
+      "roles": {"actor": ["pid"]},
+      "candidate_key": ["GAME_ID", "evt"]
+    },
+    "pbpstats": {
+      "years": [2000, 2024], "grain": "provider possession",
+      "use": "possession starts, margins, offensive rebounds and turnovers",
+      "fields": ["PERIOD", "STARTTIME", "ENDTIME", "STARTTYPE"],
+      "roles": {}, "candidate_key": null
+    },
+    "shotdetail": {
+      "years": [1996, 2025], "grain": "field goal attempt",
+      "use": "shot zones, distance, accuracy and coordinates",
+      "fields": ["PLAYER_ID", "SHOT_DISTANCE", "SHOT_MADE_FLAG"],
+      "roles": {"shooter": ["PLAYER_ID"]},
+      "candidate_key": ["GAME_ID", "GAME_EVENT_ID"]
+    },
+    "matchups": {
+      "years": [2017, 2025], "grain": "offense and defense player pairing",
+      "use": "matchup workload and outcomes by defender",
+      "fields": ["offPersonId", "defPersonId"],
+      "roles": {"offense": ["offPersonId", "offPlayerId", "offensivePlayerId", "offId"], "defense": ["defPersonId", "defPlayerId", "defensivePlayerId", "defId"]},
+      "candidate_key": ["gameId", "offPersonId", "defPersonId"],
+      "schema": "Check role fields and game scope locally before matching"
+    }
+  },
+  "auxiliary": {
+    "shot-chart-shards/format.json": "Version 2 column dictionary",
+    "shot-chart-shards/players.json": "Player lookup index",
+    "shot-chart-shards/players/*/{player_id}.json": "Player shot columns and interned code tables",
+    "shot-chart-shards/aggregates.csv": "Precomputed chart summaries",
+    "shot-chart-shards/aggregates.csv.gz": "Compressed alternative to aggregates.csv"
+  }
+}
