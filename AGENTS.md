@@ -16,6 +16,8 @@ Use Python 3.12 with requirements-analysis.txt. No build is required for tracked
 | Clutch, margins, lineups | possessions | Use the reviewed master. Report counted possessions, games and estimates. |
 | Raw events, matchups, coordinates | archive_* | Read docs/historical-archive.md and nba_hub/archive_catalog.json before extraction. |
 
+For high-pressure scoring, read [the possession pipeline](docs/possessions.md) first. It gives exact saved filenames, hashes, offline reconstruction and checked season retrieval.
+
 ## Access and validation
 
 1. Honor the requested source, phase, cutoffs and method. Otherwise use regular

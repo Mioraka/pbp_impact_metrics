@@ -63,12 +63,17 @@ def possessions(folder):
         with path.open("rb") as f:
             if hashlib.file_digest(f, "sha256").hexdigest() != digest:
                 raise ValueError(f"Unverified snapshot: {path.name}")
+    partition(source, audit, ROOT)
+
+
+def partition(source, audit, root):
+    """Write a reviewed or candidate pair to its own hub directory."""
     keys = BASE + ["game_id", "period"]
     def normalize(df):
         df["season"] = df.season.map(season_name)
         df["season_type"] = df.pop("phase").map({"rg":"Regular Season", "po":"Playoffs"})
         return df
-    publish(normalize(pd.read_parquet(audit)), "possessions/restoration", keys, audit.name)
+    publish(normalize(pd.read_parquet(audit)), "possessions/restoration", keys, audit.name, root=root)
     master = pq.ParquetFile(source)
     for year in range(1996, 2026):
         table = pq.read_table(source, filters=[("season", "=", year)])
@@ -79,14 +84,14 @@ def possessions(folder):
         import pyarrow as pa
         table = table.drop(["season","phase"]).append_column("season", pa.array(data.season))
         table = table.append_column("season_type", pa.array(data.season_type))
-        path = ROOT / f"possessions/{year}.parquet"
+        path = root / f"possessions/{year}.parquet"
         tmp = path.with_suffix(".tmp")
         pq.write_table(table, tmp, compression="zstd")
         tmp.replace(path)
         meta = dict(rows=len(data), key=pk, source=source.name, columns=table.column_names,
                     counted=int(table["counted"].to_numpy().sum()), games=data.game_id.nunique())
         path.with_suffix(".json").write_text(json.dumps(meta, indent=2))
-    if sum(pq.ParquetFile(p).metadata.num_rows for p in path.parent.glob("[0-9]*.parquet")) != master.metadata.num_rows:
+    if sum(pq.ParquetFile(p).metadata.num_rows for p in (path.parent / f"{y}.parquet" for y in range(1996, 2026))) != master.metadata.num_rows:
         raise ValueError("Possession coverage mismatch")
 
 
