@@ -14,7 +14,7 @@ jobs:
     permissions:
       contents: write
     concurrency:
-      group: ${{ github.event_name == 'pull_request' && 'canonical-test' || 'award-career-pbp-backfill' }}
+      group: ${{ github.event_name == 'pull_request' && 'canonical-test' || 'canonical-publish' }}
       cancel-in-progress: false
     steps:
       - uses: actions/checkout@v4
@@ -28,9 +28,16 @@ jobs:
       - run: python scripts/canonical_master.py
       - if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         run: |
-          git add -f data/player_league_master.parquet data/canonical_master.json
-          git diff --cached --quiet && exit 0
           git config user.name github-actions[bot]
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit -m 'Publish canonical regular-season and playoff master [skip ci]'
-          git push origin HEAD:main
+          for attempt in 1 2 3; do
+            git add -f data/player_league_master.parquet data/canonical_master.json
+            git diff --cached --quiet && exit 0
+            git commit -m 'Publish canonical regular-season and playoff master [skip ci]'
+            if git push origin HEAD:main; then exit 0; fi
+            # Rebuild against the new inputs in the disposable runner checkout.
+            git fetch origin main
+            git switch --detach FETCH_HEAD
+            python scripts/canonical_master.py
+          done
+          exit 1
