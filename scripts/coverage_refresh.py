@@ -44,11 +44,11 @@ def update_stints(season):
         STINTS, index=False, compression={'method':'gzip','mtime':0})
 
 
-def current():
+def current(cache):
     season = current_season()
     update_stints(season)
     folder = CAREERS / season
-    build(season, folder, 3, Path('.cache/current') / season, 2, fresh=True)
+    build(season, folder, 3, cache, 2, fresh=True)
     index = CAREERS / 'manifest.json'
     entries = [m for m in json.loads(index.read_text()) if m['season'] != season]
     entries.append(json.loads((folder / 'manifest.json').read_text()))
@@ -71,4 +71,4 @@ def verify():
 
 
 if __name__ == '__main__':
-    {'history':award_history, 'current':current, 'verify':verify}[sys.argv[1]]()
+    {'history':award_history, 'verify':verify}[sys.argv[1]]()

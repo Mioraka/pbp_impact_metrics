@@ -21,3 +21,4 @@ jobs:
       - run: python -m pip install -r requirements-analysis.txt
       - run: python -m unittest discover -v
       - run: python scripts/check_data.py
+      - run: python scripts/audit_playoffs.py

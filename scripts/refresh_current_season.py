@@ -29,7 +29,7 @@ def combine_volume(existing, fresh, season):
     return pd.concat([existing.loc[~existing['Season'].eq(season)], fresh], ignore_index=True)
 
 
-def refresh(data, season):
+def refresh(data, season, shared_cache=None):
     definitions = ROOT / 'data/metric_definitions.csv'
     with tempfile.TemporaryDirectory(prefix='daily-pbp-') as directory:
         stage = Path(directory)
@@ -54,6 +54,8 @@ def refresh(data, season):
         execute('pull_on_off_volume.py', '--input-master', stage / 'current_master.csv',
                 '--output-csv', stage / 'fresh_volume.csv', '--cache', stage / 'volume-cache',
                 '--progress', stage / 'volume-progress.json', '--batch-limit', '100000')
+        if shared_cache is not None:
+            shutil.copytree(stage / 'volume-cache', shared_cache / 'volume')
         volume = combine_volume(pd.read_csv(data / 'player_on_off_volume.csv'),
                                 pd.read_csv(stage / 'fresh_volume.csv'), season)
         volume.to_csv(stage / 'player_on_off_volume.csv', index=False)
