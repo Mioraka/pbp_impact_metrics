@@ -88,10 +88,28 @@ enter player rates. Defensive exposure uses the reversed offensive margin.
 See [metrics](../METRICS.md) and [restoration](possessions.md).
 
 Game counts and wins use distinct games with qualifying offensive exposure
-within each band. To infer the winner, use the last known starting margin
-in the final period and add net scoring on that possession, independent of
-the pressure filter. Unresolved ties and missing margins are excluded from win
-rate and reported in unknown_results. A game may contribute to multiple bands.
+within each band. Recorded NBA game logs determine the winner. Games without
+two consistent team results (one W and one L) count toward games but are
+excluded from win rate and reported in unknown_results. Use --results inferred
+only to reproduce the original 234-row benchmark from last-period margins
+and possession scoring. A game may contribute to multiple bands.
+
+Use ever_mvp, ever_all_star or ever_all_defensive for career membership,
+or mvp_season, all_star_season or all_defensive_season for award years only.
+The 1998–99 season has no All-Star selections. Award years use NBA IDs and
+season ending year minus one. Eligibility cutoffs apply before award-year filtering.
+
+For example, rank individual MVP seasons by true shooting in the last 120 seconds
+of Q4 and overtime when trailing by 1–3. Require at least five games and 15 possessions.
+
+```bash
+python -m nba_hub.pressure --cohort mvp_season --phase rs --seconds 120 --band -3 -1 15 --drop 0 --gp 0 --min-games 5 --by-season --metric ts_pct --charts none
+```
+
+Season rows compete across years within each band. Career baselines pool
+all retained seasons in the query, including the award restriction. Use
+ever_mvp for a baseline including non-award years. Alternate metrics and
+season rankings export CSV only. TOV% ranks ascending, other metrics descending.
 
 Default output is data/hub/pressure. Use a separate --out per comparison.
 
