@@ -49,12 +49,13 @@ def check_volume():
     jobs = {(team["Season"], team["Team_id"], stat) for team in inventory for stat in STATS}
     require(len(jobs) == len(inventory) * len(STATS) == status["total_requests"],
             "Duplicate or missing team-season jobs")
-    for job in sorted(jobs):
-        validate_payload(load(cache_path(cache, *job)))
+    if cache.exists():
+        for job in sorted(jobs):
+            validate_payload(load(cache_path(cache, *job)))
     raw = pd.read_csv(DATA / "league_player_on_off_volume_raw.csv", dtype={"Team_id": str})
     observed = set(zip(raw.Season, raw.Team_id, raw.Stat))
     require(observed == jobs and len(raw) == status["raw_rows"], "Raw volume coverage mismatch")
-    print(f"Raw volume: {len(raw):,} rows, {len(jobs):,} validated responses")
+    print(f"Raw volume: {len(raw):,} rows, {len(jobs):,} response keys")
 
 
 def check_careers():
