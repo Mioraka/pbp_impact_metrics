@@ -70,3 +70,16 @@ Period 4 is Q4, 5 and higher are overtime. The recipe credits the full
 eligible possession. For event-time queries filter the event clock and
 margin explicitly and describe the denominator separately. Compare PP75
 against a career baseline with the same season eligibility and phase.
+
+### Pressure exports
+
+The [pressure engine](docs/pressure.md) reports percentages on a 0–100 scale
+and FGA per possession as a ratio. Zero denominators yield missing values.
+Career change is 100 × (pressure PTS/75 ÷ baseline PTS/75 − 1).
+AST% divides assists by teammate field goals made. STL% and TOV% use defensive
+and offensive possessions respectively. Rebound rates use observed player
+rebound events at the corresponding end. The master lacks event-level shot IDs.
+For two-point BLK%, identify blocked twos when the offense has no missed threes
+on that possession. If missed twos and missed threes coexist on a possession
+with a player block, report ambiguous_blocks and leave that player's band BLK%
+undefined. n_blk retains the full count. Rates are calculated before rounding.
