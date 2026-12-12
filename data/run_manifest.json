@@ -1,7 +1,7 @@
 {
   "complete": true,
-  "started_at_utc": "2026-12-12T05:03:21+00:00",
-  "finished_at_utc": "2026-12-12T05:07:03+00:00",
+  "started_at_utc": "2026-12-12T10:14:13+00:00",
+  "finished_at_utc": "2026-12-12T10:23:57+00:00",
   "season_type": "Regular Season",
   "player_source_rows": 567,
   "player_metric_status_rows": 151389,
@@ -31,6 +31,7 @@
     "2026-27"
   ],
   "base_metric_count": 89,
+  "base_finished_at_utc": "2026-12-12T10:17:31+00:00",
   "refreshed_season": "2026-27",
   "volume_refresh_complete": true,
   "volume_join": {

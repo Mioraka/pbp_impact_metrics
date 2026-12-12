@@ -1,0 +1,88 @@
+{
+  "refresh": {
+    "game_logs": {
+      "attempted_at": "2026-12-12T10:08:48.713491+00:00",
+      "status": "failed",
+      "error": "Command '['/opt/hostedtoolcache/Python/3.12.16/x64/bin/python', 'scripts/pull_player_game_logs.py', '--incremental']' returned non-zero exit status 1."
+    },
+    "shotdetail": {
+      "attempted_at": "2026-12-12T10:11:31.124276+00:00",
+      "status": "failed",
+      "error": "shotchartdetail 2026-27 Regular Season: The read operation timed out"
+    },
+    "master": {
+      "attempted_at": "2026-12-12T10:14:12.465244+00:00",
+      "status": "success",
+      "last_success": "2026-12-12T10:23:57.602272+00:00"
+    },
+    "league_volume": {
+      "attempted_at": "2026-12-12T10:23:57.602308+00:00",
+      "status": "failed",
+      "error": "2026-27/1610612740/OpponentFGA failed after 3 attempts: HTTP 503: Service Temporarily Unavailable"
+    },
+    "award_careers": {
+      "attempted_at": "2026-12-12T10:24:09.203444+00:00",
+      "status": "failed",
+      "error": "Missing raw ('2026-27', 'Regular Season', 201143, 1610612744) DefPoss: {('player', ('2026-27', 'Regular Season', 201935, 1610612739)): 'player request failed after 3 attempts: HTTPError: Retryable HTTP 503', ('player', ('2026-27', 'Regular Season', 201942, 1610612743)): 'player request failed after "
+    }
+  },
+  "checked_at": "2026-12-12T10:30:29.964467+00:00",
+  "datasets": {
+    "game_logs": {
+      "through": "2026-12-10",
+      "games": 56769,
+      "rows": 1167961,
+      "sha256": "f01056b9c0e55924fed5b26423e1be3ec6b657390538cac3054c6cde0311ca47"
+    },
+    "shotdetail": {
+      "season": "2025-26",
+      "rows": 20421,
+      "sha256": "8e5254d2b3bdf829f588311249a75581d915ff1551e539736cd04600e7f8f93f"
+    },
+    "master": {
+      "season": "2026-27",
+      "rows": 171801,
+      "published_input_time": "2026-12-12T10:23:57+00:00"
+    },
+    "tracked_volume": {
+      "input_master_rows_after_rebuild_filter": 151389,
+      "input_volume_rows": 567,
+      "unique_volume_player_team_seasons": 566,
+      "new_metric_rows": 20412,
+      "output_rows": 171801,
+      "output_metrics": 101,
+      "duplicate_volume_rows_removed": 1,
+      "refreshed_fta_player_rows": 1701
+    },
+    "league_volume": {
+      "status": "complete",
+      "updated_at_utc": "2026-11-15T01:47:17.592361+00:00",
+      "total_team_seasons": 806,
+      "complete_team_seasons": 806,
+      "total_requests": 4836,
+      "cached_responses": 4836,
+      "remaining_requests": 0,
+      "raw_rows": 90646,
+      "completed_batches": 376,
+      "wait_seconds": 10,
+      "batch_size": 7
+    },
+    "award_careers": {
+      "seasons": 27,
+      "season": "2026-27",
+      "completed_stints": 4529,
+      "raw_partitions": 27
+    },
+    "award_history": {
+      "rows": 3526,
+      "through": 2026
+    },
+    "playtypes": {
+      "rows": 66587,
+      "sha256": "c1d9f2d3c551be85dd3fb3e687f7ca42d28c1e644f70270f83457955e072c5e8"
+    },
+    "espn_pbp": {
+      "status": "disabled"
+    }
+  }
+}
