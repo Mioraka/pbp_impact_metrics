@@ -11,7 +11,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 import pandas as pd
-from build_advanced_master import read_metric_definitions
+from build_advanced_master import utcnow
 from join_on_off_volume_to_master import run as join_volume
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -24,7 +24,6 @@ def current_season(now=None):
 
 
 def combine_volume(existing, fresh, season):
-    keys = ['Season', 'SeasonType', 'Player_id', 'Team_id']
     if not fresh['Season'].eq(season).all() or fresh.empty:
         raise ValueError('Fresh volume must contain exactly the requested season')
     return pd.concat([existing.loc[~existing['Season'].eq(season)], fresh], ignore_index=True)
@@ -32,16 +31,15 @@ def combine_volume(existing, fresh, season):
 
 def refresh(data, season):
     definitions = ROOT / 'data/metric_definitions.csv'
-    metric_names = {r['metrics'] for r in read_metric_definitions(definitions)}
     with tempfile.TemporaryDirectory(prefix='daily-pbp-') as directory:
         stage = Path(directory)
         for name in ('player_list.csv', 'player_advanced_metrics.csv', 'league_season_averages.csv'):
             shutil.copy2(data / name, stage / name)
-        # Incremental master validation expects the original 89 metrics only.
-        old_master = pd.read_csv(data / 'player_league_master.csv', low_memory=False)
-        old_master.loc[old_master['metrics'].isin(metric_names)].to_csv(stage / 'player_league_master.csv', index=False)
+
+        # append_missing_master rebuilds the base master from the two staged inputs.
         def execute(script, *arguments):
             subprocess.run([sys.executable, '-u', str(ROOT / 'scripts' / script), *map(str, arguments)], check=True)
+
         execute('append_missing_master.py', '--player-list', stage / 'player_list.csv',
                 '--metric-definitions', definitions, '--player-output', stage / 'player_advanced_metrics.csv',
                 '--league-output', stage / 'league_season_averages.csv', '--master-output', stage / 'player_league_master.csv',
@@ -65,7 +63,8 @@ def refresh(data, season):
         if result['PlayerValue'].isna().any() or result.duplicated(['source_row', 'metrics', 'Court Status']).any():
             raise ValueError('Final master contains missing values or duplicate metric/status rows')
         manifest = json.loads((stage / 'run_manifest.json').read_text())
-        manifest.update(master_rows=len(result), base_metric_count=89,
+        manifest.update(master_rows=len(result), base_metric_count=manifest['metric_count'],
+                        base_finished_at_utc=manifest['finished_at_utc'], finished_at_utc=utcnow(),
                         metric_count=summary['output_metrics'], refreshed_season=season,
                         volume_refresh_complete=True, volume_join=summary)
         (stage / 'run_manifest.json').write_text(json.dumps(manifest, indent=2) + '\n')

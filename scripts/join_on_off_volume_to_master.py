@@ -128,14 +128,15 @@ def run(master_path: Path, volume_path: Path, output_path: Path) -> dict[str, in
     ]
     frequencies = frequency_rows.set_index(["source_row", "metrics", "Court Status"])["PlayerValue"]
     expected_frequency_rows = len(metadata) * len(FREQUENCY_METRICS) * 2
-    if len(frequency_rows) != expected_frequency_rows:
+    if len(frequency_rows) != expected_frequency_rows or not frequencies.index.is_unique:
         raise ValueError("Missing or duplicate on/off shot-zone frequency values in master")
 
     template_columns = master.columns.tolist()
     additions: list[dict[str, object]] = []
+    by_source = metadata.set_index("source_row", drop=False).to_dict("index")
     for record in joined.to_dict("records"):
         source_row = record["source_row"]
-        base = metadata.loc[metadata["source_row"].eq(source_row)].iloc[0].to_dict()
+        base = by_source[source_row]
         values_by_metric: dict[str, tuple[float, float]] = {}
         for metric, columns in VOLUME_METRICS.items():
             values_by_metric[metric] = (record[columns["On"]], record[columns["Off"]])
@@ -152,8 +153,8 @@ def run(master_path: Path, volume_path: Path, output_path: Path) -> dict[str, in
                 row["metrics"] = metric
                 row["Court Status"] = status
                 row["PlayerValue"] = value
-                row["LeagueAverage"] = pd.NA
-                row["PlayerMinusLeague"] = pd.NA
+                row["LeagueAverage"] = float("nan")
+                row["PlayerMinusLeague"] = float("nan")
                 additions.append(row)
 
     result = pd.concat([master, pd.DataFrame(additions, columns=template_columns)], ignore_index=True)

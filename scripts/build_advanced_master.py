@@ -362,7 +362,7 @@ def extract_league_averages(client: ApiClient, metrics: list[dict[str, str]], st
 def build_master(player_list: Path, player_stats: Path, league_averages: Path, output: Path,
                  metrics: list[dict[str, str]]) -> list[dict[str, str]]:
     _, players = load_player_list(player_list)
-    player_fields, stats = read_csv(player_stats)
+    _, stats = read_csv(player_stats)
     _, league = read_csv(league_averages)
     player_keys = {str(i) for i in range(1, len(players) + 1)}
     source_count = len(players)
@@ -378,7 +378,7 @@ def build_master(player_list: Path, player_stats: Path, league_averages: Path, o
     if missing_league:
         raise ValueError(f"Missing league averages for {len(missing_league)} season/metric pairs; first={missing_league[:3]}")
     source_metric_counts: dict[str, set[str]] = {key: set() for key in player_keys}
-    source_status_counts: dict[tuple[str, str], int] = {}
+    seen: set[tuple[str, str, str]] = set()
     master = []
     for row in stats:
         source_row = str(row.get("source_row", ""))
@@ -388,7 +388,12 @@ def build_master(player_list: Path, player_stats: Path, league_averages: Path, o
             raise ValueError(f"Unexpected player output row: source_row={source_row}, metric={metric}, status={status}")
         source_metric_counts[source_row].add(metric)
         combo = (source_row, metric, status)
-        source_status_counts[combo] = source_status_counts.get(combo, 0) + 1
+        if combo in seen:
+            raise ValueError(f"Duplicate source-row/metric/court-status record: {combo}")
+        seen.add(combo)
+        source = players[int(source_row) - 1]
+        if any(row[field] != source[field] for field in ("Player_id", "Team_id", "SEASON")):
+            raise ValueError(f"Player list identity changed at source_row={source_row}. Refresh the affected seasons.")
         season = season_code(row["SEASON"])
         league_value = float(metric_by_season[(season, metric)])
         player_value = float(row["Value"])
@@ -401,16 +406,12 @@ def build_master(player_list: Path, player_stats: Path, league_averages: Path, o
                        "DPOY": row.get("DPOY", ""), "Any Award": row.get("Any Award", ""),
                        "metrics": metric, "Court Status": status, "PlayerValue": player_value,
                        "LeagueAverage": league_value, "PlayerMinusLeague": player_value - league_value})
-    expected_total = source_count * 89 * 3
+    expected_total = source_count * len(expected_names) * len(STATUS_FIELDS)
     if len(master) != expected_total:
         raise ValueError(f"Master rows={len(master)}; expected {expected_total}")
     for source_row in player_keys:
         if source_metric_counts[source_row] != expected_names:
             raise ValueError(f"Source row {source_row} lacks one or more of the 89 metrics")
-    if any(count != 1 for count in source_status_counts.values()):
-        raise ValueError("Duplicate source-row/metric/court-status records")
-    if len(source_status_counts) != expected_total:
-        raise ValueError("Player output has missing metric/status combinations")
     master.sort(key=lambda row: (int(row["source_row"]), row["metrics"], row["Court Status"]))
     atomic_csv(output, MASTER_FIELDS, master)
     return master
