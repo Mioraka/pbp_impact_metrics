@@ -1,12 +1,6 @@
 name: Backfill NBA award recipients' career PBP metrics
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - .github/workflows/backfill-award-careers.yml
-      - scripts/backfill_award_careers.py
-      - data/career_backfill/**
   workflow_dispatch:
 
 permissions:
@@ -112,7 +106,7 @@ jobs:
               assert manifest['expected_stints'] == manifest['completed_stints'] > 0
               destination = target / season
               destination.mkdir(parents=True, exist_ok=True)
-              for name in ('player_on_off.parquet', 'league_metrics.parquet', 'team_metrics.parquet', 'manifest.json'):
+              for name in ('player_on_off.parquet', 'league_metrics.parquet', 'team_metrics.parquet', 'manifest.json', 'raw_volume.parquet'):
                   shutil.copy2(folder / name, destination / name)
               all_seasons.append(manifest)
           (target / 'manifest.json').write_text(json.dumps(all_seasons, indent=2) + '\n')
