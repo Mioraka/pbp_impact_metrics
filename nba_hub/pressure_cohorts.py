@@ -6,11 +6,16 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 REF = ROOT / "scripts/pressure"
+AWARDS = {
+    "all_nba": "All-NBA",
+    "mvp": "MVP",
+    "all_star": "All-Star",
+    "all_defensive": "All-Defensive",
+}
 CHOICES = [
     "ever_all_nba_first",
     "first_season",
-    "ever_all_nba",
-    "all_nba_season",
+    *[key for slug in AWARDS for key in ("ever_" + slug, slug + "_season")],
     "all",
 ]
 
@@ -60,10 +65,19 @@ def cohort_data(name, years, drop, minimum, players=None):
         )
         if name != "all":
             awards = pd.read_csv(ROOT / "data/award_history.csv")
-            winners = awards[awards.Award == "All-NBA"].dropna(subset=["NBA_ID"]).copy()
+            winners = (
+                awards[
+                    awards.Award
+                    == AWARDS[name.removeprefix("ever_").removesuffix("_season")]
+                ]
+                .dropna(subset=["NBA_ID"])
+                .copy()
+            )
             winners["season"] -= 1
-            if max(years) > winners.season.max():
-                raise ValueError("All-NBA awards missing for requested season")
+            # The 1998-99 lockout season had no All-Star Game.
+            absent = {1998} if "all_star" in name else set()
+            if set(years) - set(winners.season) - absent:
+                raise ValueError("Award history missing for requested season")
             winners["player_id"] = winners.NBA_ID.astype(int)
             people = people[people.player_id.isin(winners.player_id)]
         people = people.merge(

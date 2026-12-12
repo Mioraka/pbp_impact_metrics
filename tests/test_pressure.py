@@ -27,6 +27,17 @@ class Cohorts(TestCase):
             ["low_ppg", "low_ppg", "retained", "short"],
         )
 
+    def test_award_years(self):
+        for name, count in [
+            ("mvp_season", 30),
+            ("all_star_season", 758),
+            ("all_defensive_season", 304),
+            ("all_nba_season", 450),
+        ]:
+            with self.subTest(name=name):
+                _, audit = cohort_data(name, range(1996, 2026), 0, 0)
+                self.assertEqual(sum(audit.reason == "retained"), count)
+
     def test_snapshot(self):
         p, a = cohort_data("ever_all_nba_first", range(1996, 2026), 2, 40)
         self.assertEqual((len(p), p.player_id.nunique(), len(a)), (117, 55, 663))
@@ -92,7 +103,11 @@ class Pressure(TestCase):
         ):
             pq.write_table(pa.Table.from_pylist(rows), Path(tmp) / "2023.parquet")
             x, _, c = pressure_scoring(
-                seasons=(2023, 2023), phase="rs", folder=tmp, min_possessions=[2, 1]
+                seasons=(2023, 2023),
+                phase="rs",
+                folder=tmp,
+                min_possessions=[2, 1],
+                results="inferred",
             )
             r = x.iloc[0]
             self.assertEqual(
@@ -106,6 +121,40 @@ class Pressure(TestCase):
                 (1, 100, 100, 100),
             )
             self.assertEqual(c.team_only.item(), 1)
+            with patch("nba_hub.pressure.ROOT", Path(tmp)):
+                (Path(tmp) / "data").mkdir()
+                logs = pd.DataFrame(
+                    {
+                        "game_id": ["0022300001"] * 3,
+                        "team_id": [1, 1, 2],
+                        "wl": ["L", "L", "W"],
+                    }
+                )
+                path = Path(tmp) / "data/nba_player_game_logs.parquet"
+                logs.to_parquet(path)
+                y, _, _ = pressure_scoring(
+                    seasons=(2023, 2023),
+                    phase="rs",
+                    folder=tmp,
+                    by_season=True,
+                    min_possessions=1,
+                    metric="ts_pct",
+                )
+                self.assertEqual(
+                    (y.iloc[0].season, y.iloc[0].team_win_pct, y.iloc[0]["rank"]),
+                    (2023, 0, 1),
+                )
+                logs.loc[0, "wl"] = "W"
+                logs.to_parquet(path)
+                y, _, _ = pressure_scoring(
+                    seasons=(2023, 2023),
+                    phase="rs",
+                    folder=tmp,
+                    min_possessions=1,
+                    min_games=2,
+                )
+                self.assertEqual(y.iloc[0].unknown_results, 1)
+                self.assertFalse(y.qualified.any())
             self.assertTrue(pd.isna(x.iloc[1].pp75))
             with self.assertRaises(ValueError):
                 pressure_scoring(margins=[(-3, 0), (0, 3)])
@@ -120,7 +169,7 @@ class Pressure(TestCase):
     def test_original_first_team_result(self):
         from nba_hub.pressure import pressure_scoring
 
-        x, _, _ = pressure_scoring()
+        x, _, _ = pressure_scoring(results="inferred")
         self.assertEqual(len(x), 234)
         counts = x.rename(
             columns={
@@ -147,3 +196,21 @@ class Pressure(TestCase):
         )
         jordan = x[(x.player_id == 893) & (x.band == 1)].iloc[0]
         self.assertEqual((jordan.pp75, jordan.possessions, jordan.games), (82.5, 10, 9))
+
+    @skipUnless(Path("data/hub/possessions/2023.parquet").exists(), "requires 2023")
+    def test_recorded_lebron(self):
+        from nba_hub.pressure import pressure_scoring
+
+        frame, _, _ = pressure_scoring(
+            seasons=(2023, 2023),
+            phase="rs",
+            seconds=120,
+            players=[2544],
+            exclude_lowest_ppg=0,
+            min_regular_gp=0,
+        )
+        r = frame.iloc[0]
+        self.assertEqual(
+            (r.games, r.possessions, r.points, r.pp75, r.games_with_result),
+            (9, 16, 8, 37.5, 9),
+        )

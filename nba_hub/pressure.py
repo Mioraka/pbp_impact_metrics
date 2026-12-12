@@ -6,15 +6,37 @@ from pathlib import Path
 import duckdb
 import pandas as pd
 
-from .pressure_cohorts import CHOICES, cohort_data
+from .pressure_cohorts import ROOT, CHOICES, cohort_data
 
 FOLDER = Path("data/hub/possessions")
+METRICS = (
+    "pp75",
+    "pp75_change_pct",
+    "ts_pct",
+    "team_win_pct",
+    "points",
+    "possessions",
+    "fga_per_possession",
+    "tov_pct",
+)
 PHASES = {
     "rs": ["Regular Season"],
     "po": ["Playoffs"],
     "both": ["Regular Season", "Playoffs"],
 }
 
+RECORDED = """
+CREATE TEMP TABLE outcomes AS
+WITH teams AS (
+ SELECT game_id, team_id, min(wl) result
+ FROM game_logs GROUP BY game_id, team_id
+ HAVING min(wl)=max(wl) AND count(wl)=count(*)
+)
+SELECT game_id, max(team_id) FILTER (WHERE result='W') winner,
+ max(team_id) FILTER (WHERE result='L') loser
+FROM teams GROUP BY game_id
+HAVING count(*)=2 AND countif(result='W')=1 AND countif(result='L')=1
+"""
 RESULTS = """
 CREATE TEMP TABLE outcomes AS
 WITH final AS (
@@ -41,7 +63,7 @@ FROM exposure SEMI JOIN retained USING(player_id,yr) GROUP BY player_id
 
 
 # Expand lineups exactly once per side. Event arrays never multiply exposures.
-def query(side):
+def query(side, by_season=False):
     attack = side == "offense"
     stats = (
         ["PTS", "FGA", "FGM", "FTA", "AST", "TOV", "OREB", "3PA", "3PM", "FTM"]
@@ -80,9 +102,9 @@ def query(side):
       SELECT player_id,band,yr,game_id,offense_team,recovery_method,{",".join(terms)}
       FROM exposure SEMI JOIN retained USING(player_id,yr)
     )
-    SELECT player_id,band,count(*) {side}_possessions,
+    SELECT player_id,band,{"yr AS season," if by_season else ""}count(*) {side}_possessions,
     {",".join(f"sum({x}) AS {x.lower()}" for x in metrics)}{extra}
-    FROM measured LEFT JOIN outcomes USING(game_id) GROUP BY player_id,band
+    FROM measured LEFT JOIN outcomes USING(game_id) GROUP BY player_id,band{" ,yr" if by_season else ""}
     """
 
 
@@ -103,10 +125,17 @@ def pressure_scoring(
     periods="late",
     folder=FOLDER,
     top=None,
+    results="recorded",
+    by_season=False,
+    min_games=1,
+    metric="pp75",
 ):
     years = list(range(seasons[0], seasons[1] + 1))
     if (
-        not years
+        results not in ("recorded", "inferred")
+        or min_games < 0
+        or metric not in METRICS
+        or not years
         or years[0] < 1996
         or (seconds is not None and seconds < 0)
         or (top is not None and top < 1)
@@ -152,21 +181,31 @@ def pressure_scoring(
           AND len(offense_players)=5 AND list_unique(offense_players)=5 AND list_min(offense_players)>0
           AND len(defense_players)=5 AND list_unique(defense_players)=5 AND list_min(defense_players)>0 AS valid
           FROM raw SEMI JOIN phases USING(season_type)""")
-        coverage = db.sql("""SELECT yr,season_type,count(distinct game_id) games,sum(counted) counted,
+        coverage = db.sql(
+            """SELECT yr,season_type,count(distinct game_id) games,sum(counted) counted,
             count(*) filter(where counted and recovery_method='estimated_count') estimated,
             count(*) filter(where counted and recovery_method='team_reconstructed') team_only,
             count(*) filter(where counted and recovery_method='same_game_lineup') restored
-            FROM master GROUP BY ALL ORDER BY 1,2""").df()
+            FROM master GROUP BY ALL ORDER BY 1,2"""
+        ).df()
         if len(coverage) != len(years) * len(phases) or set(coverage.yr) != set(years):
             raise ValueError("Requested phase unavailable in one or more seasons")
-        db.execute(RESULTS)
+        if results == "recorded":
+            db.from_parquet(
+                str(ROOT / "data/nba_player_game_logs.parquet")
+            ).create_view("game_logs")
+            db.execute(RECORDED)
+        else:
+            db.execute(RESULTS)
         baseline = db.sql(BASE).df()
-        db.execute(f"""CREATE TEMP TABLE close_rows AS SELECT yr,game_id,start_margin,offense_team,defense_team,
+        db.execute(
+            f"""CREATE TEMP TABLE close_rows AS SELECT yr,game_id,start_margin,offense_team,defense_team,
           recovery_method,events,offense_players,defense_players FROM master
-          WHERE valid AND {predicate} AND abs(start_margin)<={int(bands[["lo", "hi"]].abs().max().max())}""")
-        off = db.sql(query("offense")).df()
+          WHERE valid AND {predicate} AND abs(start_margin)<={int(bands[["lo", "hi"]].abs().max().max())}"""
+        )
+        off = db.sql(query("offense", by_season)).df()
         defense = (
-            db.sql(query("defense"))
+            db.sql(query("defense", by_season))
             .df()
             .rename(
                 columns={
@@ -176,13 +215,19 @@ def pressure_scoring(
                 }
             )
         )
+    keys = ["player_id", "band"]
+    if by_season:
+        people = people.merge(
+            retained.rename(columns={"yr": "season"}), on="player_id", validate="1:m"
+        )
+        keys.append("season")
     out = people.merge(bands, how="cross").merge(
         baseline, how="left", on="player_id", validate="m:1"
     )
     for part in (off, defense):
-        out = out.merge(part, on=["player_id", "band"], how="left", validate="m:1")
+        out = out.merge(part, on=keys, how="left", validate="m:1")
     for col in list(baseline) + list(off) + list(defense):
-        if col not in ("player_id", "band", "first_season", "last_season"):
+        if col not in ("player_id", "band", "season", "first_season", "last_season"):
             out[col] = out[col].fillna(0).astype("int64")
     out.rename(
         columns={
@@ -209,11 +254,17 @@ def pressure_scoring(
         x.ambiguous_blocks > 0
     )
     x["unknown_results"] = x.games - x.games_with_result
-    x["qualified"] = (x.possessions >= x.minimum) & (x.possessions > 0)
+    x["qualified"] = (
+        (x.possessions >= x.minimum)
+        & (x.possessions > 0)
+        & (x.games >= min_games)
+        & x[metric].notna()
+    )
     x["rank"] = (
-        x.pp75.where(x.qualified)
+        x[metric]
+        .where(x.qualified)
         .groupby(x.band)
-        .rank(method="min", ascending=False)
+        .rank(method="min", ascending=metric == "tov_pct")
         .astype("Int64")
     )
     x["coverage"] = "sample"
@@ -221,8 +272,8 @@ def pressure_scoring(
     x.loc[x.baseline_possessions.eq(0), "coverage"] = "no retained exposure"
     x.loc[x.player_id.isna(), "coverage"] = "outside mapped cohort"
     x = x.sort_values(
-        ["band", "qualified", "pp75", "possessions", "player"],
-        ascending=[True, False, False, False, True],
+        ["band", "qualified", "rank", "possessions", "player"],
+        ascending=[True, False, True, False, True],
     )
     x["selected"] = x.qualified
     if top:
@@ -253,7 +304,13 @@ def main():
     )
     p.add_argument("--language", choices=["en", "zh"], default="zh")
     p.add_argument("--portraits", type=Path)
+    p.add_argument("--results", choices=["recorded", "inferred"], default="recorded")
+    p.add_argument("--by-season", action="store_true")
+    p.add_argument("--min-games", type=int, default=1)
+    p.add_argument("--metric", choices=METRICS, default="pp75")
     a = p.parse_args()
+    if (a.by_season or a.metric != "pp75") and a.charts != "none":
+        p.error("Use --charts none for season rows or alternate ranking metrics")
     seconds = None if a.seconds == "full" else int(a.seconds)
     if not a.band:
         minimum = 15 if seconds == 120 else 100
@@ -275,6 +332,10 @@ def main():
         a.periods,
         a.folder,
         a.top,
+        results=a.results,
+        by_season=a.by_season,
+        min_games=a.min_games,
+        metric=a.metric,
     )
     a.out.mkdir(parents=True, exist_ok=True)
     for name, data in [
@@ -307,7 +368,7 @@ def main():
                 "ever_all_nba": "生涯最佳阵容",
                 "all_nba_season": "当季最佳阵容",
                 "all": "全部球员",
-            }[a.cohort]
+            }.get(a.cohort, a.cohort.replace("_", " "))
             if zh
             else a.cohort.replace("_", " ")
         )
