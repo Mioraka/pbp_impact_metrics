@@ -35,6 +35,7 @@ Each build inventories local Parquet files in data/hub/catalog.json. The existin
    standalone sample. The CDN never overwrites official historical logs.
 
 ## Local research imports
+For the independent possession importer, historical rebuild, updates and versioned snapshots, see [the possession pipeline](possessions.md).
 
 Pass optional arguments to nba_hub.history together or separately.
 

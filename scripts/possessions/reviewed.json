@@ -1,0 +1,542 @@
+{
+  "1996": {
+    "Playoffs": {
+      "rows": 12545,
+      "counted": 12486,
+      "games": 72,
+      "estimated": 44,
+      "team": 50,
+      "lineup": 0
+    },
+    "Regular Season": {
+      "rows": 205942,
+      "counted": 205145,
+      "games": 1189,
+      "estimated": 1071,
+      "team": 133,
+      "lineup": 0
+    }
+  },
+  "1997": {
+    "Playoffs": {
+      "rows": 12165,
+      "counted": 12111,
+      "games": 71,
+      "estimated": 172,
+      "team": 0,
+      "lineup": 0
+    },
+    "Regular Season": {
+      "rows": 215860,
+      "counted": 214987,
+      "games": 1189,
+      "estimated": 405,
+      "team": 269,
+      "lineup": 0
+    }
+  },
+  "1998": {
+    "Playoffs": {
+      "rows": 11543,
+      "counted": 11503,
+      "games": 66,
+      "estimated": 0,
+      "team": 36,
+      "lineup": 0
+    },
+    "Regular Season": {
+      "rows": 129683,
+      "counted": 129178,
+      "games": 725,
+      "estimated": 630,
+      "team": 118,
+      "lineup": 0
+    }
+  },
+  "1999": {
+    "Playoffs": {
+      "rows": 13082,
+      "counted": 13028,
+      "games": 75,
+      "estimated": 44,
+      "team": 0,
+      "lineup": 0
+    },
+    "Regular Season": {
+      "rows": 223997,
+      "counted": 223171,
+      "games": 1189,
+      "estimated": 368,
+      "team": 113,
+      "lineup": 16
+    }
+  },
+  "2000": {
+    "Playoffs": {
+      "rows": 12752,
+      "counted": 12700,
+      "games": 71,
+      "estimated": 153,
+      "team": 0,
+      "lineup": 0
+    },
+    "Regular Season": {
+      "rows": 219997,
+      "counted": 219105,
+      "games": 1189,
+      "estimated": 514,
+      "team": 274,
+      "lineup": 0
+    }
+  },
+  "2001": {
+    "Playoffs": {
+      "rows": 12871,
+      "counted": 12835,
+      "games": 71,
+      "estimated": 45,
+      "team": 20,
+      "lineup": 0
+    },
+    "Regular Season": {
+      "rows": 218145,
+      "counted": 217289,
+      "games": 1189,
+      "estimated": 315,
+      "team": 270,
+      "lineup": 38
+    }
+  },
+  "2002": {
+    "Playoffs": {
+      "rows": 16225,
+      "counted": 16136,
+      "games": 88,
+      "estimated": 0,
+      "team": 121,
+      "lineup": 0
+    },
+    "Regular Season": {
+      "rows": 219611,
+      "counted": 218743,
+      "games": 1189,
+      "estimated": 0,
+      "team": 200,
+      "lineup": 18
+    }
+  },
+  "2003": {
+    "Playoffs": {
+      "rows": 14678,
+      "counted": 14637,
+      "games": 82,
+      "estimated": 0,
+      "team": 19,
+      "lineup": 0
+    },
+    "Regular Season": {
+      "rows": 217024,
+      "counted": 216141,
+      "games": 1189,
+      "estimated": 45,
+      "team": 110,
+      "lineup": 0
+    }
+  },
+  "2004": {
+    "Playoffs": {
+      "rows": 15149,
+      "counted": 15080,
+      "games": 84,
+      "estimated": 0,
+      "team": 0,
+      "lineup": 0
+    },
+    "Regular Season": {
+      "rows": 226970,
+      "counted": 225995,
+      "games": 1230,
+      "estimated": 0,
+      "team": 152,
+      "lineup": 0
+    }
+  },
+  "2005": {
+    "Playoffs": {
+      "rows": 16165,
+      "counted": 16081,
+      "games": 89,
+      "estimated": 0,
+      "team": 19,
+      "lineup": 0
+    },
+    "Regular Season": {
+      "rows": 225730,
+      "counted": 224775,
+      "games": 1230,
+      "estimated": 109,
+      "team": 228,
+      "lineup": 18
+    }
+  },
+  "2006": {
+    "Playoffs": {
+      "rows": 14268,
+      "counted": 14204,
+      "games": 79,
+      "estimated": 0,
+      "team": 0,
+      "lineup": 0
+    },
+    "Regular Season": {
+      "rows": 228774,
+      "counted": 227820,
+      "games": 1230,
+      "estimated": 46,
+      "team": 291,
+      "lineup": 0
+    }
+  },
+  "2007": {
+    "Playoffs": {
+      "rows": 15322,
+      "counted": 15255,
+      "games": 86,
+      "estimated": 0,
+      "team": 20,
+      "lineup": 0
+    },
+    "Regular Season": {
+      "rows": 229501,
+      "counted": 228470,
+      "games": 1230,
+      "estimated": 203,
+      "team": 240,
+      "lineup": 17
+    }
+  },
+  "2008": {
+    "Playoffs": {
+      "rows": 15319,
+      "counted": 15237,
+      "games": 85,
+      "estimated": 0,
+      "team": 22,
+      "lineup": 0
+    },
+    "Regular Season": {
+      "rows": 227459,
+      "counted": 226491,
+      "games": 1230,
+      "estimated": 469,
+      "team": 266,
+      "lineup": 0
+    }
+  },
+  "2009": {
+    "Playoffs": {
+      "rows": 14740,
+      "counted": 14682,
+      "games": 82,
+      "estimated": 0,
+      "team": 20,
+      "lineup": 0
+    },
+    "Regular Season": {
+      "rows": 229456,
+      "counted": 228495,
+      "games": 1230,
+      "estimated": 333,
+      "team": 198,
+      "lineup": 21
+    }
+  },
+  "2010": {
+    "Playoffs": {
+      "rows": 14379,
+      "counted": 14300,
+      "games": 81,
+      "estimated": 0,
+      "team": 0,
+      "lineup": 0
+    },
+    "Regular Season": {
+      "rows": 227638,
+      "counted": 226758,
+      "games": 1230,
+      "estimated": 360,
+      "team": 191,
+      "lineup": 0
+    }
+  },
+  "2011": {
+    "Playoffs": {
+      "rows": 15090,
+      "counted": 15049,
+      "games": 84,
+      "estimated": 44,
+      "team": 18,
+      "lineup": 0
+    },
+    "Regular Season": {
+      "rows": 182042,
+      "counted": 181372,
+      "games": 990,
+      "estimated": 334,
+      "team": 200,
+      "lineup": 30
+    }
+  },
+  "2012": {
+    "Playoffs": {
+      "rows": 15388,
+      "counted": 15331,
+      "games": 85,
+      "estimated": 0,
+      "team": 36,
+      "lineup": 18
+    },
+    "Regular Season": {
+      "rows": 228257,
+      "counted": 227394,
+      "games": 1229,
+      "estimated": 322,
+      "team": 124,
+      "lineup": 0
+    }
+  },
+  "2013": {
+    "Playoffs": {
+      "rows": 16299,
+      "counted": 16241,
+      "games": 89,
+      "estimated": 0,
+      "team": 18,
+      "lineup": 0
+    },
+    "Regular Season": {
+      "rows": 232772,
+      "counted": 231943,
+      "games": 1230,
+      "estimated": 480,
+      "team": 243,
+      "lineup": 0
+    }
+  },
+  "2014": {
+    "Playoffs": {
+      "rows": 15397,
+      "counted": 15345,
+      "games": 81,
+      "estimated": 0,
+      "team": 0,
+      "lineup": 0
+    },
+    "Regular Season": {
+      "rows": 232933,
+      "counted": 232087,
+      "games": 1230,
+      "estimated": 249,
+      "team": 223,
+      "lineup": 18
+    }
+  },
+  "2015": {
+    "Playoffs": {
+      "rows": 16134,
+      "counted": 16071,
+      "games": 86,
+      "estimated": 45,
+      "team": 18,
+      "lineup": 0
+    },
+    "Regular Season": {
+      "rows": 237239,
+      "counted": 236424,
+      "games": 1230,
+      "estimated": 268,
+      "team": 167,
+      "lineup": 34
+    }
+  },
+  "2016": {
+    "Playoffs": {
+      "rows": 14997,
+      "counted": 14938,
+      "games": 79,
+      "estimated": 0,
+      "team": 18,
+      "lineup": 0
+    },
+    "Regular Season": {
+      "rows": 237935,
+      "counted": 237089,
+      "games": 1230,
+      "estimated": 255,
+      "team": 147,
+      "lineup": 37
+    }
+  },
+  "2017": {
+    "Playoffs": {
+      "rows": 15325,
+      "counted": 15278,
+      "games": 82,
+      "estimated": 138,
+      "team": 47,
+      "lineup": 0
+    },
+    "Regular Season": {
+      "rows": 229809,
+      "counted": 228997,
+      "games": 1230,
+      "estimated": 2578,
+      "team": 144,
+      "lineup": 0
+    }
+  },
+  "2018": {
+    "Playoffs": {
+      "rows": 15825,
+      "counted": 15770,
+      "games": 82,
+      "estimated": 96,
+      "team": 0,
+      "lineup": 0
+    },
+    "Regular Season": {
+      "rows": 238404,
+      "counted": 237653,
+      "games": 1230,
+      "estimated": 2715,
+      "team": 245,
+      "lineup": 0
+    }
+  },
+  "2019": {
+    "Playoffs": {
+      "rows": 16177,
+      "counted": 16124,
+      "games": 83,
+      "estimated": 47,
+      "team": 75,
+      "lineup": 0
+    },
+    "Regular Season": {
+      "rows": 210589,
+      "counted": 209908,
+      "games": 1056,
+      "estimated": 1225,
+      "team": 269,
+      "lineup": 0
+    }
+  },
+  "2020": {
+    "Playoffs": {
+      "rows": 16215,
+      "counted": 16164,
+      "games": 85,
+      "estimated": 94,
+      "team": 18,
+      "lineup": 0
+    },
+    "Regular Season": {
+      "rows": 212138,
+      "counted": 211547,
+      "games": 1080,
+      "estimated": 980,
+      "team": 210,
+      "lineup": 23
+    }
+  },
+  "2021": {
+    "Playoffs": {
+      "rows": 16518,
+      "counted": 16476,
+      "games": 87,
+      "estimated": 46,
+      "team": 0,
+      "lineup": 0
+    },
+    "Regular Season": {
+      "rows": 237471,
+      "counted": 236740,
+      "games": 1230,
+      "estimated": 1171,
+      "team": 258,
+      "lineup": 0
+    }
+  },
+  "2022": {
+    "Playoffs": {
+      "rows": 15972,
+      "counted": 15923,
+      "games": 84,
+      "estimated": 46,
+      "team": 12,
+      "lineup": 0
+    },
+    "Regular Season": {
+      "rows": 241486,
+      "counted": 240784,
+      "games": 1230,
+      "estimated": 1124,
+      "team": 334,
+      "lineup": 55
+    }
+  },
+  "2023": {
+    "Playoffs": {
+      "rows": 15185,
+      "counted": 15135,
+      "games": 82,
+      "estimated": 45,
+      "team": 0,
+      "lineup": 0
+    },
+    "Regular Season": {
+      "rows": 240660,
+      "counted": 239971,
+      "games": 1230,
+      "estimated": 740,
+      "team": 258,
+      "lineup": 36
+    }
+  },
+  "2024": {
+    "Playoffs": {
+      "rows": 16021,
+      "counted": 15948,
+      "games": 84,
+      "estimated": 0,
+      "team": 17,
+      "lineup": 0
+    },
+    "Regular Season": {
+      "rows": 241023,
+      "counted": 240279,
+      "games": 1230,
+      "estimated": 1584,
+      "team": 291,
+      "lineup": 19
+    }
+  },
+  "2025": {
+    "Playoffs": {
+      "rows": 16521,
+      "counted": 16499,
+      "games": 85,
+      "estimated": 0,
+      "team": 0,
+      "lineup": 0
+    },
+    "Regular Season": {
+      "rows": 248314,
+      "counted": 247908,
+      "games": 1230,
+      "estimated": 0,
+      "team": 118,
+      "lineup": 0
+    }
+  }
+}
