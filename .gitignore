@@ -10,3 +10,4 @@ validation/
 .ruff_cache/
 .venv/
 .pytest_cache/
+/data/hub/
