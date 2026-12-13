@@ -1,0 +1,133 @@
+"""Refresh NBA player tracking totals, resuming from validated partitions."""
+import csv
+import gzip
+import io
+import json
+import time
+from datetime import datetime
+from pathlib import Path
+from urllib.parse import urlencode
+from urllib.request import Request, urlopen
+from zoneinfo import ZoneInfo
+
+ROOT = Path("data/player_tracking")
+RS, PO = "Regular Season", "Playoffs"
+MEASURES = {"Drives": "drives", "Passing": "passes_made",
+            "CatchShoot": "catch_shoot_fga", "PullUpShot": "pull_up_fga"}
+
+
+def targets(today):
+    current = today.year - (today.month < 10)
+    for year in range(2013, current + 1):
+        for phase in (RS, PO):
+            if year == current and phase == PO and not 4 <= today.month <= 9:
+                continue
+            for measure in MEASURES:
+                yield (f"{year}-{(year+1)%100:02}", phase, measure), year == current
+
+
+def params(key):
+    season, phase, measure = key
+    return dict(LeagueID="00", Season=season, SeasonType=phase, PlayerOrTeam="Player",
+                PtMeasureType=measure, PerMode="Totals", LastNGames=0, Month=0,
+                OpponentTeamID=0, TeamID=0, DateFrom="", DateTo="", GameScope="",
+                Location="", Outcome="", PlayerExperience="", PlayerPosition="",
+                SeasonSegment="", StarterBench="", VsConference="", VsDivision="")
+
+
+def download(key):
+    url = "https://stats.nba.com/stats/leaguedashptstats?" + urlencode(params(key))
+    headers = {"Referer": "https://www.nba.com/", "Origin": "https://www.nba.com",
+               "User-Agent": "Mozilla/5.0", "Accept": "application/json"}
+    with urlopen(Request(url, headers=headers), timeout=30) as response:
+        return json.load(response)
+
+
+def validate(key, rows):
+    ids = set()
+    total = 0
+    for row in rows:
+        pid = int(row["player_id"])
+        value = float(row[MEASURES[key[2]]])
+        if (pid <= 0 or pid in ids or value < 0 or not value.is_integer()
+                or (row["season"], row["season_type"]) != key[:2]):
+            raise ValueError(f"Invalid row {key} {pid}")
+        ids.add(pid)
+        total += value
+    if total <= 0:
+        raise ValueError(f"No activity for {key}")
+
+
+def parse(key, payload):
+    for field, value in params(key).items():
+        if field in ("Season", "SeasonType", "PtMeasureType", "PerMode", "PlayerOrTeam"):
+            if payload["parameters"][field] != value:
+                raise ValueError(f"Unexpected {field}")
+    result, = payload["resultSets"]
+    names = [name.lower() for name in result["headers"]]
+    if len(set(names)) != len(names):
+        raise ValueError("Duplicate columns")
+    rows = [dict(season=key[0], season_type=key[1], **dict(zip(names, r, strict=True)))
+            for r in result["rowSet"]]
+    validate(key, rows)
+    return sorted(rows, key=lambda r: int(r["player_id"]))
+
+
+def save(path, rows):
+    buffer = io.StringIO()
+    writer = csv.DictWriter(buffer, fieldnames=list(rows[0]), lineterminator="\n")
+    writer.writeheader()
+    writer.writerows(rows)
+    tmp = path.with_suffix(".tmp")
+    tmp.write_bytes(gzip.compress(buffer.getvalue().encode(), mtime=0))
+    tmp.replace(path)
+
+
+def refresh(today, root=ROOT, fetch=download, sleep=time.sleep):
+    root.mkdir(parents=True, exist_ok=True)
+    pending = {}
+    for key, active in targets(today):
+        season, phase, measure = key
+        path = root / measure / (season + ("_RS.csv.gz" if phase == RS else "_PO.csv.gz"))
+        path.parent.mkdir(exist_ok=True)
+        if path.exists() and not active:
+            try:
+                with gzip.open(path, "rt", encoding="utf8") as stream:
+                    validate(key, csv.DictReader(stream))
+                continue
+            except (OSError, EOFError, KeyError, TypeError, ValueError, csv.Error):
+                pass
+        pending[key] = path
+    for delay in (0, 5, 20, 60):
+        if not pending:
+            break
+        sleep(delay)
+        for key, path in list(pending.items()):
+            sleep(1)
+            try:
+                payload = fetch(key)
+                if (active_preseason(key, today) and not path.exists()
+                        and payload["resultSets"][0]["rowSet"] == []):
+                    del pending[key]
+                    continue
+                rows = parse(key, payload)
+                save(path, rows)
+                del pending[key]
+                print(key, len(rows), flush=True)
+            except (OSError, KeyError, ValueError, TypeError, IndexError) as exc:
+                print(key, repr(exc), flush=True)
+    marker = root / "pending.json"
+    if pending:
+        marker.write_text(json.dumps(list(pending), indent=2) + "\n")
+        raise RuntimeError(f"{len(pending)} outstanding partitions")
+    marker.unlink(missing_ok=True)
+    print("Validated", len(list(root.glob("*/*.csv.gz"))), "partitions")
+
+
+def active_preseason(key, today):
+    return ((today.month == 4 and key[1] == PO and int(key[0][:4]) == today.year - 1)
+            or (today.month == 10 and key[1] == RS and int(key[0][:4]) == today.year))
+
+
+if __name__ == "__main__":
+    refresh(datetime.now(ZoneInfo("America/Toronto")).date())
