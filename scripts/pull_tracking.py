@@ -83,6 +83,31 @@ def save(path, rows):
     tmp.replace(path)
 
 
+def register(root, catalog):
+    source = catalog.read_text(encoding="utf8")
+    entries = json.loads(source)["datasets"]
+    additions = []
+    for measure in MEASURES:
+        name = "tracking_" + measure
+        paths = sorted((root / measure).glob("*.csv.gz"))
+        if not paths or name in entries:
+            continue
+        with gzip.open(paths[0], "rt", encoding="utf8") as stream:
+            columns = next(csv.reader(stream))
+        entry = dict(path=f"data/player_tracking/{measure}/*.csv.gz", storage="git",
+                     grain="player season and phase totals", key=["season", "season_type", "player_id"],
+                     coverage="2013-14 onward, RS and available PO. Check pending.json",
+                     refresh="daily", columns=columns)
+        additions.append(f'    "{name}": {json.dumps(entry)},')
+    if additions:
+        token = '    "playtypes":'
+        if source.count(token) != 1:
+            raise ValueError("Unknown catalog format")
+        updated = source.replace(token, chr(10).join(additions + [token]))
+        json.loads(updated)
+        catalog.write_text(updated, encoding="utf8")
+
+
 def refresh(today, root=ROOT, fetch=download, sleep=time.sleep):
     root.mkdir(parents=True, exist_ok=True)
     pending = {}
@@ -116,6 +141,8 @@ def refresh(today, root=ROOT, fetch=download, sleep=time.sleep):
                 print(key, len(rows), flush=True)
             except (OSError, KeyError, ValueError, TypeError, IndexError) as exc:
                 print(key, repr(exc), flush=True)
+    if root == ROOT:
+        register(root, Path("DATA_CATALOG.json"))
     marker = root / "pending.json"
     if pending:
         marker.write_text(json.dumps(list(pending), indent=2) + "\n")
