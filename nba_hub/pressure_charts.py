@@ -1,7 +1,5 @@
 """Render pressure tables offline. Player portraits are optional local assets."""
 
-from pathlib import Path
-
 import matplotlib
 
 matplotlib.use("Agg")
@@ -9,8 +7,12 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 from matplotlib import font_manager
+from matplotlib.image import BboxImage
+from matplotlib.legend_handler import HandlerLine2D
 from matplotlib.offsetbox import AnnotationBbox, OffsetImage
-from PIL import Image, ImageDraw, ImageOps
+from matplotlib.transforms import Bbox, TransformedBbox
+
+from .portraits import load_portrait
 
 INK = "#172e46"
 BLUE = "#176fa5"
@@ -54,27 +56,17 @@ def label(r, zh):
     return r.zh if zh and pd.notna(r.zh) else r.player
 
 
-def badge(ax, r, y, folder):
-    if not folder:
-        return
-    path = Path(folder) / f"{int(r.player_id)}.png"
-    if not path.exists():
-        return
-    with Image.open(path) as img:
-        face = ImageOps.fit(img.convert("RGBA"), (120, 120))
-        base = Image.new("RGBA", face.size, "#e0edf4")
-        base.alpha_composite(face)
-        mask = Image.new("L", face.size)
-        ImageDraw.Draw(mask).ellipse((0, 0, 119, 119), fill=255)
-        base.putalpha(mask)
+def badge(ax, r, y, folder, style):
+    image = load_portrait(int(r.player_id), style, folder)
+    if image is not None:
         ax.add_artist(
             AnnotationBbox(
-                OffsetImage(np.asarray(base), zoom=0.18), (0.025, y), frameon=False
+                OffsetImage(np.asarray(image), zoom=0.18), (0.025, y), frameon=False
             )
         )
 
 
-def board(frame, path, title, zh=True, portraits=None):
+def board(frame, path, title, zh=True, portraits=None, portrait_style="real"):
     setup(zh)
     parts = list(frame.groupby("band", sort=True))
     sizes = [max(1, int(g.selected.sum())) + 1.8 for _, g in parts]
@@ -114,7 +106,7 @@ def board(frame, path, title, zh=True, portraits=None):
             y = j + 1.12
             if j % 2 == 0:
                 ax.axhspan(y - 0.48, y + 0.48, color="#f2f7fa", zorder=0)
-            badge(ax, r, y, portraits)
+            badge(ax, r, y, portraits, portrait_style)
             ax.text(
                 0.05,
                 y,
@@ -158,7 +150,25 @@ def board(frame, path, title, zh=True, portraits=None):
     plt.close(fig)
 
 
-def distribution(frame, path, title, zh=True):
+class PortraitKey(HandlerLine2D):
+    """Keep the line color visible beside the portrait."""
+
+    def __init__(self, face):
+        super().__init__()
+        self.face = face
+
+    def create_artists(self, legend, orig, xd, yd, width, height, fontsize, trans):
+        side = 1.8 * height
+        line = super().create_artists(
+            legend, orig, xd, yd, width - side, height, fontsize, trans
+        )
+        bounds = Bbox.from_bounds(width - side - xd, -yd - 0.4 * height, side, side)
+        icon = BboxImage(TransformedBbox(bounds, trans))
+        icon.set_data(self.face)
+        return [*line, icon]
+
+
+def distribution(frame, path, title, zh=True, portraits=None, portrait_style="real"):
     setup(zh)
     f = frame.sort_values("lo")
     bands = f.drop_duplicates("band")
@@ -166,12 +176,18 @@ def distribution(frame, path, title, zh=True):
         2, 1, figsize=(max(9, len(bands) * 0.72), 7), sharex=True, layout="constrained"
     )
     fig.suptitle(title, color=INK, weight="bold")
+    # Only individual series have a player identity. Keep aggregate legends plain.
+    icons = {}
+    if f.player.nunique() <= 6 and "player_id" in f:
+        for player_id in f.player_id.unique():
+            icons[player_id] = load_portrait(int(player_id), portrait_style, portraits)
     for ax, field, cn, en in zip(
         axes,
         ["points", "possessions"],
         ["得分占比", "回合占比"],
         ["Points share", "Exposure share"],
     ):
+        handles = {}
         for name, group in (
             f.groupby("player")
             if f.player.nunique() <= 6
@@ -180,17 +196,24 @@ def distribution(frame, path, title, zh=True):
             series = group.groupby("band")[field].sum().reindex(bands.band)
             if not series.sum():
                 continue
-            ax.plot(
+            (line,) = ax.plot(
                 range(len(bands)),
                 100 * series / series.sum(),
                 marker="o",
                 label=label(group.iloc[0], zh) if group.player.nunique() == 1 else name,
             )
-        ax.set_ylabel((cn if zh else en) + " (%)")
-        ax.set_ylim(bottom=0)
-        ax.spines[["top", "right"]].set_visible(False)
-        ax.grid(axis="y", alpha=0.2)
-        if ax.lines:
+            image = icons.get(group.iloc[0].get("player_id"))
+            if image is not None:
+                handles[line] = PortraitKey(image)
+        if handles:
+            ax.legend(
+                frameon=False,
+                ncol=3,
+                labelspacing=1.2,
+                handlelength=3,
+                handler_map=handles,
+            )
+        elif ax.lines:
             ax.legend(frameon=False, ncol=3)
     axes[-1].set_xticks(
         range(len(bands)), [f"{r.lo}…{r.hi}" for r in bands.itertuples()], rotation=30

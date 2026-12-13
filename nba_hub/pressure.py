@@ -6,7 +6,8 @@ from pathlib import Path
 import duckdb
 import pandas as pd
 
-from .pressure_cohorts import ROOT, CHOICES, cohort_data
+from .portraits import STYLES
+from .pressure_cohorts import CHOICES, ROOT, cohort_data
 
 FOLDER = Path("data/hub/possessions")
 METRICS = (
@@ -307,9 +308,9 @@ def inputs(a):
 
 
 def main(argv=None):
-    import sys
-    import platform
     import json
+    import platform
+    import sys
 
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--cohort", choices=CHOICES, default=CHOICES[0])
@@ -330,7 +331,10 @@ def main(argv=None):
         "--charts", choices=["none", "board", "distribution", "both"], default="board"
     )
     p.add_argument("--language", choices=["en", "zh"], default="zh")
-    p.add_argument("--portraits", type=Path)
+    p.add_argument("--portrait-style", choices=STYLES, default="real")
+    p.add_argument(
+        "--portraits", type=Path, help="Override with a flat NBA_ID.png folder"
+    )
     p.add_argument("--results", choices=["recorded", "inferred"], default="recorded")
     p.add_argument("--by-season", action="store_true")
     p.add_argument("--min-games", type=int, default=1)
@@ -353,6 +357,9 @@ def main(argv=None):
         if previous.get("version") != 1:
             p.error("Expected a version 1 pressure run")
         a = argparse.Namespace(**previous["options"])
+        # Version 1 runs predating bundled images only used explicit folders.
+        if not hasattr(a, "portrait_style"):
+            a.portrait_style = "real" if a.portraits else "none"
         a.out = opts.out
         a.folder = opts.folder or Path(a.folder)
         a.portraits = Path(a.portraits) if a.portraits else None
@@ -451,9 +458,18 @@ def main(argv=None):
         if seconds is not None:
             title += f"   ·   最后 {seconds} 秒" if zh else f"   ·   Last {seconds}s"
         if a.charts in ("board", "both"):
-            board(frame, a.out / "leaders.png", title, zh, a.portraits)
+            board(
+                frame, a.out / "leaders.png", title, zh, a.portraits, a.portrait_style
+            )
         if a.charts in ("distribution", "both"):
-            distribution(frame, a.out / "distribution.png", title, zh)
+            distribution(
+                frame,
+                a.out / "distribution.png",
+                title,
+                zh,
+                a.portraits,
+                a.portrait_style,
+            )
     print(f"{len(frame)} rows, {frame.selected.sum()} displayed. Outputs in {a.out}")
 
 

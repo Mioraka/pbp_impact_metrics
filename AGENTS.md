@@ -66,3 +66,11 @@ For high-pressure scoring, read [the possession pipeline](docs/possessions.md) f
 
 When changing a dataset contract, update the root catalog, metric definitions
 and affected recipes. Run python -m unittest discover from the repository root.
+
+## Player portraits
+
+For player charts, use the offline loader in [nba_hub/portraits.py](nba_hub/portraits.py).
+Use real headshots by default, anime only on request, and none for text-only output.
+Match by NBA player ID. Read [portrait coverage](assets/portraits/index.csv) and
+[usage](assets/portraits/README.md). Keep player names visible when images are
+missing. Never drop rows, substitute another style or change scoring for artwork.
