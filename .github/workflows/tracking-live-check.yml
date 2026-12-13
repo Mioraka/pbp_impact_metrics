@@ -9,33 +9,32 @@ permissions:
 jobs:
   sample:
     runs-on: ubuntu-latest
-    timeout-minutes: 3
-    strategy:
-      fail-fast: false
-      matrix:
-        measure: [Drives, Passing, CatchShoot, PullUpShot]
+    timeout-minutes: 4
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-      - run: python -m pip install nba_api==1.11.4
-      - name: Validate one completed regular season without publishing
-        env:
-          MEASURE: ${{ matrix.measure }}
+          sparse-checkout: scripts
+      - name: Check NBA Stats over HTTP/2 and the official NBA page
         run: |
           python -u - <<'PY'
-          import os
-          from scripts.pull_tracking import parse, RS, MEASURES
-          from nba_api.stats.endpoints.leaguedashptstats import LeagueDashPtStats
-          key = ("2024-25", RS, os.environ["MEASURE"])
-          print("Requesting", key)
-          response = LeagueDashPtStats(
-              season=key[0], season_type_all_star=key[1], pt_measure_type=key[2],
-              player_or_team="Player", per_mode_simple="Totals", timeout=40)
-          rows = parse(key, response.nba_response.get_dict())
-          print("Validated", len(rows), "players", MEASURES[key[2]],
-                sum(float(row[MEASURES[key[2]]]) for row in rows))
+          import json, subprocess, urllib.parse, re
+          from scripts.pull_tracking import params, parse, RS, MEASURES
+          def read(url):
+              return subprocess.check_output(['curl','-fsS','--http2','--compressed','--max-time','25',
+                  '-w','%{stderr}HTTP %{http_code}, %{http_version}, connect %{time_connect}, TLS %{time_appconnect}, first byte %{time_starttransfer}\\n',
+                  '-e','https://www.nba.com/', url])
+          try:
+              page = read('https://www.nba.com/stats/players/drives?Season=2024-25&PerMode=Totals')
+              print('NBA page bytes',len(page),'embedded player data',b'DRIVE_FGA' in page)
+          except Exception as e:
+              print(e)
+          for measure in MEASURES:
+              key = ('2024-25', RS, measure)
+              query = params(key)
+              query.update(College='',Conference='',Country='',Division='',DraftPick='',DraftYear='',Height='',PORound=0,PlayerID=0,Weight='')
+              url = 'https://stats.nba.com/stats/leaguedashptstats?' + urllib.parse.urlencode(sorted(query.items()))
+              print(key)
+              rows = parse(key,json.loads(read(url)))
+              print('Validated',len(rows))
           PY
