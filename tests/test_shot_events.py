@@ -37,3 +37,22 @@ class ShotEvents(unittest.TestCase):
                 for invalid in [df.assign(ACTION_TYPE=''),pd.concat([df,df]),df.assign(GAME_ID='other')]:
                     with self.assertRaises(ValueError):
                         mod.validate_events(invalid, logs)
+
+                import staged_feeds as staged
+                import prepare_recovery as recovery
+                from datetime import datetime
+                import hashlib
+                log = root/'nba_player_game_logs.parquet'
+                logs['player_id'] = 3
+                logs['fgm'] = 1
+                logs.to_parquet(log)
+                logs.to_parquet(root/'games.parquet')
+                df.to_parquet(root/'shots.parquet')
+                recovery.pack(root, root/'bundle', '2026-27', [game], datetime.now(recovery.ZoneInfo('America/Toronto')).date(),
+                              hashlib.sha256(log.read_bytes()).hexdigest())
+                with patch.object(staged, 'ROOT', root/'unpacked'):
+                    staged.unpack(root/'bundle', root/'cache', log)
+                    self.assertEqual(staged.zones(log,'2026-27'), [path])
+                    df.assign(SHOT_DISTANCE=1).to_parquet(staged.ROOT/'shots.parquet')
+                    with self.assertRaises(AssertionError):
+                        staged.zones(log,'2026-27')
