@@ -73,8 +73,9 @@ def daily(cache):
         state['run'] = attempt
         state.update(attempted_at=stamp(), status='failed')
         try:
-            action()
-            git('add','-f','--', *paths)
+            result = action()
+            extra = result if action is shots and result else []
+            git('add','-f','--', *paths, *extra)
         except Exception as exc:
             traceback.print_exc()
             failures.append(name)
