@@ -39,10 +39,27 @@ def params(key):
 
 
 def download(key):
-    url = "https://stats.nba.com/stats/leaguedashptstats?" + urlencode(params(key))
-    headers = {"Referer": "https://www.nba.com/", "Origin": "https://www.nba.com",
+    """Use the standard NBA client, with a compact stdlib fallback."""
+    try:
+        from nba_api.stats.endpoints.leaguedashptstats import LeagueDashPtStats
+    except ImportError:
+        return compact_request(key)
+    try:
+        return LeagueDashPtStats(
+            season=key[0], season_type_all_star=key[1], pt_measure_type=key[2],
+            player_or_team="Player", per_mode_simple="Totals", timeout=20,
+        ).nba_response.get_dict()
+    except (OSError, ValueError, KeyError, TypeError, HTTPException) as exc:
+        print(key, "NBA client failed", repr(exc), flush=True)
+        return compact_request(key)
+
+
+def compact_request(key):
+    query = {k: v for k, v in params(key).items() if v != ""}
+    url = "https://stats.nba.com/stats/leaguedashptstats?" + urlencode(sorted(query.items()))
+    headers = {"Referer": "https://www.nba.com/",
                "User-Agent": "Mozilla/5.0", "Accept": "application/json"}
-    with urlopen(Request(url, headers=headers), timeout=30) as response:
+    with urlopen(Request(url, headers=headers), timeout=20) as response:
         return json.load(response)
 
 
