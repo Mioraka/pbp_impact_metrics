@@ -128,7 +128,7 @@ def register(root, catalog):
         catalog.write_text(updated, encoding="utf8")
 
 
-def refresh(today, root=ROOT, fetch=download, sleep=time.sleep, publish=False):
+def refresh(today, root=ROOT, fetch=download, sleep=time.sleep, publish=False, current_only=False):
     root.mkdir(parents=True, exist_ok=True)
     pending = {}
     for key, active in targets(today):
@@ -143,12 +143,19 @@ def refresh(today, root=ROOT, fetch=download, sleep=time.sleep, publish=False):
             except (OSError, EOFError, KeyError, TypeError, ValueError, csv.Error):
                 pass
         pending[key] = path
+    deferred = {}
+    if current_only:
+        for key, active in targets(today):
+            if not active and key in pending:
+                deferred[key] = pending.pop(key)
+
     def checkpoint():
         if root == ROOT:
             register(root, Path("DATA_CATALOG.json"))
         marker = root / "pending.json"
-        if pending:
-            marker.write_text(json.dumps(list(pending), indent=2) + "\n")
+        outstanding = list(pending) + list(deferred)
+        if outstanding:
+            marker.write_text(json.dumps(outstanding, indent=2) + "\n")
         else:
             marker.unlink(missing_ok=True)
         if publish:
@@ -157,7 +164,7 @@ def refresh(today, root=ROOT, fetch=download, sleep=time.sleep, publish=False):
     # Start with current data even if older partitions need repeated attempts.
     pending = dict(reversed(list(pending.items())))
     attempts = consecutive_errors = 0
-    for delay in (0, 5, 20, 60):
+    for delay in ((0,) if current_only else (0, 5, 20, 60)):
         if not pending:
             break
         sleep(delay)
@@ -197,4 +204,5 @@ def active_preseason(key, today):
 
 
 if __name__ == "__main__":
-    refresh(datetime.now(ZoneInfo("America/Toronto")).date(), publish="--publish" in sys.argv)
+    refresh(datetime.now(ZoneInfo("America/Toronto")).date(), publish="--publish" in sys.argv,
+            current_only="--current-only" in sys.argv)
