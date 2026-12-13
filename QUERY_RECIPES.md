@@ -120,3 +120,12 @@ print(x[["name","ppg","ts"]])
 
 For play-by-play joins, chart shards or matchup roles follow the
 [archive extraction and matching recipes](docs/historical-archive.md).
+
+## Player shooting FTA
+
+Read the tracked season file directly, for example
+`pd.read_parquet("data/shooting_fta/2026-27_RS.parquet").set_index("player_id")`.
+Use shooting_fta / gp for attempts per game. For multiple seasons divide the sum
+of shooting_fta by summed gp. Select _PO separately. Do not sum across both
+the tracked and generated sources. Check coverage and negative other_fta
+before analysis. See [refresh instructions](docs/analysis-hub.md#persistent-shooting-free-throws).

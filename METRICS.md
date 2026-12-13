@@ -83,3 +83,10 @@ For two-point BLK%, identify blocked twos when the offense has no missed threes
 on that possession. If missed twos and missed threes coexist on a possession
 with a player block, report ambiguous_blocks and leave that player's band BLK%
 undefined. n_blk retains the full count. Rates are calculated before rounding.
+
+### Player shooting free throws
+
+In shooting_fta, gp counts player appearances across stints. shooting_fta = fta2 + fta3
+counts awarded shooting attempts including and-ones. other_fta = fta − shooting_fta.
+Flag negative residuals as source inconsistencies. ftr2 and ftr3 use the corresponding
+recorded attempts. share2 and share3 use shooting_fta. Undefined rates are null.
