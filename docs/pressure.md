@@ -139,8 +139,9 @@ Default output is data/hub/pressure. Use a separate --out per comparison.
 - coverage.csv reports phase totals, restored, estimated and team-only rows.
 - settings.json records query options.
 - --charts board, distribution, both or none controls PNG export. Chinese is
-  the default. Install Noto Sans CJK or use --language en. Local circular portraits
-  use --portraits DIRECTORY with NBA_ID.png files. Missing photos leave text labels.
+  the default. Install Noto Sans CJK or use --language en. Both charts accept
+  `--portrait-style real` (default), `anime` or `none`. See the [portrait guide](../assets/portraits/README.md)
+  for the index, custom directories, and missing-image behavior.
   The distribution plots each player's shares of points and offensive exposure
   across the selected bands before thresholds. More than six players are pooled.
   Summed player exposures count teammates separately.
