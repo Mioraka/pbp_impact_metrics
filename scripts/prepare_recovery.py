@@ -15,7 +15,7 @@ import requests
 from pull_player_game_logs import (HEADERS, request_player_logs, fetch_team_ratings,
                                    parse_logs, game_teams)
 from refresh_current_season import current_season
-from refresh_shotdetail import fetch, summarize
+from refresh_shotdetail import fetch, summarize, validate_events
 
 
 def pack(root, output, season, games, day, baseline):
@@ -25,7 +25,7 @@ def pack(root, output, season, games, day, baseline):
         for path in sorted((root/'pbp').rglob('*')):
             if path.is_file() and path.name.endswith(('.json','.json.gz')):
                 z.write(path,path.relative_to(root).as_posix())
-        for name in ('zones.csv','games.parquet'):
+        for name in ('zones.csv','games.parquet','shots.parquet'):
             z.write(root/name,name)
     data = archive.read_bytes()
     encoded = base64.b64encode(data).decode()
@@ -60,6 +60,8 @@ def prepare():
     shots = pd.concat([fetch(season,phase,d) for _,d in dates.groupby(dates.dt.month)])
     if shots.groupby('GAME_ID').size().to_dict()!=frame.groupby('game_id').fga.sum().to_dict():
         raise ValueError('ShotDetail differs from game attempts')
+    validate_events(shots, frame)
+    shots.to_parquet(root/'shots.parquet', index=False, compression='zstd')
     pd.DataFrame(summarize(shots,season,phase)).to_csv(root/'zones.csv',index=False)
     pq.write_table(table,root/'games.parquet',compression='zstd')
     baseline = hashlib.sha256(Path('data/nba_player_game_logs.parquet').read_bytes()).hexdigest()
