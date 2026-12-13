@@ -1,42 +1,47 @@
 {
   "refresh": {
     "game_logs": {
-      "attempted_at": "2026-12-12T18:30:08.534766+00:00",
-      "status": "success",
-      "run": "49010267432-1",
-      "last_success": "2026-12-12T18:30:10.624706+00:00"
+      "attempted_at": "2026-12-13T04:28:58.518505+00:00",
+      "status": "failed",
+      "run": "49063857667-1",
+      "last_success": "2026-12-12T18:30:10.624706+00:00",
+      "error": "Command '['/opt/hostedtoolcache/Python/3.12.16/x64/bin/python', 'scripts/pull_player_game_logs.py', '--incremental']' returned non-zero exit status 1."
     },
     "shotdetail": {
-      "attempted_at": "2026-12-12T18:30:10.624747+00:00",
-      "status": "success",
-      "run": "49010267432-1",
-      "last_success": "2026-12-12T18:30:10.883405+00:00"
+      "attempted_at": "2026-12-13T04:32:30.735636+00:00",
+      "status": "failed",
+      "run": "49063857667-1",
+      "last_success": "2026-12-12T18:30:10.883405+00:00",
+      "error": "shotchartdetail 2026-27 Regular Season: HTTPSConnectionPool(host='stats.nba.com', port=443): Read timed out. (read timeout=60)"
     },
     "master": {
-      "attempted_at": "2026-12-12T10:14:12.465244+00:00",
+      "attempted_at": "2026-12-13T04:01:32.867078+00:00",
       "status": "success",
-      "last_success": "2026-12-12T10:23:57.602272+00:00"
+      "last_success": "2026-12-13T04:08:49.154614+00:00",
+      "run": "49063857667-1"
     },
     "league_volume": {
-      "attempted_at": "2026-12-12T18:30:10.883438+00:00",
+      "attempted_at": "2026-12-13T04:08:49.154668+00:00",
       "status": "success",
-      "run": "49010267432-1",
-      "last_success": "2026-12-12T18:30:11.402428+00:00"
+      "run": "49063857667-1",
+      "last_success": "2026-12-13T04:15:23.831508+00:00"
     },
     "award_careers": {
       "attempted_at": "2026-12-12T18:30:11.402481+00:00",
-      "status": "success",
+      "status": "skipped",
       "run": "49010267432-1",
-      "last_success": "2026-12-12T18:30:11.947174+00:00"
+      "last_success": "2026-12-12T18:30:11.947174+00:00",
+      "reason": "game logs unavailable"
     },
     "canonical_master": {
       "run": "49010267432-1",
       "attempted_at": "2026-12-12T18:30:11.947213+00:00",
-      "status": "success",
-      "last_success": "2026-12-12T18:30:20.375374+00:00"
+      "status": "skipped",
+      "last_success": "2026-12-12T18:30:20.375374+00:00",
+      "reason": "incomplete PBP inputs"
     }
   },
-  "checked_at": "2026-12-12T18:30:20.375398+00:00",
+  "checked_at": "2026-12-13T04:36:02.270352+00:00",
   "datasets": {
     "game_logs": {
       "through": "2026-12-10",
@@ -52,7 +57,7 @@
     "master": {
       "season": "2026-27",
       "rows": 171801,
-      "published_input_time": "2026-12-12T10:23:57+00:00"
+      "published_input_time": "2026-12-13T04:08:48+00:00"
     },
     "tracked_volume": {
       "input_master_rows_after_rebuild_filter": 151389,
@@ -66,7 +71,7 @@
     },
     "league_volume": {
       "status": "complete",
-      "updated_at_utc": "2026-12-12T18:30:11.096759+00:00",
+      "updated_at_utc": "2026-12-13T04:15:23.641210+00:00",
       "total_team_seasons": 806,
       "complete_team_seasons": 806,
       "total_requests": 4836,
