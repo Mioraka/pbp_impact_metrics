@@ -69,3 +69,34 @@ public snapshots and provider tests use fixtures. Each artifact contains a
 catalog for that job. Download artifacts into separate directories or run
 the local commands above to generate one catalog. No write token, Yahoo
 credentials, spreadsheet identifiers or personal archives are required.
+
+## Persistent shooting free throws
+
+Read data/shooting_fta/YYYY-YY_RS.parquet and the corresponding _PO.parquet
+when available. Keys are season, season_type and NBA player_id. Source labels
+distinguish the frozen regular-season workbook from refreshed PBP Stats results.
+The frozen snapshot covers 2000–01 through 2025–26. Its partial 2026–27 rows
+are excluded from the seed. The regular-season workbook contains no playoffs.
+Missing files are unknown coverage. No Google credentials are needed.
+
+From the repository root, use these commands for reproduction and refresh.
+
+    python -m nba_hub.shooting_fta 2026 --seed data/hub/shooting/raw/NBA_FT_Dist_Player.xlsx
+    python -m nba_hub.shooting_fta 2026
+    python -m nba_hub.shooting_fta 2025 --phase Playoffs --from-year 2000
+
+Run the original reference build first if recreating the pinned seed from scratch.
+The last command skips existing playoff seasons and works newest first. Rerun
+after a network failure to resume. Manual NBA analysis hub inputs use starting
+years and the optional from_year for a missing-only range. Leave from_year blank
+to refresh a single year. Daily at 13:35 UTC the hub selects the active starting
+year (October rollover) and switches to playoffs once playoff logs exist.
+A separate scheduled step attempts missing completed playoff seasons for up to
+12 minutes after the active refresh. Validated files survive partial failures
+and are skipped next time. Only main runs publish validated files. Raw team and league tables remain artifacts.
+
+Player and team summaries run concurrently. A capped player response triggers
+per-team retrieval with four workers and retry handling. Team/player FTA,
+shooting fouls and and-ones must reconcile. Team-only heaves can affect FGA.
+Compare GP and attempts against logs before joining tracking or possessions.
+Preserve negative other_fta for audit and flag those rows in analysis.

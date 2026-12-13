@@ -37,7 +37,7 @@ Use Python 3.12 with requirements-analysis.txt. No build is required for tracked
 | Points, shooting, game counts, playoff changes | game_logs | Combine attempts before percentages. Check missing values and distinct games. |
 | Season awards | awards | Ending year and NBA_ID. Deduplicate recipients before joining. |
 | Shot distribution or play types | zones or playtypes | Separate phases. Weight by attempts or possessions. |
-| Shooting fouls | ft_player, ft_team or ft_league | Compare like sources and coverage. Legacy tables are frozen. |
+| Shooting fouls | shooting_fta for persisted players, ft_team or ft_league | Compare like sources and coverage. Legacy tables are frozen. |
 | Clutch, margins, lineups | possessions | Use the reviewed master. Report counted possessions, games and estimates. |
 | Raw events, matchups, coordinates | archive_* | Read docs/historical-archive.md and nba_hub/archive_catalog.json before extraction. |
 

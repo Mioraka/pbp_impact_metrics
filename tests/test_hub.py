@@ -1,3 +1,4 @@
+from pathlib import Path
 from unittest import TestCase
 from unittest.mock import patch
 import pandas as pd
@@ -22,7 +23,13 @@ class HubTests(TestCase):
     @patch("nba_hub.pbp.fetch")
     def test_fallback(self, fetch):
         row = dict(EntityId=4, FTA=3, FG2A=0, FG3A=1, ThreePtShootingFoulsDrawn=1)
-        fetch.side_effect = [[row], OverflowError(), [dict(row, TeamId=4)]]
+        def response(season, phase, kind, **kwargs):
+            if kind == "Team":
+                return [row]
+            if not kwargs:
+                raise OverflowError()
+            return [dict(row, TeamId=4)]
+        fetch.side_effect = response
         tables = pbp.collect("2024-25", "Playoffs")
         self.assertEqual(tables["league"].iloc[0].fta3, 3)
         self.assertEqual(tables["player"].iloc[0].fta3, 3)
@@ -49,5 +56,31 @@ class HubTests(TestCase):
     @patch("nba_hub.pbp.fetch")
     def test_attempt_difference(self, fetch):
         row = dict(EntityId=1, FTA=1, FG2A=2, FG3A=4)
-        fetch.side_effect = [[row], [dict(row, FG3A=3)]]
+        fetch.side_effect = lambda s, p, kind: [row if kind == "Team" else dict(row, FG3A=3)]
         self.assertEqual(pbp.collect("2025-26","Regular Season")["league"].iloc[0].fg3a_team_minus_player, 1)
+
+    def test_seed_and_live_schema(self):
+        from nba_hub import shooting_fta as ft
+        for year in [2000, 2025, 2026]:
+            frame = pd.read_parquet(ft.destination(year, ft.RS))
+            self.assertFalse(frame.duplicated(ft.KEY).any())
+            self.assertTrue((frame.shooting_fta == 2*frame.foul2 - frame.and1_2
+                             + 3*frame.foul3 - 2*frame.and1_3).all())
+            self.assertTrue((frame.fta == frame.shooting_fta + frame.other_fta).all())
+
+    def test_merge_stints_with_gp(self):
+        row = dict(EntityId=1, GamesPlayed=7, TeamId=2, FTA=5, FG2A=10, FG3A=2)
+        with self.assertRaises(ValueError):
+            pbp.totals([row, row], "player", True)
+        frame = pbp.totals([row, dict(row, TeamId=3)], "player", True)
+        self.assertEqual(frame.loc[1, "gp"], 14)
+
+    def test_no_regression(self):
+        from tempfile import TemporaryDirectory
+        from nba_hub import shooting_fta as ft
+        with TemporaryDirectory() as tmp, patch.object(ft, "OUT", Path(tmp)):
+            frame = pd.DataFrame([dict.fromkeys(ft.COUNTS + ["player_id"], 2)])
+            ft.save(frame, 2024, ft.PO, "test")
+            with self.assertRaises(ValueError):
+                ft.save(frame.assign(gp=1), 2024, ft.PO, "test")
+            self.assertEqual(pd.read_parquet(ft.destination(2024, ft.PO)).gp.iloc[0], 2)
