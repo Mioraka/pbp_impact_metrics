@@ -6,6 +6,10 @@ on:
         description: Season starting year (blank uses current season)
         required: false
         type: string
+      from_year:
+        description: Optional first year for a missing-only backfill through the selected season
+        type: string
+        required: false
       phase:
         type: choice
         options: ['Regular Season', 'Playoffs']
@@ -42,6 +46,7 @@ jobs:
           restore-keys: nba-cdn-v1-
       - name: Build independent datasets
         env:
+          FIRST: ${{ inputs.from_year }}
           JOB: ${{ matrix.source }}
           YEAR: ${{ inputs.year }}
           PHASE: ${{ inputs.phase }}
@@ -57,12 +62,61 @@ jobs:
           elif [[ "$JOB" == cdn ]]; then
             python -m nba_hub.cdn "$YEAR"
           else
-            python -m nba_hub.build --year "$YEAR" --phase "${PHASE:-Regular Season}"
+            args=("$YEAR" --phase "${PHASE:-Regular Season}")
+            if [[ "$GITHUB_EVENT_NAME" == schedule ]]; then
+              args+=(--scheduled)
+            elif [[ -n "$FIRST" ]]; then
+              [[ "$FIRST" =~ ^[0-9]{4}$ ]]
+              args+=(--from-year "$FIRST")
+            fi
+            python -m nba_hub.shooting_fta "${args[@]}"
           fi
+      - name: Resume missing completed playoff years separately
+        if: matrix.source == 'pbp' && github.event_name == 'schedule'
+        timeout-minutes: 12
+        env:
+          PYTHONUNBUFFERED: '1'
+        run: |
+          LAST=$(python -c "from datetime import date; d=date.today(); print(d.year-int(d.month<10)-1)")
+          python -m nba_hub.shooting_fta "$LAST" --phase Playoffs --from-year 2000
+      - uses: actions/upload-artifact@v4
+        if: always() && matrix.source == 'pbp' && github.event_name != 'pull_request'
+        with:
+          name: shooting-fta-validated
+          path: data/shooting_fta/*.parquet
+          retention-days: 7
       - uses: actions/upload-artifact@v4
         if: github.event_name != 'pull_request' || matrix.source == 'history'
         with:
           name: nba-hub-${{ matrix.source }}
           path: data/hub/
-          if-no-files-found: error
+          if-no-files-found: ${{ inputs.from_year && 'warn' || 'error' }}
           retention-days: 14
+
+  publish-fta:
+    needs: build
+    if: always() && !cancelled() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency: nba-shooting-fta-publish
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          name: shooting-fta-validated
+          path: data/shooting_fta
+      - name: Commit validated partitions unless a newer run already changed them
+        run: |
+          set -eu
+          git diff --quiet "$GITHUB_SHA" HEAD -- data/shooting_fta || exit 1
+          git add -- data/shooting_fta
+          git diff --cached --quiet && exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Refresh PBP Stats shooting FTA"
+          git pull --rebase origin main
+          git push origin HEAD:main
