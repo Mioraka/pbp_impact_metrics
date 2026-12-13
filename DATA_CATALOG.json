@@ -33,10 +33,6 @@
       "refresh": "daily",
       "columns": ["game_date", "season", "season_type", "season_id", "player_name", "team_abbreviation", "team_name", "game_id", "matchup", "wl", "player_id", "team_id", "fgm", "fga", "fg3m", "fg3a", "ftm", "fta", "oreb", "dreb", "reb", "ast", "stl", "blk", "tov", "pf", "pts", "video_available", "min", "fg_pct", "fg3_pct", "ft_pct", "plus_minus", "fantasy_pts", "team_off_rating", "team_def_rating"]
     },
-    "tracking_Drives": {"path":"data/player_tracking/Drives/*.csv.gz","storage":"git","grain":"player season and phase totals","key":["season","season_type","player_id"],"coverage":"2013-14 onward, RS and available PO. Check pending.json","refresh":"daily","columns":["season","season_type","player_id","player_name","gp","drives"]},
-    "tracking_Passing": {"path":"data/player_tracking/Passing/*.csv.gz","storage":"git","grain":"player season and phase totals","key":["season","season_type","player_id"],"coverage":"2013-14 onward, RS and available PO. Check pending.json","refresh":"daily","columns":["season","season_type","player_id","player_name","gp","passes_made"]},
-    "tracking_CatchShoot": {"path":"data/player_tracking/CatchShoot/*.csv.gz","storage":"git","grain":"player season and phase totals","key":["season","season_type","player_id"],"coverage":"2013-14 onward, RS and available PO. Check pending.json","refresh":"daily","columns":["season","season_type","player_id","player_name","gp","catch_shoot_fga"]},
-    "tracking_PullUpShot": {"path":"data/player_tracking/PullUpShot/*.csv.gz","storage":"git","grain":"player season and phase totals","key":["season","season_type","player_id"],"coverage":"2013-14 onward, RS and available PO. Check pending.json","refresh":"daily","columns":["season","season_type","player_id","player_name","gp","pull_up_fga"]},
     "playtypes": {
       "path": "data/nba_player_playtypes.csv.gz",
       "storage": "git",
