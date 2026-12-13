@@ -1,9 +1,6 @@
 name: Recover current ShotDetail events
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths: ['.github/workflows/shotdetail-events.yml']
 permissions:
   contents: write
 concurrency:
@@ -27,11 +24,9 @@ jobs:
         run: |
           python - <<'PY'
           import os, json
-          import datetime
-          day = datetime.date.fromisoformat(json.load(open('data/freshness.json'))['refresh']['shotdetail']['last_success'][:10]) - datetime.timedelta(days=1)
+          day = json.load(open('data/freshness.json'))['refresh']['shotdetail']['last_success'][:10]
           with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
-              print('day=' + day.isoformat(), file=f)
-          PY
+              print('day=' + day, file=f)
       - uses: actions/cache/restore@v4
         with:
           path: .cache/daily
@@ -39,36 +34,11 @@ jobs:
           restore-keys: |
             feeds-v2-${{ steps.previous.outputs.day }}-
             feeds-v2-
-      - name: Check alternate game feed and cache availability
-        run: |
-          PYTHONPATH=scripts python -u - <<'PY'
-          import pandas as pd, requests, refresh_shotdetail as sh
-          season=sh.current_season()
-          logs=pd.read_parquet(sh.DATA/'nba_player_game_logs.parquet', filters=[('season','=',season)])
-          frames,missing=sh.cached_events(logs)
-          print('Cached games',len(frames),'missing',len(missing))
-          game=logs.game_id.min()
-          try:
-              response=requests.get(f'https://cdn.nba.com/static/json/liveData/playbyplay/playbyplay_{game}.json',timeout=12)
-              print('NBA live',response.status_code)
-              events=response.json()['game']['actions']
-              print([e for e in events if e.get('isFieldGoal')][:3])
-          except Exception as exc:
-              print(str(exc)[:180])
-          PY
       - name: Recover and verify game events
         run: |
           PYTHONPATH=scripts python - <<'PY'
           import subprocess
           import refresh_shotdetail as shots
-          import urllib.request
-          from pull_player_game_logs import HEADERS
-          import requests
-          def request_logs(endpoint,params):
-              response=requests.get('https://stats.nba.com/stats/' + endpoint,params=params,headers={**HEADERS,'Origin':'https://www.nba.com','x-nba-stats-origin':'stats','x-nba-stats-token':'true'},timeout=20)
-              response.raise_for_status()
-              return response.json()
-          shots.request_logs=request_logs
           paths = shots.main()
           subprocess.run(['git','add','-f','--',shots.TARGET,*paths], check=True)
           PY
@@ -77,5 +47,3 @@ jobs:
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git commit -m 'Persist validated ShotDetail events and zones [skip ci]'
           git push origin HEAD:main
-
-
