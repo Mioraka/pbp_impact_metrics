@@ -22,7 +22,7 @@ nba_player_id,player,real,anime,real_sha256,anime_sha256,real_source
 201565,Derrick Rose,real/201565.png,anime/201565.png,26fa5acd744e60f93a1c9cb05e9d514999f806c626072d1c1e8aae8ded84b781,8c32612b5a2166d95a835416b3f4303c9a36dd2d77ab0479888d2873c8d4d9f9,https://cdn.nba.com/headshots/nba/latest/1040x760/201565.png
 201566,Russell Westbrook,real/201566.png,anime/201566.png,b5ba6a9ee8cb5a88bf973e4cd25894d21810d74dd85dfa64d397e07a838d6886,671485dd397bc164ff9a9c7fa7879a3fdeddd2ebfbd4b3fdc746b5c5e7cee858,https://cdn.nba.com/headshots/nba/latest/1040x760/201566.png
 201935,James Harden,real/201935.png,anime/201935.png,51f92fe724a4494405447c1108c465746ae4d701b2c254187fb3267bc0207a11,f33103a75f9b827d5005609f0a23c4f4c73f98e420b22d2ee6e557daf1fdca92,https://cdn.nba.com/headshots/nba/latest/1040x760/201935.png
-201939,Stephen Curry,real/201939.png,anime/201939.png,01c14a7d830f81f08aca9ada5c7b7972cb50b9705868d49356d5e5ddb20af3de,cc29ff13149b1b6ecf84b422144d9d2e3d7082ce36e1b9cc02040df5688e8c7b,https://cdn.nba.com/headshots/nba/latest/1040x760/201939.png
+201939,Stephen Curry,real/201939.png,anime/201939.png,01c14a7d830f81f08aca9ada5c7b7972cb50b9705868d49356d5e5ddb20af3de,6ea75a3051e31527f4dffac2a98083d81c3a1efe134e5d09913ffe673d18c499,https://cdn.nba.com/headshots/nba/latest/1040x760/201939.png
 201942,DeMar DeRozan,real/201942.png,,332946f988674e0c79bc8afc147e106ec2a1fa325e98a43c627d86f3b60efd47,,https://cdn.nba.com/headshots/nba/latest/1040x760/201942.png
 202331,Paul George,real/202331.png,,be12edd0e1f83183d838225af10498e199be8b08cc46f36daaf41dec93a56bac,,https://cdn.nba.com/headshots/nba/latest/1040x760/202331.png
 202681,Kyrie Irving,real/202681.png,,be3813568782847dbc8dc1dc9fb674eabd1ac933e4e3b4da571bda80519a3600,,https://cdn.nba.com/headshots/nba/latest/1040x760/202681.png
@@ -32,7 +32,7 @@ nba_player_id,player,real,anime,real_sha256,anime_sha256,real_source
 203081,Damian Lillard,real/203081.png,,34694190d5128189a14ca8ab0617c80fbf2dfa704d69f01cb7147e52da915d13,,https://cdn.nba.com/headshots/nba/latest/1040x760/203081.png
 203507,Giannis Antetokounmpo,real/203507.png,anime/203507.png,789a56c657a0a59576db09d5d999d6a1268170afb80b9c5fa5d98c2ab6104e24,26f6c2bec3ee7867267bd8d511bace2a5d7ccd1ac4ef571929ba9b37401d998f,https://cdn.nba.com/headshots/nba/latest/1040x760/203507.png
 203954,Joel Embiid,real/203954.png,anime/203954.png,9fe041ca35e591110363517224d1db7fea35b440c018742fc0ea9a980459fa62,b01edc8e515b3603fb11498fbcd70a3804bec2d58d74c73d65304ad4093521ae,https://cdn.nba.com/headshots/nba/latest/1040x760/203954.png
-203999,Nikola Jokić,real/203999.png,anime/203999.png,06b69cfb9bb438877b1523cf81b53777802412f856b8d9bdf71cdfc83e1168be,877c61a52d3edbf91466202162327ac03af47532529e0d13c489c922c1cd38b9,https://cdn.nba.com/headshots/nba/latest/1040x760/203999.png
+203999,Nikola Jokić,real/203999.png,anime/203999.png,06b69cfb9bb438877b1523cf81b53777802412f856b8d9bdf71cdfc83e1168be,7129d79a47af7ab0be4e968b1856486a3a1baa12812dfbb8194c2ae30dc57502,https://cdn.nba.com/headshots/nba/latest/1040x760/203999.png
 1626157,Karl-Anthony Towns,real/1626157.png,,ff9ef8262bc375e55341dc5aeb2e954495620288fe1791fa19feee5e1e0955de,,https://cdn.nba.com/headshots/nba/latest/1040x760/1626157.png
 1626164,Devin Booker,real/1626164.png,,f5f11823e2da94c3fb639322e718921191466cd3a50a6a6772ade705d36c58cf,,https://cdn.nba.com/headshots/nba/latest/1040x760/1626164.png
 1628369,Jayson Tatum,real/1628369.png,,ece4b0f2f871e3ab3bfa4f86ed5353909abb81e405867a3edec9307ba1787554,,https://cdn.nba.com/headshots/nba/latest/1040x760/1628369.png
