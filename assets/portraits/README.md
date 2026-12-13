@@ -1,0 +1,46 @@
+# NBA player portraits
+
+Use [index.csv](index.csv) to look up NBA IDs, asset paths, SHA-256 checksums
+and original photo URLs. The initial set has 43 real photographs and 29 anime
+portraits. Both sets cover every MVP for seasons ending 1980 through 2026,
+Victor Wembanyama and Luka Dončić. Blank anime cells indicate no artwork.
+
+## Offline use
+
+Keep this directory under the repository root. If supplied separately, extract
+the portrait pack at the root so the paths below exist. Install the chart
+dependencies from requirements-possessions.txt. Run from the repository root.
+
+```python
+from nba_hub.portraits import load_portrait
+
+badge = load_portrait(2544, style="anime", size=120)
+if badge is not None:
+    badge.save("lebron-badge.png")
+```
+
+With [pressure analysis](../../docs/pressure.md), use these switches with an
+existing query. They affect the leaderboard and individual distribution legends.
+Aggregate lines have no player identity and keep their ordinary legend.
+
+| Option | Behavior |
+| --- | --- |
+| `--portrait-style real` | Default. Reads `real/<NBA_ID>.png` |
+| `--portrait-style anime` | Reads `anime/<NBA_ID>.png` |
+| `--portrait-style none` | Skips all image reads |
+| `--portraits DIRECTORY` | Overrides either image folder with a flat directory of ID-named PNGs |
+
+Custom folders take priority and do not fall through to another source. Missing
+or unreadable files leave labels in place. No downloads occur. Replays use the
+saved style. Legacy settings use their custom folder or text-only rendering.
+
+## Provenance and maintenance
+
+Original NBA CDN photos retain their original bytes. The anime PNGs are square
+extracts of the color-restored 29-player artwork. The loader applies the circular
+mask at render time. The source URLs can change, so use the hashes for exact
+verification. Third-party photographs retain their original rights.
+
+When adding a player, check their NBA ID, add each available PNG under its
+numeric filename, and update the matching index row and hashes. Run
+`python -m unittest tests.test_portraits` to validate installed sets.
