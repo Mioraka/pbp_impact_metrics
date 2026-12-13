@@ -72,6 +72,8 @@ credentials, spreadsheet identifiers or personal archives are required.
 
 ## Persistent shooting free throws
 
+For expected counts and actual-to-expected ratios, use [M1.6](expected-shooting-fta.md).
+
 Read data/shooting_fta/YYYY-YY_RS.parquet and the corresponding _PO.parquet
 when available. Keys are season, season_type and NBA player_id. Source labels
 distinguish the frozen regular-season workbook from refreshed PBP Stats results.
