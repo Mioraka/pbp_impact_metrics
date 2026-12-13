@@ -90,3 +90,12 @@ In shooting_fta, gp counts player appearances across stints. shooting_fta = fta2
 counts awarded shooting attempts including and-ones. other_fta = fta − shooting_fta.
 Flag negative residuals as source inconsistencies. ftr2 and ftr3 use the corresponding
 recorded attempts. share2 and share3 use shooting_fta. Undefined rates are null.
+
+### Expected shooting free throws (M1.6)
+
+Use the [M1.6 methodology](docs/expected-shooting-fta.md) for regular-season
+estimates from 2015–16. The model estimates shooting FTA at observed FGA.
+Compare actual to expected using the ratio of sums. Report model, coverage
+and any M1.5 fallback. The historical action counts use season starting year
+`y`, NBA player `id` and all recorded FGA as `attempts`. The five selected
+counts cover only a subset of those attempts.

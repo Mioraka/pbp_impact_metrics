@@ -357,6 +357,90 @@
       "refresh": "with tracking publication",
       "columns": ["path", "rows", "metric_total", "sha256", "source_url"]
     },
+    "espn_shot_types": {
+      "path": "data/shot_types_espn/2026.csv.gz",
+      "storage": "git",
+      "grain": "ESPN athlete and shot type per season phase",
+      "key": [
+        "season_start",
+        "season_phase",
+        "athlete_id_1",
+        "type_text"
+      ],
+      "coverage": "2026-27 partial",
+      "refresh": "Current ESPN shot types workflow. Separate sensitivity analysis only, excluded from M1.6.",
+      "columns": [
+        "season_phase",
+        "athlete_id_1",
+        "player",
+        "type_text",
+        "fga",
+        "season_start",
+        "source",
+        "through",
+        "phase_games"
+      ]
+    },
+    "m16_actions": {
+      "path": "data/shotdetail/action_counts_2015_25.csv",
+      "storage": "git",
+      "grain": "NBA player and starting year",
+      "key": [
+        "y",
+        "id"
+      ],
+      "coverage": "2015-16 through 2025-26 RS",
+      "refresh": "Frozen historical M1.6 counts, see docs/expected-shooting-fta.md",
+      "columns": [
+        "y",
+        "id",
+        "attempts",
+        "turn_hook",
+        "dunk",
+        "layup",
+        "finger",
+        "floater"
+      ]
+    },
+    "shotdetail_events_rs": {
+      "path": "data/shotdetail/regular_season/2026.parquet",
+      "storage": "git",
+      "grain": "Recorded field goal attempt",
+      "key": [
+        "GAME_ID",
+        "GAME_EVENT_ID"
+      ],
+      "coverage": "2026-27 RS, partial",
+      "refresh": "ShotDetail events workflow",
+      "columns": [
+        "GRID_TYPE",
+        "GAME_ID",
+        "GAME_EVENT_ID",
+        "PLAYER_ID",
+        "PLAYER_NAME",
+        "TEAM_ID",
+        "TEAM_NAME",
+        "PERIOD",
+        "MINUTES_REMAINING",
+        "SECONDS_REMAINING",
+        "EVENT_TYPE",
+        "ACTION_TYPE",
+        "SHOT_TYPE",
+        "SHOT_ZONE_BASIC",
+        "SHOT_ZONE_AREA",
+        "SHOT_ZONE_RANGE",
+        "SHOT_DISTANCE",
+        "LOC_X",
+        "LOC_Y",
+        "SHOT_ATTEMPTED_FLAG",
+        "SHOT_MADE_FLAG",
+        "GAME_DATE",
+        "HTM",
+        "VTM",
+        "_season",
+        "_season_type"
+      ]
+    },
     "shooting_fta": {
       "path": "data/shooting_fta/*.parquet",
       "storage": "git",
