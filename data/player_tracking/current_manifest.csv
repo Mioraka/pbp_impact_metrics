@@ -1,0 +1,5 @@
+path,rows,metric_total,sha256,source_url
+data/player_tracking/Drives/2026-27_RS.csv.gz,492,38476,00afc7c3cf8932ad0e5b8cf1642c8160f1ae46f6abfdda8ddeb36df2d3c88cf3,https://www.nba.com/stats/players/drives?Season=2026-27&PerMode=Totals
+data/player_tracking/Passing/2026-27_RS.csv.gz,492,204343,f998600b54546a3828bf011a6f1432976ac7280a3dd279f91612e9651ff7efd8,https://www.nba.com/stats/players/passing?Season=2026-27&PerMode=Totals
+data/player_tracking/PullUpShot/2026-27_RS.csv.gz,493,15299,8321eac5d946319a356c652e3f1005670b98a0e38b910c6f5b35ca97e42938a9,https://www.nba.com/stats/players/pullup?Season=2026-27&PerMode=Totals
+data/player_tracking/CatchShoot/2026-27_RS.csv.gz,493,20018,7378129d7cc525022fb0f95db29c9fe6b574918d5efdcc160ed2a1be9e9a9656,https://www.nba.com/stats/players/catch-shoot?Season=2026-27&PerMode=Totals
