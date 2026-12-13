@@ -1,5 +1,8 @@
 """Refresh NBA player tracking totals, resuming from validated partitions."""
 import csv
+import subprocess
+import sys
+from http.client import HTTPException
 import gzip
 import io
 import json
@@ -108,7 +111,7 @@ def register(root, catalog):
         catalog.write_text(updated, encoding="utf8")
 
 
-def refresh(today, root=ROOT, fetch=download, sleep=time.sleep):
+def refresh(today, root=ROOT, fetch=download, sleep=time.sleep, publish=False):
     root.mkdir(parents=True, exist_ok=True)
     pending = {}
     for key, active in targets(today):
@@ -123,14 +126,32 @@ def refresh(today, root=ROOT, fetch=download, sleep=time.sleep):
             except (OSError, EOFError, KeyError, TypeError, ValueError, csv.Error):
                 pass
         pending[key] = path
+    def checkpoint():
+        if root == ROOT:
+            register(root, Path("DATA_CATALOG.json"))
+        marker = root / "pending.json"
+        if pending:
+            marker.write_text(json.dumps(list(pending), indent=2) + "\n")
+        else:
+            marker.unlink(missing_ok=True)
+        if publish:
+            subprocess.run(["bash", "scripts/publish_tracking.sh"], check=True)
+
+    # Start with current data even if older partitions need repeated attempts.
+    pending = dict(reversed(list(pending.items())))
+    attempts = consecutive_errors = 0
     for delay in (0, 5, 20, 60):
         if not pending:
             break
         sleep(delay)
         for key, path in list(pending.items()):
+            if publish and attempts and attempts % 12 == 0:
+                checkpoint()
+            attempts += 1
             sleep(1)
             try:
                 payload = fetch(key)
+                consecutive_errors = 0
                 if (active_preseason(key, today) and not path.exists()
                         and payload["resultSets"][0]["rowSet"] == []):
                     del pending[key]
@@ -139,15 +160,17 @@ def refresh(today, root=ROOT, fetch=download, sleep=time.sleep):
                 save(path, rows)
                 del pending[key]
                 print(key, len(rows), flush=True)
-            except (OSError, KeyError, ValueError, TypeError, IndexError) as exc:
+            except (OSError, HTTPException) as exc:
+                consecutive_errors += 1
                 print(key, repr(exc), flush=True)
-    if root == ROOT:
-        register(root, Path("DATA_CATALOG.json"))
-    marker = root / "pending.json"
+                if consecutive_errors >= 6:
+                    checkpoint()
+                    raise RuntimeError("Repeated transport failures. Resume on a fresh runner") from exc
+            except (KeyError, ValueError, TypeError, IndexError) as exc:
+                print(key, repr(exc), flush=True)
+    checkpoint()
     if pending:
-        marker.write_text(json.dumps(list(pending), indent=2) + "\n")
         raise RuntimeError(f"{len(pending)} outstanding partitions")
-    marker.unlink(missing_ok=True)
     print("Validated", len(list(root.glob("*/*.csv.gz"))), "partitions")
 
 
@@ -157,4 +180,4 @@ def active_preseason(key, today):
 
 
 if __name__ == "__main__":
-    refresh(datetime.now(ZoneInfo("America/Toronto")).date())
+    refresh(datetime.now(ZoneInfo("America/Toronto")).date(), publish="--publish" in sys.argv)
