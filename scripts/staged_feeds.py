@@ -12,7 +12,7 @@ import pyarrow.compute as pc
 
 from pull_player_game_logs import SCHEMA, publish_refresh
 from refresh_current_season import current_season
-from refresh_shotdetail import ZONES, publish
+from refresh_shotdetail import ZONES, publish, validate_events, event_path, summarize
 
 ROOT = Path('.cache/staged')
 
@@ -28,9 +28,10 @@ def unpack(folder, cache, log):
     bundle.write_bytes(base64.b64decode(''.join(p.read_text().strip() for p in sorted(folder.glob('part-*'))),validate=True))
     if hashlib.sha256(bundle.read_bytes()).hexdigest()!=info['sha256']:
         raise ValueError('Recovery checksum mismatch')
+    (ROOT/'shots.parquet').unlink(missing_ok=True)
     with zipfile.ZipFile(bundle) as z:
         for name in z.namelist():
-            if name in ('games.parquet','zones.csv'):
+            if name in ('games.parquet','zones.csv','shots.parquet'):
                 target = ROOT/name
             elif name.endswith(('.json','.json.gz')) and name.startswith('pbp/'):
                 target = cache/name[4:]
@@ -73,4 +74,21 @@ def zones(log, season):
         if (parts.isna().any().any() or not parts.sum(axis=1).eq(frame['total_'+field]).all()
                 or expected.sub(actual,fill_value=0).ne(0).any()):
             raise ValueError('ShotDetail differs from box scores')
+    raw = ROOT/'shots.parquet'
+    if not raw.exists():
+        publish(season,frame)
+        return []
+    shots = pd.read_parquet(raw)
+    validate_events(shots, logs)
+    expected = pd.DataFrame(summarize(shots, season, 'Regular Season')).set_index('nba_player_id')
+    totals = [col for col in frame if col.endswith(('_fga','_fgm'))]
+    pd.testing.assert_frame_equal(expected[totals].sort_index(),
+                                  frame.set_index('nba_player_id')[totals].sort_index(),
+                                  check_dtype=False, check_exact=True)
+    path = event_path(season,'Regular Season')
+    path.parent.mkdir(parents=True,exist_ok=True)
+    tmp = path.with_suffix('.tmp')
+    shots.to_parquet(tmp,index=False,compression='zstd')
     publish(season,frame)
+    tmp.replace(path)
+    return [path]
