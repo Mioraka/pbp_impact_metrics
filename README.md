@@ -34,7 +34,7 @@ All times are scheduled start times. GitHub may start jobs later. Use **Actions 
 | Workflow | Trigger | Result |
 | --- | --- | --- |
 | [Daily master](.github/workflows/build-player-league-master.yml) | 07:00 Toronto, manual | Run [daily data](scripts/daily_data.py) for logs, ShotDetail, tracked master, league volume and award careers. See [freshness](data/freshness.json) |
-| [NBA player tracking](.github/workflows/nba-tracking.yml) | 13:37 UTC daily, manual, collector changes on main | Refresh four season totals and retry missing partitions every four hours |
+| [NBA player tracking](.github/workflows/nba-tracking.yml) | 13:37 UTC daily or manual | Current season only. Historical retries are disabled |
 | [NBA play types](.github/workflows/nba-playtypes.yml) | 13:37 UTC, manual, selected PR checks | Update current player offense and fill missing historical partitions. PRs only validate |
 | [ESPN play-by-play](docs/disabled/refresh-espn-pbp.yml.disabled) | Disabled | Archived seasonal files, live supplement, shot zones and manifest to [Releases](https://github.com/Mioraka/pbp_impact_metrics/releases/tag/espn-nba-play-by-play) |
 | [NBA game logs](.github/workflows/refresh-player-game-logs.yml) | Daily via master, staged branch as fallback | Validate a prepared update and publish the player-game Parquet |
@@ -60,6 +60,6 @@ Sources include [PBPStats](https://api.pbpstats.com/docs), [NBA Stats](https://w
 
 ## Player tracking
 
-Run `python scripts/pull_tracking.py` to backfill NBA Stats LeagueDashPtStats totals from 2013–14. Read `data/player_tracking/{Drives,Passing,CatchShoot,PullUpShot}/YYYY-YY_{RS,PO}.csv.gz` with lowercase source fields. Join on season, season_type and player_id. Team metadata does not define a stint. Check tracked GP before comparing with possession totals. Missing rows are unknown. These tables overlap and lack event IDs.
+The [historical manifest](data/player_tracking/historical_manifest.csv) covers NBA.com player tracking totals for 2013–14 through 2025–26. Each CSV was extracted from the rendered Totals report with All rows selected. Player IDs come from player links. Minutes and percentages have display precision. Percentages are stored as fractions. Dashes are missing values, including some three-point counts. GP can vary by report. Metric totals in the manifest are drives, passes made, pull-up FGA and catch-and-shoot FGA respectively. The daily API collector may provide additional columns. Read `data/player_tracking/{Drives,Passing,CatchShoot,PullUpShot}/YYYY-YY_{RS,PO}.csv.gz` with lowercase source fields. Join on season, season_type and player_id. Team metadata does not define a stint. Check tracked GP before comparing with possession totals. Missing rows are unknown. These tables overlap and lack event IDs.
 
 The collector validates historical files, refreshes active phases, and retries failures in three additional rounds. Check pending.json for failed requests, including stale partitions. Actions publishes successful files even on partial failure and retries pending work every four hours. Delete a historical file locally before running to force its replacement.
