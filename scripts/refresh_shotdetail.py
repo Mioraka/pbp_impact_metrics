@@ -1,6 +1,8 @@
 """Refresh NBA ShotChartDetail for the active season by month."""
 from pathlib import Path
 import pandas as pd
+import os
+import json
 from pull_player_game_logs import request_logs
 from refresh_current_season import current_season
 
@@ -53,19 +55,72 @@ def summarize(shots, season, phase):
         yield row
 
 
+def event_path(season, phase):
+    folder = {'Regular Season': 'regular_season', 'Playoffs': 'playoffs'}[phase]
+    return DATA / 'shotdetail' / folder / (season[:4] + '.parquet')
+
+
+def validate_events(shots, group):
+    required = ['GAME_ID', 'GAME_EVENT_ID', 'PLAYER_ID', 'ACTION_TYPE', 'SHOT_TYPE',
+                'SHOT_DISTANCE', 'SHOT_MADE_FLAG']
+    if shots.empty or shots[required].isna().any().any() or shots.ACTION_TYPE.str.strip().eq('').any():
+        raise ValueError('Missing ShotDetail fields')
+    if not shots.SHOT_TYPE.isin(['2PT Field Goal', '3PT Field Goal']).all():
+        raise ValueError('Invalid shot type')
+    if shots.duplicated(['GAME_ID', 'GAME_EVENT_ID']).any() or not shots.SHOT_MADE_FLAG.isin([0,1]).all():
+        raise ValueError('Invalid or duplicate events')
+    expected = group.groupby('game_id').fga.sum().to_dict()
+    if expected != shots.groupby('GAME_ID').size().to_dict():
+        raise ValueError('ShotDetail totals differ from game logs')
+
+
+def cached_events(group):
+    # Reuse validated game partitions from the daily feed, even across monthly cutoffs.
+    frames = []
+    needed = group.groupby('game_id').fga.sum().to_dict()
+    root = Path(os.environ.get('SHOT_CACHE_ROOT', '.cache/daily'))
+    for path in sorted(root.glob('*/nba/*.json'), reverse=True):
+        if not needed:
+            break
+        try:
+            payload = json.loads(path.read_bytes())
+            for table in payload.get('resultSets', []):
+                if table['name'] != 'Shot_Chart_Detail':
+                    continue
+                frame = pd.DataFrame(table['rowSet'], columns=table['headers'])
+                for game, block in frame.groupby('GAME_ID'):
+                    if needed.get(game) == len(block):
+                        frames.append(block)
+                        del needed[game]
+        except (KeyError, AttributeError, TypeError, ValueError, OSError):
+            continue
+    return frames, needed
+
+
 def main():
     season = current_season()
     logs = pd.read_parquet(DATA / 'nba_player_game_logs.parquet', filters=[('season','=',season)])
-    rows = []
+    rows, files = [], []
     for phase, group in logs.groupby('season_type'):
-        dates = pd.to_datetime(group.game_date)
-        shots = pd.concat([fetch(season, phase, part) for _, part in dates.groupby(dates.dt.month)])
-        expected = group.groupby('game_id').fga.sum().sort_index()
-        actual = shots.groupby('GAME_ID').size().sort_index()
-        if expected.to_dict() != actual.to_dict():
-            raise ValueError('ShotDetail totals differ from game logs')
+        path = event_path(season, phase)
+        frames, needed = cached_events(group)
+        dates = pd.to_datetime(group.loc[group.game_id.isin(needed), 'game_date'])
+        for _, part in dates.groupby(dates.dt.month):
+            fetched = fetch(season, phase, part)
+            frames.append(fetched[fetched.GAME_ID.isin(needed)])
+        shots = pd.concat(frames, ignore_index=True).sort_values(['GAME_ID','GAME_EVENT_ID'])
+        validate_events(shots, group)
         rows.extend(summarize(shots, season, phase))
+        path.parent.mkdir(parents=True, exist_ok=True)
+        tmp = path.with_suffix('.tmp')
+        shots.to_parquet(tmp, index=False, compression='zstd')
+        validate_events(pd.read_parquet(tmp), group)
+        files.append((tmp, path))
+        print(phase, len(shots), 'shots', shots.ACTION_TYPE.nunique(), 'action types')
     publish(season,pd.DataFrame(rows))
+    for tmp, path in files:
+        tmp.replace(path)
+    return [path for _, path in files]
 
 
 def publish(season,fresh):
