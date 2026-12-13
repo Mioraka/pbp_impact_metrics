@@ -30,7 +30,7 @@ jobs:
           import datetime
           day = datetime.date.fromisoformat(json.load(open('data/freshness.json'))['refresh']['shotdetail']['last_success'][:10]) - datetime.timedelta(days=1)
           with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
-              print('day=' + day, file=f)
+              print('day=' + day.isoformat(), file=f)
           PY
       - uses: actions/cache/restore@v4
         with:
@@ -61,6 +61,14 @@ jobs:
           PYTHONPATH=scripts python - <<'PY'
           import subprocess
           import refresh_shotdetail as shots
+          import urllib.request
+          from pull_player_game_logs import HEADERS
+          import requests
+          def request_logs(endpoint,params):
+              response=requests.get('https://stats.nba.com/stats/' + endpoint,params=params,headers={**HEADERS,'Origin':'https://www.nba.com','x-nba-stats-origin':'stats','x-nba-stats-token':'true'},timeout=20)
+              response.raise_for_status()
+              return response.json()
+          shots.request_logs=request_logs
           paths = shots.main()
           subprocess.run(['git','add','-f','--',shots.TARGET,*paths], check=True)
           PY
@@ -69,4 +77,5 @@ jobs:
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git commit -m 'Persist validated ShotDetail events and zones [skip ci]'
           git push origin HEAD:main
+
 
