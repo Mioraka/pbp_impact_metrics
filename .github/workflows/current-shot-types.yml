@@ -1,0 +1,32 @@
+name: Current shot types (ESPN, separate from NBA ShotDetail)
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '25 12 * * *'
+  push:
+    branches: [main]
+    paths: ['.github/workflows/current-shot-types.yml', 'scripts/current_shot_types.py']
+permissions:
+  contents: write
+concurrency:
+  group: current-shot-types
+  cancel-in-progress: false
+jobs:
+  shot-types:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install pandas pyarrow
+      - run: python -u scripts/current_shot_types.py
+      - run: |
+          git add -f -- data/shot_types_espn/*.csv.gz
+          git diff --cached --quiet && exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Refresh current ESPN shot-type counts [skip ci]'
+          git pull --rebase origin main
+          git push origin HEAD:main
