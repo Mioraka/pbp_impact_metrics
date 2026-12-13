@@ -150,3 +150,35 @@ Run `python -m unittest tests.test_pressure -v`. With all 30 partitions present,
 the historical regression compares a SHA-256 over the original 234 sorted
 player-band rows, including points, attempts, possessions, games, decisions,
 wins and baseline counts. The default engine never silently downloads data.
+
+## Chinese scatter template
+
+With the verified v1 partitions, chart dependencies and Noto Sans CJK installed,
+reproduce the 1997–2026 playoff view in an empty folder.
+
+```sh
+python -m nba_hub.pressure_scatter --out data/hub/scatter-cn
+```
+
+This preset ranks ten First Team alumni by playoff PP75. It combines ties
+and deficits of 1–5 at possession start in the final 120 seconds of Q4 and
+each OT. It uses the 15-possession minimum, drop 2 and GP 40 rules above.
+Keep both run directories (po, rs), comparison.csv and scatter.png.
+
+- Use Chinese headings, a white 2340 × 1800 canvas, pale grid and dashed teal
+  lines at both axis midpoints. X is individual points per 75 team offensive
+  possessions. Y is team win percentage in distinct qualifying games.
+- Use anime portraits, pale blue #D7E8F6 background, white inner ring and
+  navy #173653 outline. Missing portraits use initials. Override via
+  `--portrait-style real` or `--portrait-style none`.
+- Put the bold name over a teal label like **48.9分 (+63%)**. Calculate
+  100 × (playoff pressure PP75 / regular-season PP75 − 1) before rounding.
+  Pool all regular-season points and possessions in retained seasons.
+  Use the comparison.csv field vs_rs_pct. Keep one explanatory note and
+  the source line. Omit win counts, game counts and extra eligibility notes.
+- For other playoff samples run pressure twice with identical eligibility
+  and one band, changing only phase and output path. Verify eligibility.csv
+  matches. Call `compare(po_leaders, rs_scores)` using pandas frames, then
+  `render(data, path, heading=..., subtitle=...)` with updated Chinese captions.
+  The renderer scales axes automatically unless limits are supplied. Pass
+  offsets as NBA ID to (dx, dy) in points to avoid collisions.

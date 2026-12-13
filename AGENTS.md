@@ -74,3 +74,12 @@ Use real headshots by default, anime only on request, and none for text-only out
 Match by NBA player ID. Read [portrait coverage](assets/portraits/index.csv) and
 [usage](assets/portraits/README.md). Keep player names visible when images are
 missing. Never drop rows, substitute another style or change scoring for artwork.
+
+## Chinese high-pressure scoring scatter
+
+For PP75 vs team win-rate scatterplots, use [the Chinese template](docs/pressure.md#chinese-scatter-template)
+and `nba_hub.pressure_scatter`. Default to anime markers for this template.
+Keep the two-line name and score label. Its signed change uses full regular-season
+PP75 for matching eligible years. Never use playoff baseline change for this label.
+For new scopes recalculate inputs, update the captions, check label overlap and
+keep each marker at its actual coordinates.
