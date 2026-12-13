@@ -74,7 +74,9 @@ def daily(cache):
         state.update(attempted_at=stamp(), status='failed')
         try:
             result = action()
-            extra = result if action is shots and result else []
+            extra = result if name == 'shotdetail' and result else []
+            if name == 'shotdetail':
+                state['event_partitions'] = [str(path.relative_to(DATA)) for path in extra]
             git('add','-f','--', *paths, *extra)
         except Exception as exc:
             traceback.print_exc()
