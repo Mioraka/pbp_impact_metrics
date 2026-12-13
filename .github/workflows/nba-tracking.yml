@@ -44,7 +44,7 @@ jobs:
       - name: Publish validated partitions including partial progress
         if: always() && steps.pull.outcome != 'skipped'
         run: |
-          git add -f data/player_tracking
+          git add -f data/player_tracking DATA_CATALOG.json
           git diff --cached --quiet && exit 0
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
