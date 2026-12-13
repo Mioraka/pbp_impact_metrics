@@ -1,0 +1,41 @@
+name: NBA tracking live checks
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [.github/workflows/tracking-live-check.yml]
+permissions:
+  contents: read
+jobs:
+  sample:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    strategy:
+      fail-fast: false
+      matrix:
+        measure: [Drives, Passing, CatchShoot, PullUpShot]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install nba_api==1.11.4
+      - name: Validate one completed regular season without publishing
+        env:
+          MEASURE: ${{ matrix.measure }}
+        run: |
+          python -u - <<'PY'
+          import os
+          from scripts.pull_tracking import parse, RS, MEASURES
+          from nba_api.stats.endpoints.leaguedashptstats import LeagueDashPtStats
+          key = ("2024-25", RS, os.environ["MEASURE"])
+          print("Requesting", key)
+          response = LeagueDashPtStats(
+              season=key[0], season_type_all_star=key[1], pt_measure_type=key[2],
+              player_or_team="Player", per_mode_simple="Totals", timeout=40)
+          rows = parse(key, response.nba_response.get_dict())
+          print("Validated", len(rows), "players", MEASURES[key[2]],
+                sum(float(row[MEASURES[key[2]]]) for row in rows))
+          PY
