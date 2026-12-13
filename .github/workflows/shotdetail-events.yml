@@ -27,7 +27,8 @@ jobs:
         run: |
           python - <<'PY'
           import os, json
-          day = json.load(open('data/freshness.json'))['refresh']['shotdetail']['last_success'][:10]
+          import datetime
+          day = datetime.date.fromisoformat(json.load(open('data/freshness.json'))['refresh']['shotdetail']['last_success'][:10]) - datetime.timedelta(days=1)
           with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
               print('day=' + day, file=f)
           PY
@@ -38,6 +39,23 @@ jobs:
           restore-keys: |
             feeds-v2-${{ steps.previous.outputs.day }}-
             feeds-v2-
+      - name: Check alternate game feed and cache availability
+        run: |
+          PYTHONPATH=scripts python -u - <<'PY'
+          import pandas as pd, requests, refresh_shotdetail as sh
+          season=sh.current_season()
+          logs=pd.read_parquet(sh.DATA/'nba_player_game_logs.parquet', filters=[('season','=',season)])
+          frames,missing=sh.cached_events(logs)
+          print('Cached games',len(frames),'missing',len(missing))
+          game=logs.game_id.min()
+          try:
+              response=requests.get(f'https://cdn.nba.com/static/json/liveData/playbyplay/playbyplay_{game}.json',timeout=12)
+              print('NBA live',response.status_code)
+              events=response.json()['game']['actions']
+              print([e for e in events if e.get('isFieldGoal')][:3])
+          except Exception as exc:
+              print(str(exc)[:180])
+          PY
       - name: Recover and verify game events
         run: |
           PYTHONPATH=scripts python - <<'PY'
@@ -51,3 +69,4 @@ jobs:
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git commit -m 'Persist validated ShotDetail events and zones [skip ci]'
           git push origin HEAD:main
+
