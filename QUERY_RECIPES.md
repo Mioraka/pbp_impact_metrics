@@ -129,3 +129,10 @@ Use shooting_fta / gp for attempts per game. For multiple seasons divide the sum
 of shooting_fta by summed gp. Select _PO separately. Do not sum across both
 the tracked and generated sources. Check coverage and negative other_fta
 before analysis. See [refresh instructions](docs/analysis-hub.md#persistent-shooting-free-throws).
+
+## Expected shooting FTA
+
+Follow the [M1.6 input and scoring guide](docs/expected-shooting-fta.md).
+For a player across seasons, sum `shooting_fta` and `expected` separately
+over the same rows, then divide those sums. For per-game values divide each
+sum by total games. State which seasons used fallback estimates.
