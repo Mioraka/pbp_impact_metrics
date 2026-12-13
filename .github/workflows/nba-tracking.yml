@@ -2,9 +2,9 @@ name: NBA player tracking
 on:
   push:
     branches: [main]
-    paths: [scripts/pull_tracking.py, .github/workflows/nba-tracking.yml]
+    paths: [scripts/pull_tracking.py, scripts/publish_tracking.sh, .github/workflows/nba-tracking.yml]
   pull_request:
-    paths: [scripts/pull_tracking.py, tests/test_tracking.py, .github/workflows/nba-tracking.yml]
+    paths: [scripts/pull_tracking.py, scripts/publish_tracking.sh, tests/test_tracking.py, .github/workflows/nba-tracking.yml]
   workflow_dispatch:
   schedule:
     - cron: '37 13 * * *'
@@ -12,7 +12,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: nba-tracking-${{ github.ref }}
+  group: nba-tracking-batches-${{ github.ref }}
   cancel-in-progress: false
 jobs:
   test:
@@ -40,17 +40,4 @@ jobs:
       - name: Refresh and resume incomplete batches
         id: pull
         if: github.event.schedule != '37 1,5,9,17,21 * * *' || hashFiles('data/player_tracking/pending.json') != ''
-        run: python scripts/pull_tracking.py
-      - name: Publish validated partitions including partial progress
-        if: always() && steps.pull.outcome != 'skipped'
-        run: |
-          git add -f data/player_tracking DATA_CATALOG.json
-          git diff --cached --quiet && exit 0
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit -m 'Refresh NBA tracking totals [skip ci]'
-          for delay in 1 5 15 30; do
-            git pull --rebase origin main && git push origin HEAD:main && exit 0
-            sleep "$delay"
-          done
-          exit 1
+        run: python scripts/pull_tracking.py --publish

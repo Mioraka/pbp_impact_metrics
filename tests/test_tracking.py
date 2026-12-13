@@ -40,3 +40,11 @@ class Tracking(unittest.TestCase):
             data["resultSets"][0]["rowSet"] = rows
             with self.assertRaises(ValueError):
                 t.parse(key, data)
+
+    def test_outage_keeps_retry_queue(self):
+        with tempfile.TemporaryDirectory() as d:
+            def offline(key):
+                raise TimeoutError
+            with self.assertRaises(RuntimeError):
+                t.refresh(date(2015, 12, 1), Path(d), offline, lambda _: None)
+            self.assertTrue((Path(d) / "pending.json").exists())
