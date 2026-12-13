@@ -348,6 +348,25 @@
       "columns": ["fg2a", "fg3a", "fta", "foul2", "foul3", "and1_2", "and1_3", "fta2", "fta3", "other_fta", "ftr2", "share2", "ftr3", "share3", "season", "season_type", "fg2a_team_minus_player", "fg3a_team_minus_player"],
       "source": "PBPStats"
     },
+    "tracking_manifests": {
+      "path": "data/player_tracking/*_manifest.csv",
+      "storage": "git",
+      "grain": "one tracking partition per manifest row",
+      "key": ["path"],
+      "coverage": "current and historical tracking reports",
+      "refresh": "with tracking publication",
+      "columns": ["path", "rows", "metric_total", "sha256", "source_url"]
+    },
+    "shooting_fta": {
+      "path": "data/shooting_fta/*.parquet",
+      "storage": "git",
+      "grain": "player, season and phase across all teams",
+      "key": ["season", "season_type", "player_id"],
+      "coverage": "2000-01 to 2026-27 RS, latest partial. PO only where files exist.",
+      "refresh": "NBA hub daily active phase and manual missing-only backfill",
+      "columns": ["player_id", "gp", "fg2a", "fg3a", "fta", "foul2", "foul3", "and1_2", "and1_3", "fta2", "fta3", "other_fta", "ftr2", "share2", "ftr3", "share3", "shooting_fta", "season", "season_type", "source"],
+      "source": "Pinned NBA_Expected_FT_Model workbook through 2025-26 RS, PBP Stats API for refreshes"
+    },
     "ft_player": {
       "path": "data/hub/free_throws/*/*/player.parquet",
       "storage": "generated",

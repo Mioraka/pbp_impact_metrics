@@ -1,4 +1,5 @@
 """PBPStats shooting foul splits. Missing sparse counters mean zero."""
+from concurrent.futures import ThreadPoolExecutor
 import requests
 import pandas as pd
 from requests.adapters import HTTPAdapter
@@ -30,7 +31,7 @@ FIELDS = {"FG2A": "fg2a", "FG3A": "fg3a", "FTA": "fta",
           "2pt And 1 Free Throw Trips": "and1_2", "3pt And 1 Free Throw Trips": "and1_3"}
 
 
-def totals(rows, kind):
+def totals(rows, kind, with_gp=False):
     df = pd.DataFrame(rows)
     if not {"FTA", "FG2A", "FG3A"}.issubset(df):
         raise ValueError("Missing volume columns")
@@ -39,10 +40,18 @@ def totals(rows, kind):
     if "TeamAbbreviation" in df:
         combined = df.TeamAbbreviation.str.fullmatch(r"TOT|[2-9]TM", na=False)
         df = df.loc[combined | ~df[key].isin(df.loc[combined, key])]
-    for field in FIELDS:
+    fields = FIELDS
+    if with_gp:
+        fields = dict(FIELDS, GamesPlayed="gp")
+        if "GamesPlayed" not in df or df.GamesPlayed.isna().any():
+            raise ValueError("Missing games played")
+        if df.duplicated([key] + (["TeamId"] if "TeamId" in df else [])).any():
+            raise ValueError("Duplicate player stint")
+    for field in fields:
         if field not in df:
             df[field] = 0
-    return df.groupby(key)[list(FIELDS)].sum().rename(columns=FIELDS)
+        df[field] = pd.to_numeric(df[field], errors="raise").fillna(0)
+    return df.groupby(key)[list(fields)].sum().rename(columns=fields)
 
 
 def splits(frame):
@@ -58,20 +67,23 @@ def splits(frame):
     return x
 
 
-def collect(season, phase):
-    teams = totals(fetch(season, phase, "Team"), "team")
-    try:
-        rows = fetch(season, phase, "Player")
-    except (OverflowError, requests.RequestException):
-        rows = []
-        for team in teams.index:
-            batch = fetch(season, phase, "Player", TeamId=team)
-            if (any(str(r.get("TeamId")) != str(team) for r in batch)
-                    or len({r["EntityId"] for r in batch}) != len(batch)):
-                raise ValueError(f"Invalid team split for {team}")
-            rows.extend(batch)
-    players = totals(rows, "player")
-    difference = teams.sum() - players.sum()
+def collect(season, phase, *, with_gp=False):
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        players_request = pool.submit(fetch, season, phase, "Player")
+        teams = totals(fetch(season, phase, "Team"), "team")
+        try:
+            rows = players_request.result()
+        except (OverflowError, requests.RequestException):
+            def partition(team):
+                batch = fetch(season, phase, "Player", TeamId=team)
+                if (any(str(r.get("TeamId")) != str(team) for r in batch)
+                        or len({str(r["EntityId"]) for r in batch}) != len(batch)):
+                    raise ValueError(f"Invalid team split for {team}")
+                return batch
+
+            rows = [row for batch in pool.map(partition, teams.index) for row in batch]
+    players = totals(rows, "player", with_gp)
+    difference = teams.sum() - players[teams.columns].sum()
     if difference.drop(["fg2a", "fg3a"]).ne(0).any():
         raise ValueError("Player and team shooting totals disagree")
     league = splits(teams.sum().to_frame().T)
