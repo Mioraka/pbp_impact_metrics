@@ -225,16 +225,40 @@ def sync(folder, year, recent):
 
     if year < 2026 or recent < 0:
         raise ValueError("Invalid season or lookback")
-    schedule = calendar(f"{year}-{(year + 1) % 100:02d}")
-    finals = (
-        schedule[schedule.status == 3].sort_values(["date", "game_id"]).game_id.tolist()
-    )
+    import requests
+
+    label = f"{year}-{(year + 1) % 100:02d}"
+    schedule_source = "NBA CDN"
+    try:
+        schedule = calendar(label)
+        finals = (
+            schedule[schedule.status == 3]
+            .sort_values(["date", "game_id"])
+            .game_id.tolist()
+        )
+    except (ValueError, requests.RequestException):
+        schedule_source = "repository game logs plus prior verified schedule"
+        print("Schedule unavailable, using", schedule_source, file=sys.stderr)
+        with duckdb.connect() as db:
+            rows = db.execute(
+                """
+                SELECT game_id FROM 'data/nba_player_game_logs.parquet'
+                WHERE season=? AND season_type='Regular Season' AND starts_with(game_id, '002')
+                GROUP BY game_id HAVING count(distinct wl)=2 ORDER BY max(game_date),game_id
+            """,
+                [label],
+            ).fetchall()
+        finals = [r[0] for r in rows]
     path = folder / f"{year}.parquet"
     existing = (
         set(pq.read_table(path, columns=["game_id"])["game_id"].to_pylist())
         if path.exists()
         else set()
     )
+    if schedule_source != "NBA CDN":
+        previous = folder / f"{year}.coverage.json"
+        gaps = json.loads(previous.read_text())["missing"] if previous.exists() else []
+        finals = sorted((existing | set(gaps)) - set(finals)) + finals
     selected = sorted(
         (set(finals) - existing) | (set(finals[-recent:]) if recent else set())
     )
@@ -242,8 +266,6 @@ def sync(folder, year, recent):
         raise ValueError(
             "Empty or incomplete final schedule, preserve prior season file"
         )
-    import requests
-
     failed = []
     cache = folder / "cdn"
     cache.mkdir(parents=True, exist_ok=True)
@@ -274,6 +296,7 @@ def sync(folder, year, recent):
     report = {
         "season": year,
         "scheduled_finals": len(finals),
+        "schedule_source": schedule_source,
         "verified": len(accepted),
         "missing": missing,
         "failed_refresh": sorted(failed),
