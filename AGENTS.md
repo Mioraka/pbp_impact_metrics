@@ -69,6 +69,13 @@ and affected recipes. Run python -m unittest discover from the repository root.
 
 ## Player portraits
 
+For anime headshot creation, edits, reviews or player batches, first read the
+[anime art direction and GPT workflow](assets/portraits/ANIME.md). Inspect the
+actual approved PNGs linked there and the current player asset before generating.
+Use the [visual catalogue](assets/portraits/GALLERY.md) to select references.
+Keep drafts separate from approved assets. These art instructions do not change
+chart defaults.
+
 For player charts, use the offline loader in [nba_hub/portraits.py](nba_hub/portraits.py).
 Use real headshots by default, anime only on request, and none for text-only output.
 Match by NBA player ID. Read [portrait coverage](assets/portraits/index.csv) and
