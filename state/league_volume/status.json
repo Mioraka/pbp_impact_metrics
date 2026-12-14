@@ -1,12 +1,12 @@
 {
   "status": "complete",
-  "updated_at_utc": "2026-12-13T04:15:23.641210+00:00",
+  "updated_at_utc": "2026-12-14T03:53:52.942636+00:00",
   "total_team_seasons": 806,
   "complete_team_seasons": 806,
   "total_requests": 4836,
   "cached_responses": 4836,
   "remaining_requests": 0,
-  "raw_rows": 90838,
+  "raw_rows": 90840,
   "completed_batches": 376,
   "wait_seconds": 10,
   "batch_size": 7
