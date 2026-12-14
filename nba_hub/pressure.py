@@ -120,7 +120,7 @@ def pressure_scoring(
     seconds=24,
     margins=((-3, -1), (0, 0)),
     min_possessions=(15, 10),
-    exclude_lowest_ppg=2,
+    exclude_lowest_ppg=None,
     min_regular_gp=None,
     players=None,
     periods="late",
@@ -169,9 +169,16 @@ def pressure_scoring(
     if exclusion_metric not in ("ppg", "pp75"):
         raise ValueError(exclusion_metric)
     rates = None
-    if exclusion_metric == "pp75":
+    prime = (
+        cohort in CHOICES[:2] and exclude_lowest_ppg is None and min_regular_gp is None
+    )
+    if prime and exclusion_metric != "ppg":
+        raise ValueError("Set --drop explicitly to use legacy PP75 exclusions")
+    if (prime and 2026 in years) or exclusion_metric == "pp75":
         with duckdb.connect(config={"threads": 4}) as source:
-            source.from_parquet([str(f) for f in files]).create_view("raw")
+            source.from_parquet(
+                [str(f) for f in files if not prime or f.stem == "2026"]
+            ).create_view("raw")
             rates = source.sql("""
                 WITH lineup AS (
                     SELECT left(season,4)::INTEGER AS season, offense_team, events,
@@ -341,6 +348,8 @@ def inputs(a):
         files.append("data/award_history.csv")
     if a.years[1] > 2025 or a.results == "recorded" or a.cohort not in CHOICES[:2]:
         files.append("data/nba_player_game_logs.parquet")
+    if a.cohort in CHOICES[:2] and a.drop is None and a.gp is None:
+        files.extend(["nba_hub/pressure_prime.py", "scripts/pressure/prime_inputs.csv"])
     checks = {name: digest(ROOT / name) for name in files}
     for year in range(a.years[0], a.years[1] + 1):
         checks[f"possessions/{year}.parquet"] = digest(a.folder / f"{year}.parquet")
@@ -362,7 +371,9 @@ def main(argv=None):
         "--band", type=int, nargs=3, metavar=("LOW", "HIGH", "MIN"), action="append"
     )
     p.add_argument("--exclusion-metric", choices=["ppg", "pp75"], default="ppg")
-    p.add_argument("--drop", type=int, default=2)
+    p.add_argument(
+        "--drop", type=int, help="Use legacy exclusions instead of prime rules"
+    )
     p.add_argument("--gp", type=int, help="Override GP minimum for all seasons")
     p.add_argument("--players", type=int, nargs="+")
     p.add_argument("--top", type=int, default=10)
