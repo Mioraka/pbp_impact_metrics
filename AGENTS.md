@@ -10,9 +10,28 @@ Do not search the web, download external archives or launch ad hoc provider
 requests to fill research gaps. The sole research exception is a missing
 player headshot needed for a particular chart. Check local portraits first
 and record the image source. Existing scheduled ingestion is separate from
-analysis. For pressure eligibility default to PPG, with PP75 only on request.
+analysis. Use the default First Team rules unless a different sample is requested.
 
 ## High-pressure scoring, clutch and late-game player comparisons
+
+Default First Team reports cover 1996–97 through 2026–27. Use the four
+regular-season rules below for pressure totals and career baselines.
+
+1. Require 15 games in completed seasons. Waive this floor for 2026–27.
+2. Require at least 20 PPG and a top-two team PPG rank.
+3. Trim consecutive early seasons below 80% of the following PPG average
+   and late seasons below 85% of the preceding average.
+4. Below 65% attendance, require both MPG and PP75 to reach 85% of the
+   reference group with higher PP75. Use team games to date this season.
+
+Within the career First Team cohort, automatically retain any season with
+All-NBA First or Second Team, regular-season MVP or Finals MVP. This overrides
+all four screens for that season only, including the career baseline. Third
+Team alone does not qualify. Apply the override after screening so neighboring
+seasons are unchanged. Playoffs inherit the same final season decision.
+Leaderboard sample thresholds still apply. No automatic bottom-two cuts
+or named exceptions. Report partial coverage. Use eligibility.csv to audit
+decisions. For 2026–27 use --years 2026 2026 --phase rs without --drop or --gp.
 
 Use `python -m nba_hub.pressure` for possession-start analysis. Start with
 [the GPT quick start](docs/pressure-start.md). Consult the engine guide only as needed. The First Team leaderboard
