@@ -33,7 +33,7 @@ python -m nba_hub.pressure
 ```
 
 Skip fetch if the checked partitions already exist. The default is 1996–97 to
-2025–26, regular season plus playoffs, Q4 and every OT, last 24 seconds of each
+2026–27, regular season plus available playoffs, Q4 and every OT, last 24 seconds of each
 period. Trailing 1–3 needs 15 possessions and tied needs 10. The threshold
 only affects ranking. For example, Michael Jordan has 11 points on 10 tied
 possessions across 9 games, or 82.5 PTS/75. This is a small sample.
@@ -49,7 +49,7 @@ query against the independent historical result and exports an English example.
 python -m nba_hub.pressure --seconds full --top 20 --out data/hub/full
 
 # Two minutes, playoff games only, ever All-NBA, without season exclusions
-python -m nba_hub.pressure --cohort ever_all_nba --phase po --seconds 120 --drop 0 --gp 0 --out data/hub/post
+python -m nba_hub.pressure --years 1996 2025 --cohort ever_all_nba --phase po --seconds 120 --drop 0 --gp 0 --out data/hub/post
 
 # Three-player regular-season comparison in Q4 with three-point bins
 python -m nba_hub.pressure --cohort all --players 893 2544 977 --phase rs --periods q4 --seconds full --band -6 -4 0 --band -3 -1 0 --band 0 0 0 --band 1 3 0 --band 4 6 0 --charts both --out data/hub/comparison
@@ -88,9 +88,50 @@ together and recheck the cohort before extending First Team coverage.
 Other cohorts compute GP and unrounded PPG from regular-season game logs.
 Unresolved award IDs cannot assign player exposure.
 
-Within the selected years remove each player's two lowest regular-season PPG
-seasons first (earlier year first for ties), then exclude remaining seasons
-with fewer than 40 regular-season games. --drop and --gp change those settings.
+Default First Team reports cover 1996–97 through 2026–27. Use the four
+regular-season rules below for pressure totals and career baselines.
+
+1. Require 15 games in completed seasons. Waive this floor for 2026–27.
+2. Require at least 20 PPG and a top-two team PPG rank.
+3. Trim consecutive early seasons below 80% of the following PPG average
+   and late seasons below 85% of the preceding average.
+4. Below 65% attendance, require both MPG and PP75 to reach 85% of the
+   reference group with higher PP75. Use team games to date this season.
+
+Within the career First Team cohort, automatically retain any season with
+All-NBA First or Second Team, regular-season MVP or Finals MVP. This overrides
+all four screens for that season only, including the career baseline. Third
+Team alone does not qualify. Apply the override after screening so neighboring
+seasons are unchanged. Playoffs inherit the same final season decision.
+Leaderboard sample thresholds still apply. No automatic bottom-two cuts
+or named exceptions. Report partial coverage. Use eligibility.csv to audit
+decisions. For 2026–27 use --years 2026 2026 --phase rs without --drop or --gp.
+
+Use the nearest three completed seasons with 40+ GP in each direction,
+requiring at least two on a side. Average season values with equal weights.
+Compute references before exclusions. Screen availability first, scan the
+remaining seasons inward from both career ends until the first pass or
+insufficient reference, then enforce scoring role. A missing directional
+baseline alone does not disqualify a player. A missing PP75 rate when an
+injury comparison is required is flagged missing_rate. These are proxies
+for scoring role and health. They cannot establish a medical diagnosis.
+
+[scripts/pressure/prime_inputs.csv](../scripts/pressure/prime_inputs.csv)
+contains the frozen First Team study inputs. GP, MPG, PPG and listed team
+come from the historical sheet Raw Data through December 13, 2026. Rank
+season PPG within the listed team among 15+ GP players in completed years
+and all appearances this season. Ties share rank. Traded players use
+season averages assigned to the listed team. Attendance uses team schedule
+length, including shortened schedules. PP75 uses valid counted RS possessions
+from v1 and the 358-game current snapshot. The latter has nine missing games.
+When RS logs extend past December 13, rebuild current eligibility in memory
+from logs and the tracked partition, assigning trades to the latest team.
+Historical inputs stay frozen. When rolling over, finalize the snapshot and
+update CURRENT and the default year range together.
+
+Explicit --drop or --gp selects legacy eligibility. Use --years 1996 2025
+--drop 2 --gp 40 --results inferred for the original benchmark. Use --drop 0
+--gp 0 for unrestricted selection. Other cohorts retain legacy settings.
 Same-season award restrictions follow these exclusions. Career PTS/75 uses
 the same retained years and phase, across all periods and margins. A restricted
 year range or phase yields a restricted baseline. Players whose careers began
@@ -161,7 +202,7 @@ python -m nba_hub.pressure_scatter --out data/hub/scatter-cn
 
 This preset ranks ten First Team alumni by playoff PP75. It combines ties
 and deficits of 1–5 at possession start in the final 120 seconds of Q4 and
-each OT. It uses the 15-possession minimum, drop 2 and GP 40 rules above.
+each OT. It uses the 15-possession minimum, legacy drop 2 and GP 40 rules.
 Keep both run directories (po, rs), comparison.csv and scatter.png.
 
 - Use Chinese headings, a white 2340 × 1800 canvas, pale grid and dashed teal
@@ -190,11 +231,18 @@ sourced online. Check YEAR.coverage.json before reporting a complete season.
 
     python -m nba_hub.pressure --years 2026 2026 --phase rs --drop 0 --gp 0 --charts none
 
-For this single-season example the exclusions are explicitly disabled.
-Defaults remain two lowest regular-season PPG seasons, then 40 GP. Set
---exclusion-metric pp75 to rank exclusions by regular-season points per 75
-valid on-court offensive possessions across all periods, even for a playoff
-report. Missing rates raise an error. The ranking metric is independent.
-The First Team career cohort stays frozen through 2025–26. Later GP and
-unrounded PPG come from repository logs. Award-season queries still require
-actual selections. Use --phase rs until playoff partitions are available.
+This example bypasses eligibility. Omit --drop 0 --gp 0 for the standard study.
+
+## Award audit
+
+scripts/pressure/prime_awards.csv uses starting years and NBA IDs. The historical
+sheet's Historical Season Awards columns ALL_NBA_1, ALL_NBA_2, MVP and FMVP
+supply 1996–97 through 2024–25. The 2025–26 entries use the repository's
+player_award_selections_2025-26.csv and award_history.csv. Finals MVP for
+2025–26 is unverified and left blank. Only Wembanyama from this cohort
+appeared in those Finals and he already qualifies by First Team selection.
+Append confirmed results at season end, including standalone Finals MVP rows.
+Check five selections per team and one winner per MVP award before finalizing.
+In eligibility.csv compare screen_reason with reason. qualifying_awards lists
+all matched honors and award_override flags newly retained rows. The override
+does not change award-specific cohort membership or leaderboard sample sizes.

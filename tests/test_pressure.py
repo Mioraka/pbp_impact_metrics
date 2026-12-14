@@ -203,7 +203,12 @@ class Pressure(TestCase):
     def test_original_first_team_result(self):
         from nba_hub.pressure import pressure_scoring
 
-        x, _, _ = pressure_scoring(results="inferred")
+        x, _, _ = pressure_scoring(
+            seasons=(1996, 2025),
+            results="inferred",
+            exclude_lowest_ppg=2,
+            min_regular_gp=40,
+        )
         self.assertEqual(len(x), 234)
         counts = x.rename(
             columns={
@@ -271,6 +276,76 @@ class Pressure(TestCase):
 
 
 class CurrentEligibility(TestCase):
+    def test_award_override(self):
+        from nba_hub.pressure_prime import SNAPSHOT, select
+
+        a = select(pd.read_csv(SNAPSHOT))
+        self.assertEqual(a.award_override.sum(), 34)
+        self.assertEqual(a.reason.eq("retained").sum(), 370)
+        self.assertTrue(
+            a.loc[a.qualifying_awards.ne(""), "reason"].eq("retained").all()
+        )
+        rows = a.set_index(["player_id", "season"])
+        for key, award in [
+            ((202695, 2013), "finals_mvp"),
+            ((959, 2004), "mvp"),
+            ((467, 2002), "second_team"),
+            ((708, 2007), "first_team"),
+        ]:
+            self.assertIn(award, rows.at[key, "qualifying_awards"])
+            self.assertTrue(rows.at[key, "award_override"])
+        self.assertFalse(rows.at[(959, 2008), "award_override"])
+        self.assertFalse(a.loc[a.season.eq(2026), "award_override"].any())
+
+    def test_prime_snapshot(self):
+        from nba_hub.pressure_prime import SNAPSHOT, select
+
+        a = select(pd.read_csv(SNAPSHOT))
+        kept = a[a.reason == "retained"]
+        self.assertEqual(
+            set(kept[kept.season == 2026].player_id),
+            {
+                201939,
+                203076,
+                203507,
+                203999,
+                1626164,
+                1628369,
+                1628378,
+                1628983,
+                1629029,
+                1630595,
+                1641705,
+            },
+        )
+        self.assertIn(1999, kept[kept.player_id == 977].season.tolist())
+        self.assertEqual(
+            [
+                int((kept.player_id == i).sum())
+                for i in [893, 203954, 2544, 201142, 977, 201939, 201935]
+            ],
+            [2, 8, 21, 17, 14, 14, 12],
+        )
+        self.assertEqual(
+            a[(a.player_id == 203954) & (a.season == 2024)].reason.item(),
+            "low_availability_and_performance",
+        )
+
+    def test_provisional_season(self):
+        rows = pd.DataFrame(
+            {
+                "player_id": [1] * 4,
+                "season": [2023, 2024, 2025, 2026],
+                "regular_gp": [60, 65, 70, 1],
+                "regular_ppg": [15, 18, 20, 9],
+            }
+        )
+        self.assertEqual(
+            eligible(rows, 2, None).reason.tolist(),
+            ["low_ppg", "low_ppg", "retained", "retained"],
+        )
+        self.assertEqual(eligible(rows, 2, 40).reason.iloc[-1], "short")
+
     def test_scoring_choice(self):
         rows = pd.DataFrame(
             {
@@ -294,12 +369,12 @@ class CurrentEligibility(TestCase):
             {
                 "season": ["2026-27"] * 2,
                 "game_id": ["a", "b"],
-                "player_id": [2544, 2544],
+                "player_id": [201939, 201939],
                 "pts": [10, 30],
             }
         )
         with patch("pandas.read_parquet", return_value=logs):
-            _, rows = cohort_data("ever_all_nba_first", [2026], 0, 0, [2544])
+            _, rows = cohort_data("ever_all_nba_first", [2026], 2, None, [201939])
             self.assertEqual(rows.regular_ppg.item(), 20)
             self.assertEqual(rows.regular_gp.item(), 2)
         with self.assertRaises(ValueError):
