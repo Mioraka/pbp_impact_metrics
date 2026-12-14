@@ -35,7 +35,7 @@ All times are scheduled start times. GitHub may start jobs later. Use **Actions 
 
 | Workflow | Trigger | Result |
 | --- | --- | --- |
-| [Daily master](.github/workflows/build-player-league-master.yml) | 07:00 Toronto, manual | Run [daily data](scripts/daily_data.py) for logs, ShotDetail, tracked master, league volume and award careers. See [freshness](data/freshness.json) |
+| [Daily master](.github/workflows/build-player-league-master.yml) | 07:00 Toronto, manual | Run [daily data](scripts/daily_data.py) for logs, [fantasy rankings](METRICS.md#nine-category-fantasy-rankings), ShotDetail, tracked master, league volume and award careers. See [freshness](data/freshness.json) |
 | [NBA player tracking](.github/workflows/nba-tracking.yml) | Manual only | Current season only. Automatic refresh and historical retries are disabled |
 | [NBA play types](.github/workflows/nba-playtypes.yml) | 13:37 UTC, manual, selected PR checks | Update current player offense and fill missing historical partitions. PRs only validate |
 | [ESPN play-by-play](docs/disabled/refresh-espn-pbp.yml.disabled) | Disabled | Archived seasonal files, live supplement, shot zones and manifest to [Releases](https://github.com/Mioraka/pbp_impact_metrics/releases/tag/espn-nba-play-by-play) |
