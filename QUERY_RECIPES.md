@@ -136,3 +136,15 @@ Follow the [M1.6 input and scoring guide](docs/expected-shooting-fta.md).
 For a player across seasons, sum `shooting_fta` and `expected` separately
 over the same rows, then divide those sums. For per-game values divide each
 sum by total games. State which seasons used fallback estimates.
+
+## Current nine-category fantasy rankings
+
+Read `data/fantasy_zscore_current.csv` and filter `qualified == True` for
+the leaderboard. Inspect `through`, `max_team_gp` and `min_gp` for the
+coverage date and eligibility cutoff. The daily master workflow publishes
+the CSV after the regular-season game logs refresh successfully. To
+recalculate from a local snapshot with a separate output path, run:
+
+```bash
+python scripts/fantasy_rankings.py --season 2026-27 --out /tmp/fantasy-rankings.csv
+```
