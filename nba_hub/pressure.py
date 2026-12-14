@@ -130,6 +130,7 @@ def pressure_scoring(
     by_season=False,
     min_games=1,
     metric="pp75",
+    exclusion_metric="ppg",
 ):
     years = list(range(seasons[0], seasons[1] + 1))
     if (
@@ -165,8 +166,29 @@ def pressure_scoring(
     for f in files:
         if not f.exists():
             raise FileNotFoundError(f"{f} missing. See docs/possessions.md")
+    if exclusion_metric not in ("ppg", "pp75"):
+        raise ValueError(exclusion_metric)
+    rates = None
+    if exclusion_metric == "pp75":
+        with duckdb.connect(config={"threads": 4}) as source:
+            source.from_parquet([str(f) for f in files]).create_view("raw")
+            rates = source.sql("""
+                WITH lineup AS (
+                    SELECT left(season,4)::INTEGER AS season, offense_team, events,
+                           unnest(offense_players) AS player_id
+                    FROM raw WHERE season_type='Regular Season' AND counted
+                    AND (recovery_method IS NULL OR recovery_method='same_game_lineup')
+                    AND len(offense_players)=5 AND list_unique(offense_players)=5 AND list_min(offense_players)>0
+                    AND len(defense_players)=5 AND list_unique(defense_players)=5 AND list_min(defense_players)>0
+                )
+                SELECT player_id, season, count(*) AS regular_possessions,
+                       75.0 * sum(coalesce(list_sum(list_transform(events, lambda e:
+                       if(e.stat='PTS' AND e.team_id=offense_team AND e.player_id=player_id,e.value,0))),0))
+                       / count(*) AS regular_pp75
+                FROM lineup GROUP BY player_id, season
+            """).df()
     people, audit = cohort_data(
-        cohort, years, exclude_lowest_ppg, min_regular_gp, players
+        cohort, years, exclude_lowest_ppg, min_regular_gp, players, rates
     )
     retained = audit.loc[audit.reason == "retained", ["player_id", "season"]].rename(
         columns={"season": "yr"}
@@ -299,7 +321,7 @@ def inputs(a):
         files.append("scripts/pressure/first_team_seasons.csv")
     elif a.cohort != "all":
         files.append("data/award_history.csv")
-    if a.results == "recorded" or a.cohort not in CHOICES[:2]:
+    if a.years[1] > 2025 or a.results == "recorded" or a.cohort not in CHOICES[:2]:
         files.append("data/nba_player_game_logs.parquet")
     checks = {name: digest(ROOT / name) for name in files}
     for year in range(a.years[0], a.years[1] + 1):
@@ -321,6 +343,7 @@ def main(argv=None):
     p.add_argument(
         "--band", type=int, nargs=3, metavar=("LOW", "HIGH", "MIN"), action="append"
     )
+    p.add_argument("--exclusion-metric", choices=["ppg", "pp75"], default="ppg")
     p.add_argument("--drop", type=int, default=2)
     p.add_argument("--gp", type=int, default=40)
     p.add_argument("--players", type=int, nargs="+")
@@ -399,6 +422,7 @@ def main(argv=None):
         by_season=a.by_season,
         min_games=a.min_games,
         metric=a.metric,
+        exclusion_metric=a.exclusion_metric,
     )
     a.out.mkdir(parents=True, exist_ok=True)
     for name, data in [
