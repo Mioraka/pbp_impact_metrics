@@ -1,9 +1,9 @@
 # NBA player portraits
 
-Use [index.csv](index.csv) to look up NBA IDs, asset paths, SHA-256 checksums
-and original photo URLs. The initial set has 43 real photographs and 29 anime
-portraits. Both sets cover every MVP for seasons ending 1980 through 2026,
-Victor Wembanyama and Luka Dončić. Blank anime cells indicate no artwork.
+For generation and revisions, start with the [anime headshot guide](ANIME.md)
+and [approved visual catalogue](GALLERY.md). For coverage, use [index.csv](index.csv).
+It records NBA IDs, relative paths, SHA-256 checksums and original photo URLs.
+Blank cells indicate missing assets for that style. The two sets can differ.
 
 ## Offline use
 
@@ -36,11 +36,11 @@ saved style. Legacy settings use their custom folder or text-only rendering.
 
 ## Provenance and maintenance
 
-Original NBA CDN photos retain their original bytes. The anime PNGs are square
-extracts of the color-restored 29-player artwork. The loader applies the circular
+Original NBA CDN photos retain their original bytes. The collection combines early
+color-restored artwork and individually generated or revised anime portraits. The loader applies the circular
 mask at render time. The source URLs can change, so use the hashes for exact
 verification. Third-party photographs retain their original rights.
 
 When adding a player, check their NBA ID, add each available PNG under its
 numeric filename, and update the matching index row and hashes. Run
-`python -m unittest tests.test_portraits` to validate installed sets.
+`python -m unittest discover -s tests -p test_portraits.py` to validate installed sets.
