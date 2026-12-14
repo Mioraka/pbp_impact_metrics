@@ -4,6 +4,13 @@ Start here in Mioraka/pbp_impact_metrics. Use one repository revision for code,
 inputs and settings. Record its SHA. Read [engine details](pressure.md) only
 for options beyond this guide or [storage](possessions.md) for recovery.
 
+Default career reports span 1996–97 through 2026–27. Apply the two lowest
+PPG exclusions and 40 GP minimum to completed seasons only. Retain 2026–27
+provisionally from one logged RS game in both pressure and baseline totals.
+Explicit --gp applies to all seasons. Include available current games alongside
+historical RS and playoffs. For historical replication or playoff-only reports
+before the current playoffs use --years 1996 2025. Report partial coverage.
+
 ## Choose inputs by season start year
 
 - **1996–2025** (1996–97 through 2025–26). Use the possessions-v1 release.
@@ -26,11 +33,11 @@ for options beyond this guide or [storage](possessions.md) for recovery.
 
 ## Execute locally
 
-For the historical First Team study, verify all 30 years with
+For the default First Team study, verify all 30 years with
 `python -m nba_hub.possession_store verify` and run
 `python -m nba_hub.pressure --charts none --out /tmp/first-team`.
 Defaults cover Q4 and every OT, last 24 seconds, trailing 1–3 (15 possessions)
-and tied (10). Drop the two lowest RS **PPG** seasons before requiring 40 GP.
+and tied (10). Historical exclusions remain PPG-based.
 PP75 exclusions require an explicit request. Include every baseline season
 even if the requested output is a single player.
 
