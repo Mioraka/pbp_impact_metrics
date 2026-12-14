@@ -29,21 +29,27 @@ jobs:
           cache: pip
       - run: python -m pip install -r requirements-possessions.txt
       - name: Sync missing finals and recent corrections
+        if: github.event_name != 'pull_request'
         id: sync
         continue-on-error: true
         run: |
           year=$(date -u +%Y)
           if [ "$(date -u +%m)" -lt 10 ]; then year=$((year-1)); fi
           echo "YEAR=$year" >> "$GITHUB_ENV"
-          rm -f "data/hub/possessions/$year.coverage.json"
+          touch /tmp/sync-start
           python -m nba_hub.possession_store sync "$year" --recent 3
+      - name: Use the committed season for offline pull request checks
+        if: github.event_name == 'pull_request'
+        run: echo "YEAR=2026" >> "$GITHUB_ENV"
       - name: Verify new coverage and run the current-season engine
         run: |
           test -s "data/hub/possessions/$YEAR.coverage.json"
+          if [ -f /tmp/sync-start ]; then test "data/hub/possessions/$YEAR.coverage.json" -nt /tmp/sync-start; fi
           cat "data/hub/possessions/$YEAR.coverage.json" >> "$GITHUB_STEP_SUMMARY"
           python -m nba_hub.possession_store verify "$YEAR"
           python -m nba_hub.pressure --years "$YEAR" "$YEAR" --phase rs --drop 0 --gp 0 --charts none --out /tmp/current
       - uses: actions/upload-artifact@v4
+        if: github.event_name != 'pull_request'
         with:
           name: current-pressure
           path: data/hub/possessions/${{ env.YEAR }}.*
