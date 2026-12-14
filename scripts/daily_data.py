@@ -13,6 +13,7 @@ from pathlib import Path
 import pandas as pd
 
 import canonical_master as canonical
+import fantasy_rankings
 from current_volume import RAW, STATUS, refresh_league
 from coverage_refresh import DATA, CAREERS, current
 from refresh_current_season import current_season, refresh
@@ -103,6 +104,12 @@ def daily(cache):
         run('master', lambda: refresh(DATA, season, cache), [DATA / name for name in (
             'player_advanced_metrics.csv', 'league_season_averages.csv', 'player_on_off_volume.csv',
             'player_league_master.csv', 'run_manifest.json', 'request_log.json')])
+    if 'game_logs' in failures:
+        states.setdefault('fantasy_rankings', {}).update(
+            status='skipped', reason='game logs unavailable')
+    else:
+        run('fantasy_rankings', lambda: fantasy_rankings.refresh(LOG, season, fantasy_rankings.OUTPUT),
+            [fantasy_rankings.OUTPUT])
     if 'master' not in failures:
         run('league_volume', lambda: refresh_league(season, cache), [RAW, STATUS])
         if 'game_logs' in failures:

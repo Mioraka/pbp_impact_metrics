@@ -99,3 +99,34 @@ Compare actual to expected using the ratio of sums. Report model, coverage
 and any M1.5 fallback. The historical action counts use season starting year
 `y`, NBA player `id` and all recorded FGA as `attempts`. The five selected
 counts cover only a subset of those attempts.
+
+## Nine-category fantasy rankings
+
+The daily CSV uses current regular-season game logs and combines traded stints
+by NBA player ID before calculating per-game rates. The minimum GP is
+`ceil(50 × max_team_gp / 82)`, where `max_team_gp` is the largest completed
+regular-season team game count in those logs. Every player faces the same
+daily cutoff. The CSV includes numeric scores for all players and ranks only
+for eligible players. Ties share the same rank.
+
+The scoring model uses the equally weighted mean of 3PM, PTS, REB, AST, STL,
+BLK, inverted TOV, volume-adjusted FG% and volume-adjusted FT% z-scores. Each
+counting category uses the reference mean and sample standard deviation.
+For shooting, the baseline is the reference players' attempt-weighted
+percentage using their per-game attempts. The numerator is the player's
+per-game makes minus their per-game attempts times that percentage. The
+denominator is the sample standard deviation of the same shooting impact
+among the reference players. A category with zero or undefined standard
+deviation contributes zero.
+
+The daily implementation first scores the qualifying pool against itself,
+then uses the 150 highest preliminary scores as the final reference group
+(or all qualifiers when fewer than 150 qualify). Player ID breaks ties at
+the reference cutoff. The historical workbook stores calculated values.
+The 2025–26 sheet reproduces the seven counting-category z-scores from its
+150 highest-ranked eligible players using sample standard deviations. The
+shooting numerators also match using the sheet's per-game attempts and
+reported percentages. The original reference selection procedure and the
+two shooting standard deviations could not be recovered from the stored
+values. The two-pass rule and shooting denominator above define the daily
+implementation.
