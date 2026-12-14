@@ -1,8 +1,7 @@
 # High-pressure scoring
 
-Use the [published possession partitions](https://github.com/Mioraka/pbp_impact_metrics/releases/tag/possessions-v1)
-for player exposure and event totals. All references and cohort inputs are in this repository.
-Only the initial GitHub transfer requires network access. No archive or spreadsheet lookup is needed.
+Start with [the GPT quick start](pressure-start.md) for source selection and access.
+Use possessions-v1 for 1996–97 through 2025–26 and the tracked partition for 2026–27.
 
 ## Run a new question or replay an existing analysis
 
