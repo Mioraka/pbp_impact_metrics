@@ -41,7 +41,7 @@ def regular_logs(years):
         columns=["season", "game_id", "player_id", "player_name", "pts"],
         filters=[("season_type", "=", "Regular Season")],
     )
-    logs["season"] = logs.season.str[:4].astype(int)
+    logs = logs.assign(season=logs.season.str[:4].astype(int))
     logs = logs[logs.season.isin(years)]
     if logs.duplicated(["game_id", "player_id"]).any() or logs.pts.isna().any():
         raise ValueError("Duplicate or incomplete game logs")
@@ -89,7 +89,11 @@ def cohort_data(name, years, drop, minimum, players=None, rates=None):
             winners["season"] -= 1
             # The 1998-99 lockout season had no All-Star Game.
             absent = {1998} if "all_star" in name else set()
-            if {y for y in years if y <= 2025 or name.endswith("_season")} - set(winners.season) - absent:
+            if (
+                {y for y in years if y <= 2025 or name.endswith("_season")}
+                - set(winners.season)
+                - absent
+            ):
                 raise ValueError("Award history missing for requested season")
             winners["player_id"] = winners.NBA_ID.astype(int)
             people = people[people.player_id.isin(winners.player_id)]
@@ -105,7 +109,9 @@ def cohort_data(name, years, drop, minimum, players=None, rates=None):
             raise ValueError(f"Players outside cohort: {missing}")
         people = people[people.player_id.isin(players)]
     if rates is not None:
-        stats = stats.merge(rates, how="left", on=["player_id", "season"], validate="1:1")
+        stats = stats.merge(
+            rates, how="left", on=["player_id", "season"], validate="1:1"
+        )
     audit = eligible(
         stats[stats.season.isin(years) & stats.player_id.isin(people.player_id)],
         drop,

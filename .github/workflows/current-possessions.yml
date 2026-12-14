@@ -1,0 +1,65 @@
+name: Current regular-season pressure possessions
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '35 13 * * *'
+  pull_request:
+    paths:
+      - '.github/workflows/current-possessions.yml'
+      - 'nba_hub/possession_store.py'
+      - 'scripts/possessions/update.py'
+permissions:
+  contents: read
+concurrency:
+  group: current-possessions-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: python -m pip install -r requirements-possessions.txt
+      - name: Sync missing finals and recent corrections
+        id: sync
+        continue-on-error: true
+        run: |
+          year=$(date -u +%Y)
+          if [ "$(date -u +%m)" -lt 10 ]; then year=$((year-1)); fi
+          echo "YEAR=$year" >> "$GITHUB_ENV"
+          rm -f "data/hub/possessions/$year.coverage.json"
+          python -m nba_hub.possession_store sync "$year" --recent 3
+      - name: Verify new coverage and run the current-season engine
+        run: |
+          test -s "data/hub/possessions/$YEAR.coverage.json"
+          cat "data/hub/possessions/$YEAR.coverage.json" >> "$GITHUB_STEP_SUMMARY"
+          python -m nba_hub.possession_store verify "$YEAR"
+          python -m nba_hub.pressure --years "$YEAR" "$YEAR" --phase rs --drop 0 --gp 0 --charts none --out /tmp/current
+      - uses: actions/upload-artifact@v4
+        with:
+          name: current-pressure
+          path: data/hub/possessions/${{ env.YEAR }}.*
+      - name: Publish verified games and explicit gaps
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh auth setup-git
+          git config user.name github-actions[bot]
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add -f data/hub/possessions/"$YEAR".{parquet,json,coverage.json}
+          git diff --cached --quiet && exit 0
+          git commit -m "Refresh $YEAR pressure possessions and coverage"
+          git pull --rebase origin main
+          git push origin HEAD:main
+      - name: Flag missing games or failed corrections
+        if: steps.sync.outcome == 'failure'
+        run: exit 1
