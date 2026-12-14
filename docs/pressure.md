@@ -98,7 +98,11 @@ regular-season rules below for pressure totals and career baselines.
 4. Below 65% attendance, require both MPG and PP75 to reach 85% of the
    reference group with higher PP75. Use team games to date this season.
 
-Playoffs inherit regular-season decisions without a separate screen.
+Within the career First Team cohort, automatically retain any season with
+All-NBA First or Second Team, regular-season MVP or Finals MVP. This overrides
+all four screens for that season only, including the career baseline. Third
+Team alone does not qualify. Apply the override after screening so neighboring
+seasons are unchanged. Playoffs inherit the same final season decision.
 Leaderboard sample thresholds still apply. No automatic bottom-two cuts
 or named exceptions. Report partial coverage. Use eligibility.csv to audit
 decisions. For 2026–27 use --years 2026 2026 --phase rs without --drop or --gp.
@@ -228,3 +232,17 @@ sourced online. Check YEAR.coverage.json before reporting a complete season.
     python -m nba_hub.pressure --years 2026 2026 --phase rs --drop 0 --gp 0 --charts none
 
 This example bypasses eligibility. Omit --drop 0 --gp 0 for the standard study.
+
+## Award audit
+
+scripts/pressure/prime_awards.csv uses starting years and NBA IDs. The historical
+sheet's Historical Season Awards columns ALL_NBA_1, ALL_NBA_2, MVP and FMVP
+supply 1996–97 through 2024–25. The 2025–26 entries use the repository's
+player_award_selections_2025-26.csv and award_history.csv. Finals MVP for
+2025–26 is unverified and left blank. Only Wembanyama from this cohort
+appeared in those Finals and he already qualifies by First Team selection.
+Append confirmed results at season end, including standalone Finals MVP rows.
+Check five selections per team and one winner per MVP award before finalizing.
+In eligibility.csv compare screen_reason with reason. qualifying_awards lists
+all matched honors and award_override flags newly retained rows. The override
+does not change award-specific cohort membership or leaderboard sample sizes.

@@ -276,6 +276,27 @@ class Pressure(TestCase):
 
 
 class CurrentEligibility(TestCase):
+    def test_award_override(self):
+        from nba_hub.pressure_prime import SNAPSHOT, select
+
+        a = select(pd.read_csv(SNAPSHOT))
+        self.assertEqual(a.award_override.sum(), 34)
+        self.assertEqual(a.reason.eq("retained").sum(), 370)
+        self.assertTrue(
+            a.loc[a.qualifying_awards.ne(""), "reason"].eq("retained").all()
+        )
+        rows = a.set_index(["player_id", "season"])
+        for key, award in [
+            ((202695, 2013), "finals_mvp"),
+            ((959, 2004), "mvp"),
+            ((467, 2002), "second_team"),
+            ((708, 2007), "first_team"),
+        ]:
+            self.assertIn(award, rows.at[key, "qualifying_awards"])
+            self.assertTrue(rows.at[key, "award_override"])
+        self.assertFalse(rows.at[(959, 2008), "award_override"])
+        self.assertFalse(a.loc[a.season.eq(2026), "award_override"].any())
+
     def test_prime_snapshot(self):
         from nba_hub.pressure_prime import SNAPSHOT, select
 
