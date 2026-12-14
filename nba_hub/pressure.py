@@ -349,7 +349,13 @@ def inputs(a):
     if a.years[1] > 2025 or a.results == "recorded" or a.cohort not in CHOICES[:2]:
         files.append("data/nba_player_game_logs.parquet")
     if a.cohort in CHOICES[:2] and a.drop is None and a.gp is None:
-        files.extend(["nba_hub/pressure_prime.py", "scripts/pressure/prime_inputs.csv"])
+        files.extend(
+            [
+                "nba_hub/pressure_prime.py",
+                "scripts/pressure/prime_inputs.csv",
+                "scripts/pressure/prime_awards.csv",
+            ]
+        )
     checks = {name: digest(ROOT / name) for name in files}
     for year in range(a.years[0], a.years[1] + 1):
         checks[f"possessions/{year}.parquet"] = digest(a.folder / f"{year}.parquet")

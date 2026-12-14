@@ -93,4 +93,20 @@ def select(data):
             "reason",
         ] = "scoring_role"
         result.append(a.reset_index())
-    return pd.concat(result, ignore_index=True)
+    audit = pd.concat(result, ignore_index=True)
+    awards = pd.read_csv(SNAPSHOT.with_name("prime_awards.csv"))
+    flags = ["first_team", "second_team", "mvp", "finals_mvp"]
+    awards["qualifying_awards"] = (
+        awards[flags].eq(1).apply(lambda row: "|".join(row.index[row]), axis=1)
+    )
+    keys = ["player_id", "season"]
+    audit = audit.merge(
+        awards[keys + ["qualifying_awards"]], on=keys, how="left", validate="1:1"
+    )
+    audit["qualifying_awards"] = audit.qualifying_awards.fillna("")
+    audit["screen_reason"] = audit.reason
+    audit["award_override"] = audit.qualifying_awards.ne("") & audit.reason.ne(
+        "retained"
+    )
+    audit.loc[audit.award_override, "reason"] = "retained"
+    return audit

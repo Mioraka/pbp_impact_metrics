@@ -14,7 +14,11 @@ regular-season rules below for pressure totals and career baselines.
 4. Below 65% attendance, require both MPG and PP75 to reach 85% of the
    reference group with higher PP75. Use team games to date this season.
 
-Playoffs inherit regular-season decisions without a separate screen.
+Within the career First Team cohort, automatically retain any season with
+All-NBA First or Second Team, regular-season MVP or Finals MVP. This overrides
+all four screens for that season only, including the career baseline. Third
+Team alone does not qualify. Apply the override after screening so neighboring
+seasons are unchanged. Playoffs inherit the same final season decision.
 Leaderboard sample thresholds still apply. No automatic bottom-two cuts
 or named exceptions. Report partial coverage. Use eligibility.csv to audit
 decisions. For 2026–27 use --years 2026 2026 --phase rs without --drop or --gp.
