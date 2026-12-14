@@ -146,3 +146,21 @@ python -m nba_hub.possession_store fetch 2023 2024 --tag possessions-v2 --sha256
 Fetch downloads only requested years plus the audit and manifest. It verifies
 hashes before installation and rejects conflicting local files. Use --folder
 to isolate revisions. A complete historical verification requires all 30 base years.
+
+## Individual possession endings
+
+For an explicit regular-season refresh, sync and verify first. Then run
+`python -m nba_hub.individual_possessions data/hub/possessions/2026.parquet data/hub/individual/2026.parquet`.
+Join game_id, period and possession_number to the input. Keep the ten-digit game ID.
+Count rows with a player_id to measure attributed possessions. A rebound continues
+the possession. Use the final offensive FGA or turnover after the last offensive
+rebound. For an unresolved ending, take the last offensive free throw shooter
+at the end clock once per possession. This fallback can include bonus trips.
+Unassigned possessions stay in the output with null player_id. Check missing games
+against the schedule before aggregating. Never treat these as a complete season
+if a game failed. The M1.6 expected FTA model uses recorded FGA independently.
+
+From 2026–27, the parser handles null actor IDs on period markers and uses
+descending time within a period with orderNumber breaking clock ties. This
+handles corrected events that were posted after the end marker. Period,
+lineup and score validations still apply. The frozen seasons are unchanged.

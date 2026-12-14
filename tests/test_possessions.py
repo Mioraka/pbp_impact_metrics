@@ -85,6 +85,12 @@ class TestStore(TestCase):
             path = folder / "2026.parquet"
             source = folder / "game.json"
             data = game()
+            # Live CDN omits period actor IDs and can post a corrected
+            # scoring play after its period end in orderNumber order.
+            opening, basket = data["game"]["actions"][:2]
+            del opening["personId"]
+            opening["teamId"] = None
+            basket["orderNumber"] = 9900000
             source.write_text(json.dumps(data))
             cmd = [
                 sys.executable,
@@ -145,3 +151,18 @@ class TestStore(TestCase):
             ):
                 fetch(Path(tmp), "possessions-test", [2023], "bad")
             self.assertFalse(list(Path(tmp).iterdir()))
+
+
+class TestIndividual(TestCase):
+    def test_single_actor(self):
+        from nba_hub.individual_possessions import actor
+
+        def event(stat, player):
+            return dict(stat=stat, player_id=player, team_id=1, clock_cs=400)
+
+        row = dict(offense_team=1, end_cs=400, events=[event("FGA", 2), event("OREB", 3)])
+        self.assertEqual(actor(row), (None, "unassigned"))
+        row["events"] += [event("FTA", 4), event("FTA", 4)]
+        self.assertEqual(actor(row), (4, "foul"))
+        row["events"].append(event("TOV", 5))
+        self.assertEqual(actor(row), (5, "TOV"))
