@@ -238,9 +238,12 @@ def sync(folder, year, recent):
     selected = sorted(
         (set(finals) - existing) | (set(finals[-recent:]) if recent else set())
     )
-    if not selected:
-        print("No games due")
-        return
+    if not finals or existing - set(finals):
+        raise ValueError(
+            "Empty or incomplete final schedule, preserve prior season file"
+        )
+    import requests
+
     failed = []
     cache = folder / "cdn"
     cache.mkdir(parents=True, exist_ok=True)
@@ -254,10 +257,30 @@ def sync(folder, year, recent):
             subprocess.run(
                 [sys.executable, SCRIPTS / "update.py", folder, source], check=True
             )
-        except (OSError, KeyError, ValueError, subprocess.CalledProcessError) as error:
+        except (
+            OSError,
+            KeyError,
+            ValueError,
+            requests.RequestException,
+            subprocess.CalledProcessError,
+        ) as error:
             print(gid, error, file=sys.stderr)
             failed.append(gid)
-    if failed:
+    if not path.exists():
+        raise RuntimeError("No verified games")
+    verify(folder, [year])
+    accepted = set(pq.read_table(path, columns=["game_id"])["game_id"].to_pylist())
+    missing = sorted(set(finals) - accepted)
+    report = {
+        "season": year,
+        "scheduled_finals": len(finals),
+        "verified": len(accepted),
+        "missing": missing,
+        "failed_refresh": sorted(failed),
+        "sha256": digest(path),
+    }
+    (folder / f"{year}.coverage.json").write_text(json.dumps(report, indent=2) + "\n")
+    if missing or failed:
         raise RuntimeError(f"Unprocessed NBA games: {failed}")
 
 

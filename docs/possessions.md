@@ -122,7 +122,15 @@ are rejected and require review. Successful reruns replace the entire game by ID
 Use a single writer per directory. Sync uses the NBA regular-season calendar,
 requests missing finals and revisits the latest N. It caches the JSON locally
 and reports failed games. Use update for playoff games and older corrections.
-No scheduled sync is enabled. The historical recovery estimator never runs
+The current-possessions workflow runs daily at 13:35 UTC from main.
+It uses the existing NBA CDN schedule and play-by-play adapter. Missing finals
+are retried daily alongside the latest three games. It commits the verified
+season, source hashes and YEAR.coverage.json after a pressure smoke test.
+A partial run reports missing game IDs and failed corrections and fails visibly
+after preserving validated games. If the schedule or validation fails before
+the report is written, no new snapshot is published. Use the existing saved
+master for gaps only after validating schema, keys and overlap. Never replace
+the pinned historical pair with a later extended master. The historical recovery estimator never runs
 automatically on current games. Report partial season coverage.
 
 ## Storage and explicit GitHub transfer

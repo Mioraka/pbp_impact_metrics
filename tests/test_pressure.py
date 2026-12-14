@@ -268,3 +268,39 @@ class Pressure(TestCase):
                 ]
             )
             self.assertEqual(pd.read_csv(first / "leaders.csv").pp75.item(), 37.5)
+
+
+class CurrentEligibility(TestCase):
+    def test_scoring_choice(self):
+        rows = pd.DataFrame(
+            {
+                "player_id": [1, 1, 1],
+                "season": [2024, 2025, 2026],
+                "regular_gp": [60, 65, 20],
+                "regular_ppg": [15, 18, 20],
+                "regular_pp75": [30, 25, 28],
+            }
+        )
+        self.assertEqual(
+            eligible(rows, 1, 40).reason.tolist(), ["low_ppg", "retained", "short"]
+        )
+        self.assertEqual(
+            eligible(rows, 1, 40, "pp75").reason.tolist(),
+            ["retained", "low_pp75", "short"],
+        )
+
+    def test_current_first_team(self):
+        logs = pd.DataFrame(
+            {
+                "season": ["2026-27"] * 2,
+                "game_id": ["a", "b"],
+                "player_id": [2544, 2544],
+                "pts": [10, 30],
+            }
+        )
+        with patch("pandas.read_parquet", return_value=logs):
+            _, rows = cohort_data("ever_all_nba_first", [2026], 0, 0, [2544])
+            self.assertEqual(rows.regular_ppg.item(), 20)
+            self.assertEqual(rows.regular_gp.item(), 2)
+        with self.assertRaises(ValueError):
+            cohort_data("first_season", [2026], 0, 0)

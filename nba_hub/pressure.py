@@ -187,6 +187,20 @@ def pressure_scoring(
                        / count(*) AS regular_pp75
                 FROM lineup GROUP BY player_id, season
             """).df()
+    import json
+
+    for f in files:
+        report = f.with_suffix(".coverage.json")
+        if report.exists():
+            info = json.loads(report.read_text())
+            if info["sha256"] != digest(f):
+                raise ValueError(f"Stale coverage report for {f}")
+            if info["missing"] or info["failed_refresh"]:
+                import warnings
+
+                warnings.warn(
+                    f"{f}: partial or stale coverage. See {report}", stacklevel=2
+                )
     people, audit = cohort_data(
         cohort, years, exclude_lowest_ppg, min_regular_gp, players, rates
     )

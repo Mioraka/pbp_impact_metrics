@@ -1,5 +1,17 @@
 # NBA research in PBP Impact Stats
 
+## Research source priority
+
+Use tracked repository data and verified repository releases first. For gaps,
+use existing project files, saved query packages and previously approved
+spreadsheets. State the fallback and its coverage. If these sources cannot
+answer the requested analysis, report the missing years, fields or games.
+Do not search the web, download external archives or launch ad hoc provider
+requests to fill research gaps. The sole research exception is a missing
+player headshot needed for a particular chart. Check local portraits first
+and record the image source. Existing scheduled ingestion is separate from
+analysis. For pressure eligibility default to PPG, with PP75 only on request.
+
 ## High-pressure scoring, clutch and late-game player comparisons
 
 Use `python -m nba_hub.pressure` for possession-start analysis. Read
