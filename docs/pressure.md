@@ -33,7 +33,7 @@ python -m nba_hub.pressure
 ```
 
 Skip fetch if the checked partitions already exist. The default is 1996–97 to
-2025–26, regular season plus playoffs, Q4 and every OT, last 24 seconds of each
+2026–27, regular season plus available playoffs, Q4 and every OT, last 24 seconds of each
 period. Trailing 1–3 needs 15 possessions and tied needs 10. The threshold
 only affects ranking. For example, Michael Jordan has 11 points on 10 tied
 possessions across 9 games, or 82.5 PTS/75. This is a small sample.
@@ -49,7 +49,7 @@ query against the independent historical result and exports an English example.
 python -m nba_hub.pressure --seconds full --top 20 --out data/hub/full
 
 # Two minutes, playoff games only, ever All-NBA, without season exclusions
-python -m nba_hub.pressure --cohort ever_all_nba --phase po --seconds 120 --drop 0 --gp 0 --out data/hub/post
+python -m nba_hub.pressure --years 1996 2025 --cohort ever_all_nba --phase po --seconds 120 --drop 0 --gp 0 --out data/hub/post
 
 # Three-player regular-season comparison in Q4 with three-point bins
 python -m nba_hub.pressure --cohort all --players 893 2544 977 --phase rs --periods q4 --seconds full --band -6 -4 0 --band -3 -1 0 --band 0 0 0 --band 1 3 0 --band 4 6 0 --charts both --out data/hub/comparison
@@ -88,7 +88,14 @@ together and recheck the cohort before extending First Team coverage.
 Other cohorts compute GP and unrounded PPG from regular-season game logs.
 Unresolved award IDs cannot assign player exposure.
 
-Within the selected years remove each player's two lowest regular-season PPG
+Default career reports span 1996–97 through 2026–27. Apply the two lowest
+PPG exclusions and 40 GP minimum to completed seasons only. Retain 2026–27
+provisionally from one logged RS game in both pressure and baseline totals.
+Explicit --gp applies to all seasons. Include available current games alongside
+historical RS and playoffs. For historical replication or playoff-only reports
+before the current playoffs use --years 1996 2025. Report partial coverage.
+
+Within the selected completed years remove each player's two lowest regular-season PPG
 seasons first (earlier year first for ties), then exclude remaining seasons
 with fewer than 40 regular-season games. --drop and --gp change those settings.
 Same-season award restrictions follow these exclusions. Career PTS/75 uses
@@ -191,7 +198,7 @@ sourced online. Check YEAR.coverage.json before reporting a complete season.
     python -m nba_hub.pressure --years 2026 2026 --phase rs --drop 0 --gp 0 --charts none
 
 For this single-season example the exclusions are explicitly disabled.
-Defaults remain two lowest regular-season PPG seasons, then 40 GP. Set
+Completed seasons use two lowest regular-season PPG exclusions, then 40 GP. Set
 --exclusion-metric pp75 to rank exclusions by regular-season points per 75
 valid on-court offensive possessions across all periods, even for a playoff
 report. Missing rates raise an error. The ranking metric is independent.

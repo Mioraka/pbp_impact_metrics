@@ -203,7 +203,7 @@ class Pressure(TestCase):
     def test_original_first_team_result(self):
         from nba_hub.pressure import pressure_scoring
 
-        x, _, _ = pressure_scoring(results="inferred")
+        x, _, _ = pressure_scoring(seasons=(1996, 2025), results="inferred")
         self.assertEqual(len(x), 234)
         counts = x.rename(
             columns={
@@ -271,6 +271,21 @@ class Pressure(TestCase):
 
 
 class CurrentEligibility(TestCase):
+    def test_provisional_season(self):
+        rows = pd.DataFrame(
+            {
+                "player_id": [1] * 4,
+                "season": [2023, 2024, 2025, 2026],
+                "regular_gp": [60, 65, 70, 1],
+                "regular_ppg": [15, 18, 20, 9],
+            }
+        )
+        self.assertEqual(
+            eligible(rows, 2, None).reason.tolist(),
+            ["low_ppg", "low_ppg", "retained", "retained"],
+        )
+        self.assertEqual(eligible(rows, 2, 40).reason.iloc[-1], "short")
+
     def test_scoring_choice(self):
         rows = pd.DataFrame(
             {
@@ -299,7 +314,7 @@ class CurrentEligibility(TestCase):
             }
         )
         with patch("pandas.read_parquet", return_value=logs):
-            _, rows = cohort_data("ever_all_nba_first", [2026], 0, 0, [2544])
+            _, rows = cohort_data("ever_all_nba_first", [2026], 2, None, [2544])
             self.assertEqual(rows.regular_ppg.item(), 20)
             self.assertEqual(rows.regular_gp.item(), 2)
         with self.assertRaises(ValueError):

@@ -21,6 +21,9 @@ CHOICES = [
 
 
 def eligible(seasons, drop, minimum, metric="ppg"):
+    default_gp = minimum is None
+    if default_gp:
+        minimum = 40
     if drop < 0 or minimum < 0 or seasons.duplicated(["player_id", "season"]).any():
         raise ValueError("Invalid eligibility cutoffs or duplicate seasons")
     if metric not in ("ppg", "pp75"):
@@ -31,7 +34,12 @@ def eligible(seasons, drop, minimum, metric="ppg"):
     data = seasons.sort_values(["player_id", field, "season"]).copy()
     data["reason"] = "retained"
     data.loc[data.regular_gp < minimum, "reason"] = "short"
-    data.loc[data.groupby("player_id").cumcount() < drop, "reason"] = "low_" + metric
+    provisional = data.season.eq(2026)
+    if default_gp:
+        data.loc[provisional & data.regular_gp.ge(1), "reason"] = "retained"
+    completed = data.loc[~provisional]
+    low = completed.groupby("player_id").cumcount() < drop
+    data.loc[completed.index[low], "reason"] = "low_" + metric
     return data.sort_values(["player_id", "season"])
 
 

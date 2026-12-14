@@ -115,13 +115,13 @@ def rate(num, den, scale=100):
 
 def pressure_scoring(
     cohort="ever_all_nba_first",
-    seasons=(1996, 2025),
+    seasons=(1996, 2026),
     phase="both",
     seconds=24,
     margins=((-3, -1), (0, 0)),
     min_possessions=(15, 10),
     exclude_lowest_ppg=2,
-    min_regular_gp=40,
+    min_regular_gp=None,
     players=None,
     periods="late",
     folder=FOLDER,
@@ -225,7 +225,11 @@ def pressure_scoring(
             count(*) filter(where counted and recovery_method='same_game_lineup') restored
             FROM master GROUP BY ALL ORDER BY 1,2"""
         ).df()
-        if len(coverage) != len(years) * len(phases) or set(coverage.yr) != set(years):
+        expected = {(y, s) for y in years for s in PHASES[phase]}
+        missing = expected - set(zip(coverage.yr, coverage.season_type))
+        if phase == "both":
+            missing.discard((2026, "Playoffs"))
+        if missing or set(coverage.yr) != set(years):
             raise ValueError("Requested phase unavailable in one or more seasons")
         if results == "recorded":
             db.from_parquet(
@@ -350,7 +354,7 @@ def main(argv=None):
 
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--cohort", choices=CHOICES, default=CHOICES[0])
-    p.add_argument("--years", nargs=2, type=int, default=[1996, 2025])
+    p.add_argument("--years", nargs=2, type=int, default=[1996, 2026])
     p.add_argument("--phase", choices=PHASES, default="both")
     p.add_argument("--periods", choices=["late", "q4", "ot", "all"], default="late")
     p.add_argument("--seconds", default="24", help="Remaining seconds or full")
@@ -359,7 +363,7 @@ def main(argv=None):
     )
     p.add_argument("--exclusion-metric", choices=["ppg", "pp75"], default="ppg")
     p.add_argument("--drop", type=int, default=2)
-    p.add_argument("--gp", type=int, default=40)
+    p.add_argument("--gp", type=int, help="Override GP minimum for all seasons")
     p.add_argument("--players", type=int, nargs="+")
     p.add_argument("--top", type=int, default=10)
     p.add_argument("--folder", type=Path, default=FOLDER)

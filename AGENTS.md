@@ -14,6 +14,13 @@ analysis. For pressure eligibility default to PPG, with PP75 only on request.
 
 ## High-pressure scoring, clutch and late-game player comparisons
 
+Default career reports span 1996–97 through 2026–27. Apply the two lowest
+PPG exclusions and 40 GP minimum to completed seasons only. Retain 2026–27
+provisionally from one logged RS game in both pressure and baseline totals.
+Explicit --gp applies to all seasons. Include available current games alongside
+historical RS and playoffs. For historical replication or playoff-only reports
+before the current playoffs use --years 1996 2025. Report partial coverage.
+
 Use `python -m nba_hub.pressure` for possession-start analysis. Start with
 [the GPT quick start](docs/pressure-start.md). Consult the engine guide only as needed. The First Team leaderboard
 is one example. Recompute each new question from the requested inputs.
