@@ -136,3 +136,6 @@ Follow the [M1.6 input and scoring guide](docs/expected-shooting-fta.md).
 For a player across seasons, sum `shooting_fta` and `expected` separately
 over the same rows, then divide those sums. For per-game values divide each
 sum by total games. State which seasons used fallback estimates.
+
+For individual possession counts, [export the season](docs/possessions.md#individual-possession-endings)
+then group assigned rows by player_id. Check unassigned and missing games separately.

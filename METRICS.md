@@ -99,3 +99,6 @@ Compare actual to expected using the ratio of sums. Report model, coverage
 and any M1.5 fallback. The historical action counts use season starting year
 `y`, NBA player `id` and all recorded FGA as `attempts`. The five selected
 counts cover only a subset of those attempts.
+
+Individual endings use one counted possession per game, period and possession number.
+See [attribution and coverage](docs/possessions.md#individual-possession-endings).
