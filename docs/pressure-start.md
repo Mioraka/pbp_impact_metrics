@@ -7,6 +7,8 @@ for options beyond this guide or [storage](possessions.md) for recovery.
 Default career reports span 1996–97 through 2026–27. Apply the two lowest
 PPG exclusions and 40 GP minimum to completed seasons only. Retain 2026–27
 provisionally from one logged RS game in both pressure and baseline totals.
+Exclude only the 2026–27 rows of LeBron James, Kevin Durant and James Harden
+from pressure and career totals, even with --gp 0. Earlier years follow normal rules.
 Explicit --gp applies to all seasons. Include available current games alongside
 historical RS and playoffs. For historical replication or playoff-only reports
 before the current playoffs use --years 1996 2025. Report partial coverage.
@@ -44,7 +46,7 @@ even if the requested output is a single player.
 For a current-season player without historical exclusions, for example
 
 ```sh
-python -m nba_hub.pressure --years 2026 2026 --phase rs --cohort all --players 2544 --drop 0 --gp 0 --periods late --seconds 120 --band -3 -1 1 --charts none --out /tmp/current-player
+python -m nba_hub.pressure --years 2026 2026 --phase rs --cohort all --players 201939 --drop 0 --gp 0 --periods late --seconds 120 --band -3 -1 1 --charts none --out /tmp/current-player
 ```
 
 Use a fresh output directory. Inspect coverage.csv, eligibility.csv and

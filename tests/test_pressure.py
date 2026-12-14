@@ -271,6 +271,19 @@ class Pressure(TestCase):
 
 
 class CurrentEligibility(TestCase):
+    def test_current_exclusions(self):
+        ids = [2544, 201142, 201935, 201939]
+        rows = pd.DataFrame(
+            [(pid, year, 60, 25) for pid in ids for year in (2025, 2026)],
+            columns=["player_id", "season", "regular_gp", "regular_ppg"],
+        )
+        for gp in (None, 0, 40):
+            audit = eligible(rows, 0, gp).set_index(["player_id", "season"])
+            for pid in ids:
+                self.assertEqual(audit.loc[(pid, 2025), "reason"], "retained")
+                reason = "retained" if pid == 201939 else "excluded_2026_27"
+                self.assertEqual(audit.loc[(pid, 2026), "reason"], reason)
+
     def test_provisional_season(self):
         rows = pd.DataFrame(
             {
@@ -309,12 +322,12 @@ class CurrentEligibility(TestCase):
             {
                 "season": ["2026-27"] * 2,
                 "game_id": ["a", "b"],
-                "player_id": [2544, 2544],
+                "player_id": [201939, 201939],
                 "pts": [10, 30],
             }
         )
         with patch("pandas.read_parquet", return_value=logs):
-            _, rows = cohort_data("ever_all_nba_first", [2026], 2, None, [2544])
+            _, rows = cohort_data("ever_all_nba_first", [2026], 2, None, [201939])
             self.assertEqual(rows.regular_ppg.item(), 20)
             self.assertEqual(rows.regular_gp.item(), 2)
         with self.assertRaises(ValueError):
