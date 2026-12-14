@@ -1,8 +1,7 @@
 # High-pressure scoring
 
-Use the [published possession partitions](https://github.com/Mioraka/pbp_impact_metrics/releases/tag/possessions-v1)
-for player exposure and event totals. All references and cohort inputs are in this repository.
-Only the initial GitHub transfer requires network access. No archive or spreadsheet lookup is needed.
+Start with [the GPT quick start](pressure-start.md) for source selection and access.
+Use possessions-v1 for 1996–97 through 2025–26 and the tracked partition for 2026–27.
 
 ## Run a new question or replay an existing analysis
 
@@ -182,3 +181,20 @@ Keep both run directories (po, rs), comparison.csv and scatter.png.
   `render(data, path, heading=..., subtitle=...)` with updated Chinese captions.
   The renderer scales axes automatically unless limits are supplied. Pass
   offsets as NBA ID to (dx, dy) in points to avoid collisions.
+
+## Current season and eligibility
+
+Use repository partitions first, then existing project sources. Report any
+remaining gaps without web research. Only missing chart headshots may be
+sourced online. Check YEAR.coverage.json before reporting a complete season.
+
+    python -m nba_hub.pressure --years 2026 2026 --phase rs --drop 0 --gp 0 --charts none
+
+For this single-season example the exclusions are explicitly disabled.
+Defaults remain two lowest regular-season PPG seasons, then 40 GP. Set
+--exclusion-metric pp75 to rank exclusions by regular-season points per 75
+valid on-court offensive possessions across all periods, even for a playoff
+report. Missing rates raise an error. The ranking metric is independent.
+The First Team career cohort stays frozen through 2025–26. Later GP and
+unrounded PPG come from repository logs. Award-season queries still require
+actual selections. Use --phase rs until playoff partitions are available.

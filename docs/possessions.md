@@ -122,7 +122,15 @@ are rejected and require review. Successful reruns replace the entire game by ID
 Use a single writer per directory. Sync uses the NBA regular-season calendar,
 requests missing finals and revisits the latest N. It caches the JSON locally
 and reports failed games. Use update for playoff games and older corrections.
-No scheduled sync is enabled. The historical recovery estimator never runs
+The current-possessions workflow runs daily at 13:35 UTC from main.
+It uses the existing NBA CDN schedule and play-by-play adapter. Missing finals
+are retried daily alongside the latest three games. It commits the verified
+season, source hashes and YEAR.coverage.json after a pressure smoke test.
+A partial run reports missing game IDs and failed corrections and fails visibly
+after preserving validated games. If the schedule or validation fails before
+the report is written, no new snapshot is published. Use the existing saved
+master for gaps only after validating schema, keys and overlap. Never replace
+the pinned historical pair with a later extended master. The historical recovery estimator never runs
 automatically on current games. Report partial season coverage.
 
 ## Storage and explicit GitHub transfer
@@ -146,3 +154,37 @@ python -m nba_hub.possession_store fetch 2023 2024 --tag possessions-v2 --sha256
 Fetch downloads only requested years plus the audit and manifest. It verifies
 hashes before installation and rejects conflicting local files. Use --folder
 to isolate revisions. A complete historical verification requires all 30 base years.
+
+## Project parity for restored fourth quarters and overtime
+
+The saved project master through 2025–26 contains 791 recovered periods.
+The totals below exclude uncounted segments from the final column.
+
+| Period | Recovery | Periods | Rows | Counted |
+|---|---|---:|---:|---:|
+| Q4 | Team only | 25 | 1,154 | 1,152 |
+| Q4 | Estimated | 415 | 19,524 | 19,524 |
+| OT | Same-game lineup | 22 | 398 | 394 |
+| OT | Team only | 307 | 5,734 | 5,692 |
+| OT | Estimated | 22 | 428 | 428 |
+
+Keep all five groups in the possession store. Only counted rows with valid
+lineups contribute to player exposure. Team-only rows lack player lineups.
+Estimates cannot establish player events, margin or clock.
+
+After fetching v1 run python -m unittest tests.test_pressure.ProjectParity.
+The expected SHA-256 values in scripts/possessions/project_hashes.json were
+computed independently from the project's extended nba-possession-master.parquet,
+restricted to season start years 1996 through 2025. Normalize integer seasons
+and rg/po labels as in nba_hub.history.partition and use project_hashes in
+tests/test_pressure.py with DuckDB 2.0.1. The test compares every normalized
+row, including nested event and lineup order, plus the recovery breakdown.
+Never regenerate the expected values from the release under test.
+
+The initial 2026–27 partition uses the extended project master through
+December 13, 2026 (358 of 367 games). Its nine missing games are in
+2026.coverage.json. If the regular schedule is unavailable, use repository
+game logs and known game IDs from the prior snapshot. This fallback cannot
+identify finals missing from both sources. Check game-log freshness. Pull
+requests exercise the committed snapshot offline. Scheduled and manual
+runs attempt the live refresh and surface provider failures.

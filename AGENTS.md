@@ -1,9 +1,21 @@
 # NBA research in PBP Impact Stats
 
+## Research source priority
+
+Use tracked repository data and verified repository releases first. For gaps,
+use existing project files, saved query packages and previously approved
+spreadsheets. State the fallback and its coverage. If these sources cannot
+answer the requested analysis, report the missing years, fields or games.
+Do not search the web, download external archives or launch ad hoc provider
+requests to fill research gaps. The sole research exception is a missing
+player headshot needed for a particular chart. Check local portraits first
+and record the image source. Existing scheduled ingestion is separate from
+analysis. For pressure eligibility default to PPG, with PP75 only on request.
+
 ## High-pressure scoring, clutch and late-game player comparisons
 
-Use `python -m nba_hub.pressure` for possession-start analysis. Read
-[the engine guide](docs/pressure.md) before running. The First Team leaderboard
+Use `python -m nba_hub.pressure` for possession-start analysis. Start with
+[the GPT quick start](docs/pressure-start.md). Consult the engine guide only as needed. The First Team leaderboard
 is one example. Recompute each new question from the requested inputs.
 
 1. Map the request to explicit season start years, RS/PO, periods, clock,
@@ -12,7 +24,7 @@ is one example. Recompute each new question from the requested inputs.
    player use `--cohort all --players ID --drop 0 --gp 0`. Use explicit bands.
    Distinguish ever-selected from award-season membership. Never apply the
    example's exclusions to an unrelated question without disclosing them.
-2. Fetch missing years from the pinned possessions-v1 release with
+2. For 1996–2025 only, fetch missing years from the pinned possessions-v1 release with
    `python -m nba_hub.possession_store fetch 2023` (replace with needed years).
    Verify existing files with `python -m nba_hub.possession_store verify 2023`.
    Use recorded results. Reserve inferred outcomes for historical replication.
@@ -25,7 +37,7 @@ is one example. Recompute each new question from the requested inputs.
    rankings as new results. If event-time scoring or another unsupported
    definition is requested, explain the scope difference before adapting it.
 
-Start at the repository root. Read the relevant entry in [DATA_CATALOG.json](DATA_CATALOG.json),
+For other research start at the repository root. Read the relevant entry in [DATA_CATALOG.json](DATA_CATALOG.json),
 then [METRICS.md](METRICS.md) and the closest example in [QUERY_RECIPES.md](QUERY_RECIPES.md).
 Use Python 3.12 with requirements-analysis.txt. No build is required for tracked research tables.
 

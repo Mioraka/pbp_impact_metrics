@@ -6,6 +6,7 @@ on:
       - 'nba_hub/pressure*.py'
       - 'nba_hub/possession_store.py'
       - 'scripts/pressure/**'
+      - 'scripts/possessions/project_hashes.json'
       - 'tests/test_pressure.py'
       - 'requirements-possessions.txt'
       - '.github/workflows/pressure.yml'
