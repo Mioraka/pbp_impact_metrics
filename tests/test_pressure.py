@@ -268,3 +268,91 @@ class Pressure(TestCase):
                 ]
             )
             self.assertEqual(pd.read_csv(first / "leaders.csv").pp75.item(), 37.5)
+
+
+class CurrentEligibility(TestCase):
+    def test_scoring_choice(self):
+        rows = pd.DataFrame(
+            {
+                "player_id": [1, 1, 1],
+                "season": [2024, 2025, 2026],
+                "regular_gp": [60, 65, 20],
+                "regular_ppg": [15, 18, 20],
+                "regular_pp75": [30, 25, 28],
+            }
+        )
+        self.assertEqual(
+            eligible(rows, 1, 40).reason.tolist(), ["low_ppg", "retained", "short"]
+        )
+        self.assertEqual(
+            eligible(rows, 1, 40, "pp75").reason.tolist(),
+            ["retained", "low_pp75", "short"],
+        )
+
+    def test_current_first_team(self):
+        logs = pd.DataFrame(
+            {
+                "season": ["2026-27"] * 2,
+                "game_id": ["a", "b"],
+                "player_id": [2544, 2544],
+                "pts": [10, 30],
+            }
+        )
+        with patch("pandas.read_parquet", return_value=logs):
+            _, rows = cohort_data("ever_all_nba_first", [2026], 0, 0, [2544])
+            self.assertEqual(rows.regular_ppg.item(), 20)
+            self.assertEqual(rows.regular_gp.item(), 2)
+        with self.assertRaises(ValueError):
+            cohort_data("first_season", [2026], 0, 0)
+
+
+def project_hashes(db):
+    """Hash normalized rows in key order, including uncounted segments and events."""
+    rows = db.sql("""
+        WITH normalized AS (
+            SELECT season,season_type,game_id,period,possession_number,
+                   offense_team,defense_team,start_cs,end_cs,start_margin,counted,
+                   offense_players,defense_players,events,recovery_method
+            FROM p
+        ), games AS (
+            SELECT season,game_id,
+                   sha256(string_agg(sha256(to_json(n)), '' ORDER BY period,possession_number)) AS h
+            FROM normalized n GROUP BY season,game_id
+        )
+        SELECT season,sha256(string_agg(h, '' ORDER BY game_id))
+        FROM games GROUP BY season ORDER BY season
+    """).fetchall()
+    return dict(rows)
+
+
+class ProjectParity(TestCase):
+    @skipUnless(Path("data/hub/possessions/1996.parquet").exists(), "needs v1")
+    def test_all_project_rows(self):
+        import duckdb
+        import json
+
+        folder = Path("data/hub/possessions")
+        expected = json.loads(
+            Path("scripts/possessions/project_hashes.json").read_text()
+        )
+        with duckdb.connect(config={"threads": 3, "memory_limit": "3GB"}) as db:
+            db.from_parquet(
+                [str(folder / f"{y}.parquet") for y in range(1996, 2026)]
+            ).create_view("p")
+            self.assertEqual(project_hashes(db), expected)
+            actual = db.sql("""
+                SELECT if(period=4,'Q4','OT') stage,recovery_method,
+                       count(distinct (game_id,period)),count(*),sum(counted)
+                FROM p WHERE recovery_method IS NOT NULL AND period>=4
+                GROUP BY ALL ORDER BY 1,2
+            """).fetchall()
+            self.assertEqual(
+                actual,
+                [
+                    ("OT", "estimated_count", 22, 428, 428),
+                    ("OT", "same_game_lineup", 22, 398, 394),
+                    ("OT", "team_reconstructed", 307, 5734, 5692),
+                    ("Q4", "estimated_count", 415, 19524, 19524),
+                    ("Q4", "team_reconstructed", 25, 1154, 1152),
+                ],
+            )

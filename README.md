@@ -2,7 +2,7 @@
 
 [Expected shooting free throws (M1.6)](docs/expected-shooting-fta.md) · [Recorded shooting FTA](docs/analysis-hub.md#persistent-shooting-free-throws)
 
-[High-pressure scoring](docs/pressure.md) uses the verified possessions-v1 GitHub Release. For missing seasons, use `python -m nba_hub.possession_store fetch 2023` with the required starting years, or omit years for all 30. Run `python -m nba_hub.pressure` for the First Team leaderboard. No web search is needed.
+[High Pressure Scoring Analysis — GPT quick start](docs/pressure-start.md) covers historical release access, tracked current-season data, coverage checks and approved fallbacks.
 
 [High-pressure scoring and possession pipeline](docs/possessions.md) ·
 [AI instructions](AGENTS.md) · [Full catalog](DATA_CATALOG.json) · [Metrics](METRICS.md) · [Query recipes](QUERY_RECIPES.md)
