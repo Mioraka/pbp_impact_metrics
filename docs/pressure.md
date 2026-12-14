@@ -91,6 +91,8 @@ Unresolved award IDs cannot assign player exposure.
 Default career reports span 1996–97 through 2026–27. Apply the two lowest
 PPG exclusions and 40 GP minimum to completed seasons only. Retain 2026–27
 provisionally from one logged RS game in both pressure and baseline totals.
+Exclude only the 2026–27 rows of LeBron James, Kevin Durant and James Harden
+from pressure and career totals, even with --gp 0. Earlier years follow normal rules.
 Explicit --gp applies to all seasons. Include available current games alongside
 historical RS and playoffs. For historical replication or playoff-only reports
 before the current playoffs use --years 1996 2025. Report partial coverage.

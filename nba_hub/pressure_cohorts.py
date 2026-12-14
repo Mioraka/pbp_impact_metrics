@@ -37,6 +37,9 @@ def eligible(seasons, drop, minimum, metric="ppg"):
     provisional = data.season.eq(2026)
     if default_gp:
         data.loc[provisional & data.regular_gp.ge(1), "reason"] = "retained"
+    # James, Durant and Harden remain eligible in all earlier seasons.
+    excluded = provisional & data.player_id.isin([2544, 201142, 201935])
+    data.loc[excluded, "reason"] = "excluded_2026_27"
     completed = data.loc[~provisional]
     low = completed.groupby("player_id").cumcount() < drop
     data.loc[completed.index[low], "reason"] = "low_" + metric
