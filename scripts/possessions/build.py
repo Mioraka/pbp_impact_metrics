@@ -146,6 +146,10 @@ def process_period(
         actions = []
         for row in raw:
             action = {k: v for k, v in row.items() if v is not None}
+            if season >= 2026:
+                # CDN period markers can omit actor IDs. Zero denotes no actor.
+                action.setdefault("personId", 0)
+                action.setdefault("teamId", 0)
             qualifiers = action.get("qualifiers", [])
             action["qualifiers"] = (
                 qualifiers.split(", ") if isinstance(qualifiers, str) else qualifiers
@@ -260,6 +264,14 @@ def build_game(rows, legacy, season, phase, game_id, columns=None):
     key = "PERIOD" if legacy else "period"
     if not legacy:
         rows.sort(key=lambda r: (r[key], r["orderNumber"]))
+        if season >= 2026:
+            # Corrected events can have orderNumber beyond the period end.
+            # Stable sorting preserves feed order for ties at the same clock.
+            def play_time(event):
+                minutes, seconds = event["clock"][2:-1].split("M")
+                return event[key], -(60 * int(minutes) + float(seconds))
+
+            rows.sort(key=play_time)
     try:
         away, home = identify_teams(rows, legacy)
     except KeyError:

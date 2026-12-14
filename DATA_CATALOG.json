@@ -441,6 +441,15 @@
         "_season_type"
       ]
     },
+    "individual_possessions": {
+      "path": "data/hub/individual/*.parquet",
+      "storage": "generated",
+      "grain": "one counted possession with nullable terminal actor",
+      "key": ["game_id", "period", "possession_number"],
+      "coverage": "exported seasons only, check against final games",
+      "refresh": "manual after possession sync and verification",
+      "columns": ["game_id", "period", "possession_number", "offense_team", "player_id", "ending"]
+    },
     "shooting_fta": {
       "path": "data/shooting_fta/*.parquet",
       "storage": "git",
