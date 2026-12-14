@@ -47,7 +47,7 @@ jobs:
           if [ -f /tmp/sync-start ]; then test "data/hub/possessions/$YEAR.coverage.json" -nt /tmp/sync-start; fi
           cat "data/hub/possessions/$YEAR.coverage.json" >> "$GITHUB_STEP_SUMMARY"
           python -m nba_hub.possession_store verify "$YEAR"
-          python -m nba_hub.pressure --years "$YEAR" "$YEAR" --phase rs --drop 0 --gp 0 --charts none --out /tmp/current
+          python -m nba_hub.pressure --years "$YEAR" "$YEAR" --phase rs --charts none --out /tmp/current
       - uses: actions/upload-artifact@v4
         if: github.event_name != 'pull_request'
         with:

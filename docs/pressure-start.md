@@ -4,14 +4,20 @@ Start here in Mioraka/pbp_impact_metrics. Use one repository revision for code,
 inputs and settings. Record its SHA. Read [engine details](pressure.md) only
 for options beyond this guide or [storage](possessions.md) for recovery.
 
-Default career reports span 1996–97 through 2026–27. Apply the two lowest
-PPG exclusions and 40 GP minimum to completed seasons only. Retain 2026–27
-provisionally from one logged RS game in both pressure and baseline totals.
-Exclude only the 2026–27 rows of LeBron James, Kevin Durant and James Harden
-from pressure and career totals, even with --gp 0. Earlier years follow normal rules.
-Explicit --gp applies to all seasons. Include available current games alongside
-historical RS and playoffs. For historical replication or playoff-only reports
-before the current playoffs use --years 1996 2025. Report partial coverage.
+Default First Team reports cover 1996–97 through 2026–27. Use the four
+regular-season rules below for pressure totals and career baselines.
+
+1. Require 15 games in completed seasons. Waive this floor for 2026–27.
+2. Require at least 20 PPG and a top-two team PPG rank.
+3. Trim consecutive early seasons below 80% of the following PPG average
+   and late seasons below 85% of the preceding average.
+4. Below 65% attendance, require both MPG and PP75 to reach 85% of the
+   reference group with higher PP75. Use team games to date this season.
+
+Playoffs inherit regular-season decisions without a separate screen.
+Leaderboard sample thresholds still apply. No automatic bottom-two cuts
+or named exceptions. Report partial coverage. Use eligibility.csv to audit
+decisions. For 2026–27 use --years 2026 2026 --phase rs without --drop or --gp.
 
 ## Choose inputs by season start year
 
@@ -27,7 +33,7 @@ before the current playoffs use --years 1996 2025. Report partial coverage.
   playoff coverage exists. Structural verification alone cannot prove completeness.
 - **Results and eligibility**. Use data/nba_player_game_logs.parquet for recorded
   outcomes and current GP/PPG. Historical First Team inputs live in
-  scripts/pressure/first_team.csv and first_team_seasons.csv. The career cohort
+  scripts/pressure/first_team.csv and prime_inputs.csv. The career cohort
   is frozen through 2025–26. Use data/award_history.csv for other award cohorts.
 - Retain all restored Q4 and OT rows. Only counted possessions with valid lineups
   enter player rates. Never assign estimates or team-only rows to players.
@@ -39,8 +45,7 @@ For the default First Team study, verify all 30 years with
 `python -m nba_hub.possession_store verify` and run
 `python -m nba_hub.pressure --charts none --out /tmp/first-team`.
 Defaults cover Q4 and every OT, last 24 seconds, trailing 1–3 (15 possessions)
-and tied (10). Historical exclusions remain PPG-based.
-PP75 exclusions require an explicit request. Include every baseline season
+and tied (10). Use the default four rules. Include every baseline season
 even if the requested output is a single player.
 
 For a current-season player without historical exclusions, for example

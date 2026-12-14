@@ -37,9 +37,6 @@ def eligible(seasons, drop, minimum, metric="ppg"):
     provisional = data.season.eq(2026)
     if default_gp:
         data.loc[provisional & data.regular_gp.ge(1), "reason"] = "retained"
-    # James, Durant and Harden remain eligible in all earlier seasons.
-    excluded = provisional & data.player_id.isin([2544, 201142, 201935])
-    data.loc[excluded, "reason"] = "excluded_2026_27"
     completed = data.loc[~provisional]
     low = completed.groupby("player_id").cumcount() < drop
     data.loc[completed.index[low], "reason"] = "low_" + metric
@@ -68,12 +65,28 @@ def cohort_data(name, years, drop, minimum, players=None, rates=None):
     if name not in CHOICES:
         raise ValueError(name)
     first = pd.read_csv(REF / "first_team.csv", dtype={"player_id": "Int64"})
+    prime = name in CHOICES[:2] and drop is None and minimum is None
     if name in CHOICES[:2]:
         if name == "first_season" and max(years) > 2025:
             raise ValueError("Update the First Team snapshot beyond 2025–26")
         people = first
         stats = pd.read_csv(REF / "first_team_seasons.csv")
-        if max(years) > 2025:
+        if prime:
+            from .pressure_prime import SNAPSHOT, current_inputs, select
+
+            stats = pd.read_csv(SNAPSHOT)
+            if 2026 in years:
+                live = current_inputs(ROOT / "data/nba_player_game_logs.parquet", rates)
+                if live is not None:
+                    stats = pd.concat(
+                        [
+                            stats[stats.season < 2026],
+                            live[live.player_id.isin(first.player_id)],
+                        ],
+                        ignore_index=True,
+                    )
+            stats = select(stats[stats.season <= max(2025, max(years))])
+        elif max(years) > 2025:
             _, extra = regular_logs([y for y in years if y > 2025])
             stats = pd.concat([stats, extra], ignore_index=True)
         winners = first.dropna(subset=["player_id"]).copy()
@@ -119,16 +132,23 @@ def cohort_data(name, years, drop, minimum, players=None, rates=None):
         if missing:
             raise ValueError(f"Players outside cohort: {missing}")
         people = people[people.player_id.isin(players)]
-    if rates is not None:
-        stats = stats.merge(
-            rates, how="left", on=["player_id", "season"], validate="1:1"
+    if prime:
+        audit = stats[
+            stats.season.isin(years) & stats.player_id.isin(people.player_id)
+        ].copy()
+    else:
+        if drop is None:
+            drop = 2
+        if rates is not None:
+            stats = stats.merge(
+                rates, how="left", on=["player_id", "season"], validate="1:1"
+            )
+        audit = eligible(
+            stats[stats.season.isin(years) & stats.player_id.isin(people.player_id)],
+            drop,
+            minimum,
+            "pp75" if rates is not None else "ppg",
         )
-    audit = eligible(
-        stats[stats.season.isin(years) & stats.player_id.isin(people.player_id)],
-        drop,
-        minimum,
-        "pp75" if rates is not None else "ppg",
-    )
     if name.endswith("_season"):
         awards = pd.MultiIndex.from_frame(winners[["player_id", "season"]])
         chosen = pd.MultiIndex.from_frame(audit[["player_id", "season"]]).isin(awards)

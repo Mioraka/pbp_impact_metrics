@@ -203,7 +203,12 @@ class Pressure(TestCase):
     def test_original_first_team_result(self):
         from nba_hub.pressure import pressure_scoring
 
-        x, _, _ = pressure_scoring(seasons=(1996, 2025), results="inferred")
+        x, _, _ = pressure_scoring(
+            seasons=(1996, 2025),
+            results="inferred",
+            exclude_lowest_ppg=2,
+            min_regular_gp=40,
+        )
         self.assertEqual(len(x), 234)
         counts = x.rename(
             columns={
@@ -271,18 +276,39 @@ class Pressure(TestCase):
 
 
 class CurrentEligibility(TestCase):
-    def test_current_exclusions(self):
-        ids = [2544, 201142, 201935, 201939]
-        rows = pd.DataFrame(
-            [(pid, year, 60, 25) for pid in ids for year in (2025, 2026)],
-            columns=["player_id", "season", "regular_gp", "regular_ppg"],
+    def test_prime_snapshot(self):
+        from nba_hub.pressure_prime import SNAPSHOT, select
+
+        a = select(pd.read_csv(SNAPSHOT))
+        kept = a[a.reason == "retained"]
+        self.assertEqual(
+            set(kept[kept.season == 2026].player_id),
+            {
+                201939,
+                203076,
+                203507,
+                203999,
+                1626164,
+                1628369,
+                1628378,
+                1628983,
+                1629029,
+                1630595,
+                1641705,
+            },
         )
-        for gp in (None, 0, 40):
-            audit = eligible(rows, 0, gp).set_index(["player_id", "season"])
-            for pid in ids:
-                self.assertEqual(audit.loc[(pid, 2025), "reason"], "retained")
-                reason = "retained" if pid == 201939 else "excluded_2026_27"
-                self.assertEqual(audit.loc[(pid, 2026), "reason"], reason)
+        self.assertIn(1999, kept[kept.player_id == 977].season.tolist())
+        self.assertEqual(
+            [
+                int((kept.player_id == i).sum())
+                for i in [893, 203954, 2544, 201142, 977, 201939, 201935]
+            ],
+            [2, 8, 21, 17, 14, 14, 12],
+        )
+        self.assertEqual(
+            a[(a.player_id == 203954) & (a.season == 2024)].reason.item(),
+            "low_availability_and_performance",
+        )
 
     def test_provisional_season(self):
         rows = pd.DataFrame(
