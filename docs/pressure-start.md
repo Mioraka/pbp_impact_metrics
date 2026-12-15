@@ -14,7 +14,13 @@ regular-season rules below for pressure totals and career baselines.
 4. Below 65% attendance, require both MPG and PP75 to reach 85% of the
    reference group with higher PP75. Use team games to date this season.
 
-Within the career First Team cohort, automatically retain any season with
+Require at least one All-NBA First Team selection in 1996–97 or later
+(ending year ≥ 1997) for default First Team reports. Apply this cutoff once
+per player, independent of the query window. Earlier awards alone cannot
+establish membership. Explicit legacy GP/drop benchmark runs retain the
+original cohort.
+
+Within the eligible First Team cohort, automatically retain any season with
 All-NBA First or Second Team, regular-season MVP or Finals MVP. This overrides
 all four screens for that season only, including the career baseline. Third
 Team alone does not qualify. Apply the override after screening so neighboring

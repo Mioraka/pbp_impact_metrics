@@ -38,6 +38,13 @@ class Cohorts(TestCase):
                 _, audit = cohort_data(name, range(1996, 2026), 0, 0)
                 self.assertEqual(sum(audit.reason == "retained"), count)
 
+    def test_first_team_cutoff(self):
+        people, audit = cohort_data("ever_all_nba_first", range(1996, 2026), None, None)
+        ids = set(people.player_id)
+        self.assertTrue({165, 893} <= ids)
+        self.assertTrue({121, 764, 937, 358}.isdisjoint(ids))
+        self.assertTrue(set(audit.player_id) <= ids)
+
     def test_snapshot(self):
         p, a = cohort_data("ever_all_nba_first", range(1996, 2026), 2, 40)
         self.assertEqual((len(p), p.player_id.nunique(), len(a)), (117, 55, 663))

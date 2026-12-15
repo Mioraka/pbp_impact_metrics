@@ -69,6 +69,11 @@ def cohort_data(name, years, drop, minimum, players=None, rates=None):
     if name in CHOICES[:2]:
         if name == "first_season" and max(years) > 2025:
             raise ValueError("Update the First Team snapshot beyond 2025–26")
+        # The snapshot stores ending years. Keep legacy benchmark inputs intact.
+        if prime:
+            first = first[first.first_team_seasons_ending_year.str.split().map(
+                lambda years: any(int(end) >= 1997 for end in years)
+            )]
         people = first
         stats = pd.read_csv(REF / "first_team_seasons.csv")
         if prime:
