@@ -42,8 +42,8 @@ Choose the franchise most associated with the requested era or the user's stated
 
 | Player reference | Identity to preserve |
 | --- | --- |
-| [LeBron](anime/2544.png) | Commander, confident asymmetric grin, black layered hair and charcoal headband with Cavaliers sword |
-| [Curry](anime/201939.png) | Trickster, both amber eyes open, snowy feathered bob, Warriors blue and gold |
+| [LeBron](anime/2544.png) | Queen, confident smirk, flowing black waves and gold crown with Heat, Cavaliers and Lakers jewels, no headband |
+| [Curry](anime/201939.png) | Trickster, carefree open smile, both amber eyes open with star catchlights, snowy feathered bob, Warriors blue and gold |
 | [Kobe](anime/977.png) | Assassin, piercing glare, aubergine bob, gold serpent cuff and complete circle |
 | [Wembanyama](anime/1641705.png) | Proud, dignified, lifted chin, silver curls, lavender eyes, Spurs emblem seated directly on black choker |
 | [Edwards](anime/1630162.png) | Relaxed smaller smile, long high slate-blue twin ponytails with light waves and wolf hoops |
