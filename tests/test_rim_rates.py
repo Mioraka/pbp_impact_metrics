@@ -19,8 +19,8 @@ class DefensiveRates(unittest.TestCase):
                     [(42,1),(43,2),(44,3),(45,4)]]
             pd.DataFrame(rows, columns=['season','season_type','player_id',
                 'team_id','game_id','blk','min','pf']).to_parquet(root/'nba_player_game_logs.parquet')
-            pd.DataFrame(columns=KEY+['GP','official','BLK_REC','OFF_FOUL','SHOOT_FOUL','TRAVEL','DEF_3SEC']).to_csv(root/'rim/historical-events.csv',index=False)
-            (root/'rim/counts-live.json').write_text('{"1":{"42":{"blocks":1,"BLK_REC":1,"TRAVEL":1}}}')
+            pd.DataFrame(columns=KEY+['GP','official','resolved','complete','BLK_REC','OFF_FOUL','SHOOT_FOUL','TRAVEL','DEF_3SEC']).to_csv(root/'rim/historical-events.csv',index=False)
+            (root/'rim/counts-live.json').write_text('{"1":{"42":{"blocks":1,"BLK_REC":1,"TRAVEL":1}},"2":{"43":{"blocks":3,"unknown":1,"BLK_REC":1}}}')
             stints = pd.DataFrame([r[:4] for r in rows], columns=KEY)
             stints['Games'] = 1
             frame = totals(stints, root).sort_values('Player_id')
@@ -28,6 +28,9 @@ class DefensiveRates(unittest.TestCase):
             frame['OffPoss_On'] = 25
             result = rates(frame)
             self.assertEqual(result['BLK_REC%'].iloc[0],100)
+            self.assertEqual(result['BLK_REC%'].iloc[1],50)
+            self.assertEqual(result['BLK_REC'].iloc[1],1)
+            self.assertTrue(pd.isna(result['BLK_REC%'].iloc[2]))
             self.assertEqual(result['TRAVEL/100'].iloc[0],4)
             self.assertEqual(result['PF/100'].iloc[0],4)
             self.assertEqual(result['DGT/100'].iloc[:2].tolist(), [4,0])

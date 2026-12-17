@@ -50,7 +50,8 @@ logs[FIELDS+['blocks','unresolved']]=logs[FIELDS+['blocks','unresolved']].fillna
 for stat in FIELDS:
     missing=~logs.g.isin(covered)
     if stat=='BLK_REC':
-        missing=(missing & logs.blk.gt(0))|logs.blocks.ne(logs.blk)|logs.unresolved.gt(0)
+        logs['resolved'] = logs.blocks - logs.unresolved
+        continue
     else:
         team=ev.loc[(ev.p.abs()>10000000)&ev[stat].gt(0)]
         missing |= pd.MultiIndex.from_frame(logs[['g','team_id']]).isin(list(zip(team.g,team.p.abs())))
@@ -59,8 +60,10 @@ group=logs.groupby(cols)
 counts=group[FIELDS].sum().where(group[FIELDS].count().eq(group.size(),axis=0)).astype('Int64')
 counts['GP']=group.size()
 counts['official']=group.blk.sum().astype(int)
+counts['resolved']=group.resolved.sum().astype(int)
+counts['complete']=logs.resolved.eq(logs.blk).groupby([logs[c] for c in cols]).all().astype(int)
 counts=counts.reset_index()
-counts.columns=['Season','SeasonType','Player_id','Team_id',*FIELDS,'GP','official']
+counts.columns=['Season','SeasonType','Player_id','Team_id',*FIELDS,'GP','official','resolved','complete']
 counts.loc[counts.Season=='2000-01','DEF_3SEC']=pd.NA
 print(counts.count(),counts.loc[(counts.Player_id==1641705)&(counts.Season=='2025-26')].to_string())
 counts.to_csv(root/'rim/historical-events.csv',index=False)

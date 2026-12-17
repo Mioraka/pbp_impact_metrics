@@ -167,13 +167,15 @@ NBA Stats uses the committing player for foul actions 2/29 (shooting),
 Unattributed team violations suppress the affected player's metric.
 
 BLK_REC counts a blocked attempt recovered by any member of the blocker's
-team or awarded to it as a team rebound. BLK_REC% is 100 * BLK_REC / BLK
-and is null for zero blocks. NBA Stats uses the next rebound or jump-ball
+team or awarded to it as a team rebound. BLK_REC% is 100 * BLK_REC / blocks with known outcomes
+and is null when no outcome is known. NBA Stats uses the next rebound or jump-ball
 winner in the same period. If a rebound is logged one action late, its
 event number must fall between the block and the intervening play.
 NBA CDN matches the blocked shot action number to shotActionNumber on
-a unique rebound. Unresolved outcomes or game-level block count differences
-from the box score suppress recovery metrics for that stint.
+a unique rebound. Exclude unresolved plays individually. Count known outcomes even when the
+official block count differs. BLK_REC and BLK_REC% use the available plays
+without a minimum coverage requirement. The preexisting BLK_REC/100 still
+requires complete matching because its denominator covers the full stint.
 
 Rebuild data/rim/historical-events.csv with scripts/historic_events.py
 using the two local archives described above, DuckDB, PyArrow and pandas.

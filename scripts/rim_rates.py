@@ -42,16 +42,16 @@ def totals(stints, data=Path('data')):
     def lookup(g,p,t,blk):
         game = live.get(str(g))
         if game is None:
-            return [None]*4 + [0 if blk == 0 else None]
+            return [None]*4 + [0,0,blk == 0]
         row = game.get(str(p), {})
         bad = game.get(str(-t), {})
         result = [row.get(k,0) if not bad.get(k) else None for k in FIELDS]
-        if row.get('blocks',0) != blk or row.get('unknown'):
-            result[-1] = None
-        return result
+        n = row.get('blocks',0) - row.get('unknown',0)
+        return result + [n, n == blk]
     subset = logs.loc[~archived]
     events = [lookup(g,p,t,b) for g,p,t,b in zip(subset.game,subset.Player_id,subset.Team_id,subset.BLK)]
-    logs[FIELDS] = pd.DataFrame(events,columns=FIELDS,index=subset.index,dtype=float)
+    extras = FIELDS + ["_n","_complete"]
+    logs[extras] = pd.DataFrame(events,columns=extras,index=subset.index,dtype=float)
     group = logs.groupby(KEY)
     stats = ['BLK','DGT','PF',*FIELDS]
     expected = stints.set_index(KEY).Games
@@ -59,12 +59,18 @@ def totals(stints, data=Path('data')):
     out = group[stats].sum().where(group[stats].count().eq(group.size(),axis=0)).astype('Int64')
     hist = pd.read_csv(data/'rim/historical-events.csv').set_index(KEY).reindex(out.index)
     covered = hist.GP.eq(group.size())
+    out['_n'] = group['_n'].sum().astype('Int64')
+    out['_complete'] = group['_complete'].min().eq(1)
+    out.loc[covered,'_n'] = hist.loc[covered,'resolved'].astype('Int64')
+    out.loc[covered,'_complete'] = hist.loc[covered,'complete'].eq(1) & hist.loc[covered,'official'].eq(out.loc[covered,"BLK"])
     for stat in FIELDS:
-        ok = covered & hist.official.eq(out.BLK) if stat=='BLK_REC' else covered
+        ok = covered
         out.loc[ok,stat] = hist.loc[ok,stat].astype('Int64')
-    out.loc[~valid,:] = pd.NA
-    if (out.BLK_REC > out.BLK).any():
-        raise ValueError('Recoveries exceed official blocks')
+    out.loc[~valid,stats] = pd.NA
+    out.loc[~valid,'_n'] = pd.NA
+    if (out.BLK_REC > out['_n']).any():
+        raise ValueError('Recoveries exceed resolved blocks')
+    out.loc[out['_n'].eq(0) & out.BLK.gt(0),'BLK_REC'] = pd.NA
     return out.reset_index()
 
 
@@ -72,5 +78,7 @@ def rates(meta):
     for stat in ['BLK','DGT','PF',*FIELDS]:
         poss = meta.OffPoss_On if stat in ('OFF_FOUL','TRAVEL') else meta.DefPoss_On
         meta[stat+'/100'] = meta[stat].astype(float)*100/poss.where(poss.gt(0))
-    meta['BLK_REC%'] = meta.BLK_REC.astype(float)*100/meta.BLK.astype(float).where(meta.BLK.gt(0))
+    n = meta.pop('_n').astype(float)
+    meta['BLK_REC%'] = meta.BLK_REC.astype(float)*100/n.where(n.gt(0))
+    meta['BLK_REC/100'] = meta['BLK_REC/100'].where(meta.pop('_complete'))
     return meta
