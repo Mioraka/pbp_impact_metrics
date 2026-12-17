@@ -10,6 +10,8 @@ games = read_events(root)
 logs = pd.read_parquet('data/nba_player_game_logs.parquet', columns=['season','game_id','game_date'])
 logs = logs[logs.season.ge('2000-01')].sort_values('game_date')
 ids = logs.game_id.astype(int).unique().tolist()
+if not ids or not games:
+    raise ValueError('Missing game log or historical index')
 target = root/'live-cdn.json'
 cache = json.loads(target.read_text()) if target.exists() else {}
 
@@ -39,6 +41,6 @@ with ThreadPoolExecutor(5) as pool:
         if result is not None:
             cache[str(game)] = result
 if pending and not any(str(g) in cache for g in pending):
-    raise RuntimeError('NBA CDN supplement unavailable')
+    print('::warning::NBA CDN supplement unavailable. Missing DGT rates remain null.')
 target.write_text(json.dumps(cache,sort_keys=True,indent=1)+'\n')
 print('Missing games', sorted(set(ids).difference(read_events(root))))
