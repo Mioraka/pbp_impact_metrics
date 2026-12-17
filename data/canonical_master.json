@@ -205,14 +205,14 @@
     "OFF_FOUL": 4404,
     "TRAVEL": 4387,
     "DEF_3SEC": 4225,
-    "BLK_REC": 4219,
+    "BLK_REC": 4447,
     "PF/100": 4530,
     "SHOOT_FOUL/100": 4404,
     "OFF_FOUL/100": 4404,
     "TRAVEL/100": 4387,
     "DEF_3SEC/100": 4225,
     "BLK_REC/100": 4219,
-    "BLK_REC%": 3948
+    "BLK_REC%": 4176
   },
-  "bytes": 23831351
+  "bytes": 23831731
 }
