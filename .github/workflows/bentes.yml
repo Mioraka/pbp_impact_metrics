@@ -19,15 +19,65 @@ jobs:
           done
           echo '9c0bcbed3730ab4b17a2536f4296a15c69d49913ea3aae5aa36b3c7b2702646e  /tmp/pbp_playoffs_2026.parquet' | sha256sum -c -
           echo '54dde6bd2caa8c0107b844aa750a61de61284ed486abc672928f242608cf788a  /tmp/pbp_regular_2027.parquet' | sha256sum -c -
-          python - <<'PY'
-          import pandas as pd,glob
-          for p in glob.glob('/tmp/pbp*.parquet'):
-              a=pd.read_parquet(p)
-              print('CHECK',p,a.shape,a.columns.tolist())
-              for c in ['action_type','sub_type','descriptor','game_id']:
-                  if c in a: print('CHECK',c,a[c].nunique(),a[c].value_counts().head(28).to_dict())
-              if 'action_type' in a:
-                  for kind in ['block','rebound','violation','2pt']:
-                      b=a[a.action_type.str.lower()==kind]
-                      if len(b): print('CHECK',kind,b.iloc[0].dropna().to_dict())
+          PYTHONPATH=scripts python - /tmp/pbp_playoffs_2026.parquet /tmp/pbp_regular_2027.parquet <<'PY'
+          import json, re, sys
+          from pathlib import Path
+          import pandas as pd
+          from event_counts import cdn
+          
+          root=Path('data/rim')
+          prior=json.loads((root/'counts-playoffs.json').read_text())
+          old=json.loads((root/'live-2025-playoffs.json').read_text())
+          expected=set(map(int,Path('scripts/possessions/expected-playoffs-2025-26.txt').read_text().split()))
+          logs=pd.read_parquet('data/nba_player_game_logs.parquet')
+          logs=logs[(logs.season=='2026-27') & (logs.season_type=='Regular Season')]
+          current=set(logs.game_id.astype(int))
+          counts={}
+          dgts={}
+          def pid(name):
+              m=re.match(r'^(\d+)\b',str(name))
+              return int(m[1]) if m else None
+          for file,target in zip(sys.argv[1:],(expected,current)):
+              df=pd.read_parquet(file)
+              df['game_id']=df.game_id.astype(int)
+              ids=set(df.game_id)
+              done=set(df.loc[(df.action_type=='game')&(df.sub_type=='end'),'game_id'])
+              print('RESULT',file,len(ids),len(target),len(done),len(done&target),'missing',sorted(target-done),'unfinished',sorted(ids-done),'latest',df.game_date.max(),flush=True)
+              print('RESULT',df.loc[df.action_type.isin(['foul','violation','turnover']),'descriptor'].value_counts().head(15).to_dict())
+              for gid,game in df[df.game_id.isin(done)].groupby('game_id'):
+                  g=str(gid)
+                  rows=[]
+                  dgt=[]
+                  last=None
+                  for r in game.sort_values('number_event').itertuples():
+                      k=r.action_type
+                      p=pid(r.player1_name)
+                      if k in ('2pt','3pt','heave'):
+                          last=dict(actionType=k,actionNumber=r.event_num,teamId=r.team_abb,isFieldGoal=True,clock=r.clock,period=r.period)
+                          rows.append(last)
+                      elif k=='block':
+                          assert p and last is not None and r.team_abb!=last['teamId'] and last['period']==r.period,(g,r.event_num,p,last)
+                          last['blockPersonId']=p
+                          last=None
+                      elif k=='rebound':
+                          rows.append(dict(actionType=k,shotActionNumber=r.shot_action_number,teamId=r.team_abb if pd.notna(r.team_abb) else None))
+                      elif k=='violation' and r.sub_type=='defensive goaltending':
+                          assert p,(g,r.description)
+                          dgt.append(p)
+                      elif k=='foul' and (r.sub_type=='offensive' or r.descriptor in ('shooting','defensive-3-second')) or k=='turnover' and r.sub_type=='traveling':
+                          assert p,(g,r.description)
+                          rows.append(dict(actionType=k,subType=r.sub_type,descriptor=r.descriptor,personId=p))
+                  counts[g]=cdn(rows)
+                  dgts[g]=dgt
+          print('RESULT overlap',sum(counts.get(g)==v for g,v in prior.items()),sum(dgts.get(g)==v for g,v in old.items()))
+          for k in ('SHOOT_FOUL','OFF_FOUL','DEF_3SEC','TRAVEL','blocks','unknown','BLK_REC'):
+              print('RESULT',k,sum(row.get(k,0) for g in counts.values() for row in g.values()),sum(counts[g].get(p,{}).get(k,0)!=prior[g].get(p,{}).get(k,0) for g in prior for p in set(prior[g])|set(counts[g])))
+          assert expected<=set(map(int,counts))
+          for g in prior:
+              counts.pop(g)
+              dgts.pop(g)
+          for name,data in [('counts',counts),('live',dgts)]:
+              (root/(name+'-bentes.json')).write_text(json.dumps(data,sort_keys=True,separators=(',',':'))+'\n')
           PY
+          python scripts/canonical_master.py
+          sha256sum data/rim/*-bentes.json data/player_league_master.parquet data/canonical_master.json
