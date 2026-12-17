@@ -122,7 +122,7 @@ def daily(cache):
     if not {'master','award_careers','game_logs'}.intersection(failures):
         run('rim_events', lambda: subprocess.run(
             [sys.executable, 'scripts/refresh_rim.py'], check=True),
-            [DATA/'rim/live-cdn.json'])
+            [DATA/'rim/live-cdn.json',DATA/'rim/counts-live.json'])
         run('canonical_master', canonical.build, [canonical.OUTPUT,canonical.INDEX])
     else:
         states.setdefault('canonical_master', {}).update(status='skipped', reason='incomplete PBP inputs')

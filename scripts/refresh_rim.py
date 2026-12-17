@@ -2,6 +2,7 @@
 import json
 from concurrent.futures import ThreadPoolExecutor
 import requests
+from event_counts import cdn
 import pandas as pd
 from rim_rates import Path, read_events
 
@@ -14,6 +15,15 @@ if not ids or not games:
     raise ValueError('Missing game log or historical index')
 target = root/'live-cdn.json'
 cache = json.loads(target.read_text()) if target.exists() else {}
+
+
+count_path = root/'counts-live.json'
+counts = json.loads(count_path.read_text()) if count_path.exists() else {}
+for path in root.glob("counts-playoffs.json"):
+    existing = set(json.loads(path.read_text()))
+    break
+else:
+    existing = set()
 
 
 def fetch(game):
@@ -29,18 +39,21 @@ def fetch(game):
         players = [int(a['personId']) for a in actions if a['actionType']=='violation'
                    and a.get('subType')=='defensive goaltending']
         if all(0 < p < 10000000 for p in players):
-            return players
+            return players, cdn(actions)
     except (ValueError,KeyError,TypeError,requests.RequestException) as exc:
         print(game, str(exc)[:80])
     return None
 
 
-pending = sorted(set(ids).difference(games).union(ids[-3:]))
+needed = {int(g) for g in logs.loc[logs.season.gt('2025-26') | (logs.game_id.astype(str).str.zfill(10).str.startswith('00425')), 'game_id']
+          if str(int(g)) not in existing and str(int(g)) not in counts}
+pending = sorted(set(ids).difference(games).union(ids[-3:], needed))
 with ThreadPoolExecutor(5) as pool:
     for game, result in zip(pending, pool.map(fetch,pending)):
         if result is not None:
-            cache[str(game)] = result
+            cache[str(game)], counts[str(game)] = result
 if pending and not any(str(g) in cache for g in pending):
     print('::warning::NBA CDN supplement unavailable. Missing DGT rates remain null.')
+count_path.write_text(json.dumps(counts,sort_keys=True)+'\n')
 target.write_text(json.dumps(cache,sort_keys=True,indent=1)+'\n')
 print('Missing games', sorted(set(ids).difference(read_events(root))))

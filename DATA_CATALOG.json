@@ -13,7 +13,7 @@
       "key": ["Season", "SeasonType", "Player_id", "Team_id", "metrics", "Court Status"],
       "coverage": "2000-01 to 2026-27 RS and available PO",
       "refresh": "daily and on canonical input changes",
-      "columns": ["BLK", "DGT", "BLK/100", "DGT/100", "Season", "SeasonType", "Player_id", "Team_id", "metrics", "Court Status", "PlayerValue", "LeagueAverage", "TeamAverage", "source_row", "PlayerMinusLeague", "PlayerMinusTeam", "PLAYER_NAME", "Team", "Games", "BoxScoreMinutes", "ALL_DEF", "ALL_NBA", "ALL_STAR", "MVP", "DPOY", "SEASON_YEAR", "DefPoss_On", "FGA_On", "FTA_On", "OffPoss_On", "OpponentFGA_On", "OpponentFTA_On", "DefPoss_Off", "FGA_Off", "FTA_Off", "OffPoss_Off", "OpponentFGA_Off", "OpponentFTA_Off", "MinutesOn", "MinutesOff", "Tracked"]
+      "columns": ["PF", "SHOOT_FOUL", "OFF_FOUL", "TRAVEL", "DEF_3SEC", "BLK_REC", "PF/100", "SHOOT_FOUL/100", "OFF_FOUL/100", "TRAVEL/100", "DEF_3SEC/100", "BLK_REC/100", "BLK_REC%", "BLK", "DGT", "BLK/100", "DGT/100", "Season", "SeasonType", "Player_id", "Team_id", "metrics", "Court Status", "PlayerValue", "LeagueAverage", "TeamAverage", "source_row", "PlayerMinusLeague", "PlayerMinusTeam", "PLAYER_NAME", "Team", "Games", "BoxScoreMinutes", "ALL_DEF", "ALL_NBA", "ALL_STAR", "MVP", "DPOY", "SEASON_YEAR", "DefPoss_On", "FGA_On", "FTA_On", "OffPoss_On", "OpponentFGA_On", "OpponentFTA_On", "DefPoss_Off", "FGA_Off", "FTA_Off", "OffPoss_Off", "OpponentFGA_Off", "OpponentFTA_Off", "MinutesOn", "MinutesOff", "Tracked"]
     },
     "tracked": {
       "path": "data/player_league_master.csv",

@@ -121,7 +121,7 @@ def build():
             and int(check.Tracked.sum())==result['tracked_stints'], 'Readback cohort mismatch')
     result['playoff_stints'] = sum(entry['playoffs'] for entry in manifest)
     result['regular_stints'] = len(stints)-result['playoff_stints']
-    audit = pq.read_table(temp, columns=['BLK/100','DGT/100'],
+    audit = pq.read_table(temp, columns=["BLK/100","DGT/100","PF","SHOOT_FOUL","OFF_FOUL","TRAVEL","DEF_3SEC","BLK_REC","PF/100","SHOOT_FOUL/100","OFF_FOUL/100","TRAVEL/100","DEF_3SEC/100","BLK_REC/100","BLK_REC%"],
                           filters=[('Court Status','=','On'),('metrics','=','Minutes')]).to_pandas()
     result['rate_coverage'] = {k:int(v) for k,v in audit.count().items()}
     result['bytes'] = temp.stat().st_size
