@@ -48,17 +48,22 @@ jobs:
                   g=str(gid)
                   rows=[]
                   dgt=[]
-                  last=None
+                  shots=[]
+                  unknown=[]
                   for r in game.sort_values('number_event').itertuples():
                       k=r.action_type
                       p=pid(r.player1_name)
                       if k in ('2pt','3pt','heave'):
                           last=dict(actionType=k,actionNumber=r.event_num,teamId=r.team_abb,isFieldGoal=True,clock=r.clock,period=r.period)
                           rows.append(last)
+                          if str(r.shot_result).lower()!="made": shots.append(last)
                       elif k=='block':
-                          assert p and last is not None and r.team_abb!=last['teamId'] and last['period']==r.period,(g,r.event_num,p,last)
-                          last['blockPersonId']=p
-                          last=None
+                          assert p
+                          options=[a for a in shots if a['period']==r.period and a['teamId']!=r.team_abb and 'blockPersonId' not in a and a['clock']==r.clock]
+                          if options:
+                              options[-1]['blockPersonId']=p
+                          else:
+                              unknown.append(str(p))
                       elif k=='rebound':
                           rows.append(dict(actionType=k,shotActionNumber=r.shot_action_number,teamId=r.team_abb if pd.notna(r.team_abb) else None))
                       elif k=='violation' and r.sub_type=='defensive goaltending':
@@ -68,7 +73,36 @@ jobs:
                           assert p,(g,r.description)
                           rows.append(dict(actionType=k,subType=r.sub_type,descriptor=r.descriptor,personId=p))
                   counts[g]=cdn(rows)
+                  for player in unknown:
+                      bucket=counts[g].setdefault(player,{})
+                      for kind in ('blocks','unknown'):
+                          bucket[kind]=bucket.get(kind,0)+1
                   dgts[g]=dgt
+              if target==current:
+                  import pyarrow.parquet as pq
+                  from collections import Counter,defaultdict
+                  prev=defaultdict(Counter)
+                  for b in pq.ParquetFile('data/hub/possessions/2026.parquet').iter_batches(columns=['game_id','events']):
+                      for row in b.to_pylist():
+                          g=int(row['game_id'])
+                          for e in row['events']:
+                              prev[e['stat']][g,e['player_id']]+=e['value']
+                  def compare(name,ref,src,common):
+                      keys={key for key in ref.keys()|src.keys() if key[0] in common and (ref[key] or src[key])}
+                      diff=[key for key in keys if ref[key]!=src[key]]
+                      print('RESULT',name,'games',len(common),'mismatched games',len(set(k[0] for k in diff)),'players with events',len(keys),'different',len(diff),'totals',sum(ref[k] for k in keys),sum(src[k] for k in keys),'sample',diff[:4])
+                      return 1-len(diff)/len(keys)
+                  shared={g for g,p in prev['FGA']}&done
+                  print('RESULT shared',len(shared), 'new games',len(done-shared))
+                  for stat,cond in [('BLK',df.action_type.eq('block')),('FGA',df.action_type.isin(['2pt','3pt'])),('TOV',df.action_type.eq('turnover')),('PF',df.action_type.eq('foul') & df.sub_type.isin(['personal','offensive']))]:
+                      src=Counter((int(r.game_id),pid(r.player1_name)) for r in df[cond].itertuples() if pid(r.player1_name))
+                      if stat!='PF':
+                          compare('possessions '+stat,prev[stat],src,shared)
+                      ref=Counter({(int(r.game_id),int(r.player_id)):int(getattr(r,stat.lower())) for r in logs.itertuples()})
+                      compare('official '+stat,ref,src,current&done)
+                  for g in ids-done:
+                      part=df[df.game_id==g]
+                      print('RESULT incomplete',g,len(part),part.period.max(),part.clock.iloc[-1],part.hs.max(),part.vs.max(),logs[logs.game_id.astype(int)==g].pts.sum())
           print('RESULT overlap',sum(counts.get(g)==v for g,v in prior.items()),sum(dgts.get(g)==v for g,v in old.items()))
           for k in ('SHOOT_FOUL','OFF_FOUL','DEF_3SEC','TRAVEL','blocks','unknown','BLK_REC'):
               print('RESULT',k,sum(row.get(k,0) for g in counts.values() for row in g.values()),sum(counts[g].get(p,{}).get(k,0)!=prior[g].get(p,{}).get(k,0) for g in prior for p in set(prior[g])|set(counts[g])))
