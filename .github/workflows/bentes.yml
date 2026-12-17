@@ -1,0 +1,33 @@
+name: Bentes update
+on:
+  push:
+    branches: [analysis/defensive-rates]
+    paths: ['.github/workflows/bentes.yml']
+permissions:
+  contents: read
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: pip install 'pandas<3' pyarrow requests
+      - run: |
+          for f in pbp_regular_2027 pbp_playoffs_2026; do
+            curl -fsSL --retry 3 "https://github.com/ramirobentes/nba_data/releases/download/pbp/$f.parquet" -o /tmp/$f.parquet
+          done
+          echo '9c0bcbed3730ab4b17a2536f4296a15c69d49913ea3aae5aa36b3c7b2702646e  /tmp/pbp_playoffs_2026.parquet' | sha256sum -c -
+          echo '54dde6bd2caa8c0107b844aa750a61de61284ed486abc672928f242608cf788a  /tmp/pbp_regular_2027.parquet' | sha256sum -c -
+          python - <<'PY'
+          import pandas as pd,glob
+          for p in glob.glob('/tmp/pbp*.parquet'):
+              a=pd.read_parquet(p)
+              print('CHECK',p,a.shape,a.columns.tolist())
+              for c in ['action_type','sub_type','descriptor','game_id']:
+                  if c in a: print('CHECK',c,a[c].nunique(),a[c].value_counts().head(28).to_dict())
+              if 'action_type' in a:
+                  for kind in ['block','rebound','violation','2pt']:
+                      b=a[a.action_type.str.lower()==kind]
+                      if len(b): print('CHECK',kind,b.iloc[0].dropna().to_dict())
+          PY
