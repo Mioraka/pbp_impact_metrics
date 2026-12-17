@@ -6,6 +6,7 @@ import pandas as pd
 import pyarrow as pa
 import pyarrow.parquet as pq
 
+from rim_rates import totals, rates
 from pull_on_off_volume import STATS
 
 DATA = Path('data')
@@ -72,6 +73,7 @@ def build():
     stints['SEASON_YEAR'] = stints.pop('year')
     require(tracked.set_index(KEY).index.isin(stints.set_index(KEY).index).all(),
             'Tracked stint missing from career inputs')
+    stints = stints.merge(totals(stints, DATA), on=KEY, how='left', validate='1:1')
     temp = OUTPUT.with_suffix('.tmp')
     manifest = []
     writer = None
@@ -98,7 +100,7 @@ def build():
             frame['PlayerValue'] = frame.pop('tracked_value').combine_first(frame.PlayerValue)
             frame['PlayerMinusLeague'] = (frame.PlayerValue-frame.LeagueAverage).where(frame['Court Status'].ne('On-Off'))
             frame['PlayerMinusTeam'] = (frame.PlayerValue-frame.TeamAverage).where(frame['Court Status'].ne('On-Off'))
-            frame = frame.merge(meta.merge(raw,on=KEY,validate='1:1'), on=KEY,validate='m:1')
+            frame = frame.merge(rates(meta.merge(raw,on=KEY,validate='1:1')), on=KEY,validate='m:1')
             frame['Tracked'] = frame.source_row.notna().groupby([frame[k] for k in KEY]).transform('any')
             frame = frame.sort_values(ROW).reset_index(drop=True)
             table = pa.Table.from_pandas(frame,preserve_index=False)
@@ -119,6 +121,9 @@ def build():
             and int(check.Tracked.sum())==result['tracked_stints'], 'Readback cohort mismatch')
     result['playoff_stints'] = sum(entry['playoffs'] for entry in manifest)
     result['regular_stints'] = len(stints)-result['playoff_stints']
+    audit = pq.read_table(temp, columns=["BLK/100","DGT/100","PF","SHOOT_FOUL","OFF_FOUL","TRAVEL","DEF_3SEC","BLK_REC","PF/100","SHOOT_FOUL/100","OFF_FOUL/100","TRAVEL/100","DEF_3SEC/100","BLK_REC/100","BLK_REC%"],
+                          filters=[('Court Status','=','On'),('metrics','=','Minutes')]).to_pandas()
+    result['rate_coverage'] = {k:int(v) for k,v in audit.count().items()}
     result['bytes'] = temp.stat().st_size
     temp.replace(OUTPUT)
     INDEX.write_text(json.dumps(result,indent=2)+'\n')

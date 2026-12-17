@@ -197,5 +197,22 @@
   ],
   "playoff_stints": 1594,
   "regular_stints": 2936,
-  "bytes": 23247439
+  "rate_coverage": {
+    "BLK/100": 4530,
+    "DGT/100": 4366,
+    "PF": 4530,
+    "SHOOT_FOUL": 4520,
+    "OFF_FOUL": 4520,
+    "TRAVEL": 4503,
+    "DEF_3SEC": 4341,
+    "BLK_REC": 4529,
+    "PF/100": 4530,
+    "SHOOT_FOUL/100": 4520,
+    "OFF_FOUL/100": 4520,
+    "TRAVEL/100": 4503,
+    "DEF_3SEC/100": 4341,
+    "BLK_REC/100": 4308,
+    "BLK_REC%": 4258
+  },
+  "bytes": 23838721
 }

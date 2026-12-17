@@ -183,3 +183,58 @@ Use **Raw Data** for the regular season. Leave postseason and analysis tabs inta
 December 2026 verification example — the December 13 snapshot contained 495
 players, 303 qualifiers, a 16-game minimum and a team maximum of 26 games.
 The December 17 refresh skipped rankings after game log collection failed.
+
+
+## Individual defensive events
+
+In player_league_master.parquet, select one row per Season, SeasonType,
+Player_id and Team_id. BLK and DGT are individual counts. BLK/100 and
+DGT/100 equal 100 times the corresponding count divided by DefPoss_On.
+They repeat across all metrics and court statuses. For traded players sum
+counts and possessions before division. Require complete data for every stint.
+Null means unavailable, including zero exposure and mismatched game counts.
+
+Use the positive-minute player games underlying career stints. The official
+game log supplies BLK, including scoring corrections. The historical DGT
+index uses NBA Stats EVENTMSGTYPE 7 and EVENTMSGACTIONTYPE 2 through 2024–25,
+then NBA CDN defensive goaltending violations for the 2025–26 regular season.
+Each compressed line has a game ID and a list of defender IDs with repetitions.
+An empty list means no recorded DGT. Negative team IDs mark unattributed calls
+and suppress affected players' DGT. Missing games also suppress DGT.
+Run scripts/extract_rim.py with nbastats.parquet and NBA CDN 2025.parquet
+in the working directory and move dgt.txt to data/rim/dgt-history.txt to
+regenerate. The daily refresh retries missing NBA CDN games and revisits
+the three latest games before building the master. See rate_coverage in
+data/canonical_master.json for non-null stint counts.
+
+## Committed fouls, violations and block recovery
+
+Use one row per stint as above. Each count also has a /100 column.
+PF uses official game-log personal fouls, including offensive fouls.
+PF, SHOOT_FOUL, DEF_3SEC and BLK_REC use DefPoss_On. OFF_FOUL and TRAVEL
+use OffPoss_On. Counts overlap. A defensive three-second technical is
+separate from personal fouls. DEF_3SEC begins in 2001–02.
+
+NBA Stats uses the committing player for foul actions 2/29 (shooting),
+4/26 (offensive), 17 (defensive three seconds), and turnover action 4
+(travel). NBA CDN uses personId on the corresponding foul or turnover.
+Unattributed team violations suppress the affected player's metric.
+
+BLK_REC counts a blocked attempt recovered by any member of the blocker's
+team or awarded to it as a team rebound. BLK_REC% is 100 * BLK_REC / blocks with known outcomes
+and is null when no outcome is known. NBA Stats uses the next rebound or jump-ball
+winner in the same period. If a rebound is logged one action late, its
+event number must fall between the block and the intervening play.
+NBA CDN matches the blocked shot action number to shotActionNumber on
+a unique rebound. Exclude unresolved plays individually. Count known outcomes even when the
+official block count differs. BLK_REC and BLK_REC% use the available plays
+without a minimum coverage requirement. The preexisting BLK_REC/100 still
+requires complete matching because its denominator covers the full stint.
+
+Rebuild data/rim/historical-events.csv with scripts/historic_events.py
+using the two local archives described above, DuckDB, PyArrow and pandas.
+For the playoff supplement use event_counts.import_cdn on po_2025.parquet
+and serialize the returned mapping to data/rim/counts-playoffs.json.
+The scheduled refresh adds newly available games to counts-live.json.
+Only use complete stints in aggregate rates. Missing events do not imply
+zero. Players with no official blocks have zero recoveries.
