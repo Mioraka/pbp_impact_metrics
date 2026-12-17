@@ -199,7 +199,20 @@
   "regular_stints": 2936,
   "rate_coverage": {
     "BLK/100": 4530,
-    "DGT/100": 4250
+    "DGT/100": 4250,
+    "PF": 4530,
+    "SHOOT_FOUL": 4404,
+    "OFF_FOUL": 4404,
+    "TRAVEL": 4387,
+    "DEF_3SEC": 4225,
+    "BLK_REC": 4219,
+    "PF/100": 4530,
+    "SHOOT_FOUL/100": 4404,
+    "OFF_FOUL/100": 4404,
+    "TRAVEL/100": 4387,
+    "DEF_3SEC/100": 4225,
+    "BLK_REC/100": 4219,
+    "BLK_REC%": 3948
   },
-  "bytes": 23373014
+  "bytes": 23831351
 }
