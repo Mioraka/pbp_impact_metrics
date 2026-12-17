@@ -197,5 +197,9 @@
   ],
   "playoff_stints": 1594,
   "regular_stints": 2936,
-  "bytes": 23247439
+  "rate_coverage": {
+    "BLK/100": 4530,
+    "DGT/100": 4227
+  },
+  "bytes": 23372903
 }
