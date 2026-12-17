@@ -13,7 +13,7 @@
       "key": ["Season", "SeasonType", "Player_id", "Team_id"],
       "coverage": "2000-01 through 2024-25 plus 2025-26 regular season",
       "refresh": "scripts/historic_events.py from local NBA archives",
-      "columns": ["Season", "SeasonType", "Player_id", "Team_id", "SHOOT_FOUL", "OFF_FOUL", "TRAVEL", "DEF_3SEC", "BLK_REC", "GP", "official", "resolved", "complete"]
+      "columns": ["Season", "SeasonType", "Player_id", "Team_id", "SHOOT_FOUL", "OFF_FOUL", "TRAVEL", "DEF_3SEC", "BLK_REC", "GP", "official", "complete", "resolved"]
     },
     "impact": {
       "path": "data/player_league_master.parquet",
