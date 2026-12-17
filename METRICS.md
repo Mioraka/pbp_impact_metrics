@@ -130,3 +130,56 @@ reported percentages. The original reference selection procedure and the
 two shooting standard deviations could not be recovered from the stored
 values. The two-pass rule and shooting denominator above define the daily
 implementation.
+
+### Refresh the historical fantasy Google Sheet
+
+The daily job publishes [the CSV](data/fantasy_zscore_current.csv). Updating
+**1980 to 2027 Fantasy Basketball Data** in Google Drive is a separate step.
+Use **Raw Data** for the regular season. Leave postseason and analysis tabs intact.
+
+1. Check [freshness](data/freshness.json) for game log and fantasy ranking status.
+   Inspect the CSV's season, through date, max_team_gp and min_gp. Compare the
+   cutoff with the latest completed games and the note on AA1. A skipped run
+   can leave an older CSV in place. Never advance the date beyond the input.
+   If logs are newer, run
+   `python scripts/fantasy_rankings.py --season 2026-27 --out /tmp/ranks.csv`
+   with the target season and current data/nba_player_game_logs.parquet.
+2. Save a recoverable workbook version. Read A:AO including formulas. Filter
+   A by season end year (2027 for 2026-27). Rows are interleaved across years.
+   Match one CSV player_id to one row using a verified name crosswalk.
+   Normalize accents for lookup only. Keep display names, resolve collisions
+   manually and investigate missing players before removing any rows.
+3. Update existing rows and insert verified newcomers once. A:C contain end
+   year, full season (2026-2027) and player name followed by " - 2027".
+   D:G contain name, age, team and GP. H:Y are MIN, FGM, FGA, FG_PCT, FG3M,
+   FG3A, FG3_PCT, FTM, FTA, FT_PCT, OREB, DREB, REB, AST, STL, BLK, TOV, PTS.
+   Supplement missing columns from matching regular-season logs and player
+   metadata through the same cutoff. Combine stints, divide totals by GP and
+   compute percentages from total makes and attempts. Use one decimal for
+   per-game stats and three for percentages. Preserve verified ages and check
+   team changes. Set AN for first-year players using historical appearances
+   and the Rookies tab. Stop if required source fields are unavailable.
+4. Write Z as 1 or 0 from qualified, AA from average_9_cat_value and AB
+   from season_rank. Assign unqualified rows the season qualifier count plus
+   one in AB. Map AD:AL to fg3m_z, pts_z, reb_z, ast_z, stl_z, blk_z, tov_z,
+   fg_pct_z and ft_pct_z. Keep nine decimal places for scores. AM is the
+   mean of AD:AK rounded to six decimals. Use unrounded inputs for calculations.
+5. When scores or eligibility change, recompute AC across all years as one
+   plus the number of qualified scores strictly higher than each qualified
+   score. Unqualified rows share the total qualifier count plus one. Preserve
+   prior season values outside AC. Keep entire rows together when sorting by
+   AC then descending AA. Preserve formatting and verify AO ranks all players
+   within season, including unqualified players. Extend bounded ranges if needed.
+   Example for AO2, filled down with relative row references:
+
+   `=IFERROR(RANK.EQ(AA2,FILTER($AA$2:$AA,$A$2:$A=A2)),"")`
+
+6. Read back every target row. Verify unique identities, GP, eligibility,
+   nine scores, AA and AB against the CSV within 1e-8 for scores. Check AC,
+   AO, old season counts and formulas. Record the source cutoff, player count,
+   qualifiers and threshold in a note on AA1. If the snapshot already matches,
+   skip rewriting the rows.
+
+December 2026 verification example — the December 13 snapshot contained 495
+players, 303 qualifiers, a 16-game minimum and a team maximum of 26 games.
+The December 17 refresh skipped rankings after game log collection failed.
