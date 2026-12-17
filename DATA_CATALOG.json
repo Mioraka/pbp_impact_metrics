@@ -6,6 +6,15 @@
   "storage_note": "git paths relative to repo. generated paths need a local build or Actions artifact. local files require supplied inputs. external_local paths relative to offline archive. ESPN release names are relative to the ESPN release. Possession assets use the pinned possessions-v1 release.",
   "schema_note": "Columns are field names. External columns are projections only. Empty arrays require schema_ref. Null keys mean no guaranteed key. Wildcards denote partition families.",
   "datasets": {
+    "historical_rim_events": {
+      "path": "data/rim/historical-events.csv",
+      "storage": "git",
+      "grain": "individual counts per player, team, season and phase",
+      "key": ["Season", "SeasonType", "Player_id", "Team_id"],
+      "coverage": "2000-01 through 2024-25 plus 2025-26 regular season",
+      "refresh": "scripts/historic_events.py from local NBA archives",
+      "columns": ["Season", "SeasonType", "Player_id", "Team_id", "SHOOT_FOUL", "OFF_FOUL", "TRAVEL", "DEF_3SEC", "BLK_REC", "GP", "official", "resolved", "complete"]
+    },
     "impact": {
       "path": "data/player_league_master.parquet",
       "storage": "git",
@@ -13,7 +22,7 @@
       "key": ["Season", "SeasonType", "Player_id", "Team_id", "metrics", "Court Status"],
       "coverage": "2000-01 to 2026-27 RS and available PO",
       "refresh": "daily and on canonical input changes",
-      "columns": ["PF", "SHOOT_FOUL", "OFF_FOUL", "TRAVEL", "DEF_3SEC", "BLK_REC", "PF/100", "SHOOT_FOUL/100", "OFF_FOUL/100", "TRAVEL/100", "DEF_3SEC/100", "BLK_REC/100", "BLK_REC%", "BLK", "DGT", "BLK/100", "DGT/100", "Season", "SeasonType", "Player_id", "Team_id", "metrics", "Court Status", "PlayerValue", "LeagueAverage", "TeamAverage", "source_row", "PlayerMinusLeague", "PlayerMinusTeam", "PLAYER_NAME", "Team", "Games", "BoxScoreMinutes", "ALL_DEF", "ALL_NBA", "ALL_STAR", "MVP", "DPOY", "SEASON_YEAR", "DefPoss_On", "FGA_On", "FTA_On", "OffPoss_On", "OpponentFGA_On", "OpponentFTA_On", "DefPoss_Off", "FGA_Off", "FTA_Off", "OffPoss_Off", "OpponentFGA_Off", "OpponentFTA_Off", "MinutesOn", "MinutesOff", "Tracked"]
+      "columns": ["Season", "SeasonType", "Player_id", "Team_id", "metrics", "Court Status", "PlayerValue", "LeagueAverage", "TeamAverage", "source_row", "PlayerMinusLeague", "PlayerMinusTeam", "PLAYER_NAME", "Team", "Games", "BoxScoreMinutes", "ALL_DEF", "ALL_NBA", "ALL_STAR", "MVP", "DPOY", "SEASON_YEAR", "BLK", "DGT", "PF", "SHOOT_FOUL", "OFF_FOUL", "TRAVEL", "DEF_3SEC", "BLK_REC", "DefPoss_On", "FGA_On", "FTA_On", "OffPoss_On", "OpponentFGA_On", "OpponentFTA_On", "DefPoss_Off", "FGA_Off", "FTA_Off", "OffPoss_Off", "OpponentFGA_Off", "OpponentFTA_Off", "MinutesOn", "MinutesOff", "BLK/100", "DGT/100", "PF/100", "SHOOT_FOUL/100", "OFF_FOUL/100", "TRAVEL/100", "DEF_3SEC/100", "BLK_REC/100", "BLK_REC%", "Tracked"]
     },
     "tracked": {
       "path": "data/player_league_master.csv",
