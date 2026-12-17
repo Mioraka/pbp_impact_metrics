@@ -130,3 +130,25 @@ reported percentages. The original reference selection procedure and the
 two shooting standard deviations could not be recovered from the stored
 values. The two-pass rule and shooting denominator above define the daily
 implementation.
+
+## Individual defensive events
+
+In player_league_master.parquet, select one row per Season, SeasonType,
+Player_id and Team_id. BLK and DGT are individual counts. BLK/100 and
+DGT/100 equal 100 times the corresponding count divided by DefPoss_On.
+They repeat across all metrics and court statuses. For traded players sum
+counts and possessions before division. Require complete data for every stint.
+Null means unavailable, including zero exposure and mismatched game counts.
+
+Use the positive-minute player games underlying career stints. The official
+game log supplies BLK, including scoring corrections. The historical DGT
+index uses NBA Stats EVENTMSGTYPE 7 and EVENTMSGACTIONTYPE 2 through 2024–25,
+then NBA CDN defensive goaltending violations for the 2025–26 regular season.
+Each compressed line has a game ID and a list of defender IDs with repetitions.
+An empty list means no recorded DGT. Negative team IDs mark unattributed calls
+and suppress affected players' DGT. Missing games also suppress DGT.
+Run scripts/extract_rim.py with nbastats.parquet and NBA CDN 2025.parquet
+in the working directory and move dgt.txt to data/rim/dgt-history.txt to
+regenerate. The daily refresh retries missing NBA CDN games and revisits
+the three latest games before building the master. See rate_coverage in
+data/canonical_master.json for non-null stint counts.
