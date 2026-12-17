@@ -152,3 +152,33 @@ in the working directory and move dgt.txt to data/rim/dgt-history.txt to
 regenerate. The daily refresh retries missing NBA CDN games and revisits
 the three latest games before building the master. See rate_coverage in
 data/canonical_master.json for non-null stint counts.
+
+## Committed fouls, violations and block recovery
+
+Use one row per stint as above. Each count also has a /100 column.
+PF uses official game-log personal fouls, including offensive fouls.
+PF, SHOOT_FOUL, DEF_3SEC and BLK_REC use DefPoss_On. OFF_FOUL and TRAVEL
+use OffPoss_On. Counts overlap. A defensive three-second technical is
+separate from personal fouls. DEF_3SEC begins in 2001–02.
+
+NBA Stats uses the committing player for foul actions 2/29 (shooting),
+4/26 (offensive), 17 (defensive three seconds), and turnover action 4
+(travel). NBA CDN uses personId on the corresponding foul or turnover.
+Unattributed team violations suppress the affected player's metric.
+
+BLK_REC counts a blocked attempt recovered by any member of the blocker's
+team or awarded to it as a team rebound. BLK_REC% is 100 * BLK_REC / BLK
+and is null for zero blocks. NBA Stats uses the next rebound or jump-ball
+winner in the same period. If a rebound is logged one action late, its
+event number must fall between the block and the intervening play.
+NBA CDN matches the blocked shot action number to shotActionNumber on
+a unique rebound. Unresolved outcomes or game-level block count differences
+from the box score suppress recovery metrics for that stint.
+
+Rebuild data/rim/historical-events.csv with scripts/historic_events.py
+using the two local archives described above, DuckDB, PyArrow and pandas.
+For the playoff supplement use event_counts.import_cdn on po_2025.parquet
+and serialize the returned mapping to data/rim/counts-playoffs.json.
+The scheduled refresh adds newly available games to counts-live.json.
+Only use complete stints in aggregate rates. Missing events do not imply
+zero. Players with no official blocks have zero recoveries.

@@ -34,3 +34,22 @@ class DefensiveRates(unittest.TestCase):
             self.assertTrue(result['DGT/100'].iloc[2:].isna().all())
             self.assertEqual(result['BLK/100'].iloc[:3].tolist(), [2,2,2])
             self.assertTrue(pd.isna(result['BLK/100'].iloc[3]))
+
+    def test_own_team_includes_team_rebounds(self):
+        from event_counts import cdn
+        shot = dict(actionType='2pt',actionNumber=8,teamId=20,
+                    isFieldGoal=1,blockPersonId=42)
+        board = dict(actionType='rebound',personId=0,teamId=10,shotActionNumber=8)
+        self.assertEqual(cdn([shot,board])['42']['BLK_REC'],1)
+        board['teamId'] = 20
+        self.assertNotIn('BLK_REC', cdn([shot,board])['42'])
+        self.assertEqual(cdn([shot])['42']['unknown'],1)
+
+    def test_committing_player(self):
+        from event_counts import cdn
+        actions = [dict(actionType=k,subType=s,descriptor=d,personId=42,
+                        foulDrawnPersonId=33) for k,s,d in [
+            ('foul','personal','shooting'),('foul','offensive','charge'),
+            ('turnover','traveling',None),('foul','technical','defensive-3-second'),
+            ('turnover','3-second-violation',None)]]
+        self.assertEqual(cdn(actions), {'42':dict(SHOOT_FOUL=1,OFF_FOUL=1,TRAVEL=1,DEF_3SEC=1)})
