@@ -1,0 +1,34 @@
+name: Playoff defensive events
+on:
+  push:
+    branches: [analysis/defensive-rates]
+    paths: ['.github/workflows/playoff-dgt.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install 'pandas<3' pyarrow requests
+      - run: |
+          curl -fsSL --retry 2 'https://huggingface.co/datasets/cdechoch/nba-data-archive/resolve/aa3de09345c12694e4938a3db05b20347b0246d6/per_season/cdnnba/po_2025.parquet' -o /tmp/po.parquet
+          python scripts/import_playoff_dgt.py /tmp/po.parquet
+          sed -e "s/ids = logs.game_id.*/ids = list(map(int, Path('scripts\/possessions\/expected-playoffs-2025-26.txt').read_text().split()))/" -e 's/.union(ids\[-3:\])//' scripts/refresh_rim.py > scripts/po_only.py
+          python scripts/po_only.py
+          python scripts/canonical_master.py
+          python - <<'PY'
+          import pandas as pd
+          a=pd.read_parquet('data/player_league_master.parquet',filters=[('Season','=','2025-26'),('SeasonType','=','Playoffs'),('metrics','=','Minutes'),('Court Status','=','On')])
+          print('Playoff coverage',a['DGT/100'].count(),len(a),'DGT',a.DGT.sum())
+          print(a.nlargest(5,'DGT')[['PLAYER_NAME','DGT','DGT/100']])
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -f data/rim/live-*.json data/player_league_master.parquet data/canonical_master.json
+          git commit -m 'Backfill defensive goaltending from pinned playoff NBA play-by-play'
+          git push
