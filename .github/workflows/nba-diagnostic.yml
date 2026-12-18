@@ -1,32 +1,28 @@
-name: NBA endpoint diagnostics
+name: NBA live fallback verification
 on:
   push:
     branches: [diagnostics/nba-dec18]
-permissions: {}
+permissions:
+  contents: read
 jobs:
-  probe:
+  verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 6
     steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 1fefdae6120970a046a030f7d081bdfc70c065af
+          sparse-checkout: scripts
+          persist-credentials: false
       - run: |
-          python3 -m venv /tmp/testnba
-          /tmp/testnba/bin/pip install requests
-          /tmp/testnba/bin/pip install --no-deps nba_api
-          /tmp/testnba/bin/python -u - <<'PY'
-          from nba_api.live.nba.library.http import NBALiveHTTP
-          import requests,json,concurrent.futures as c
-          def get(k):
-           e,g=k
-           url=f'https://cdn.nba.com/static/json/liveData/{e}/{e}_{g}.json'
-           r=requests.get(url,headers=NBALiveHTTP.headers,timeout=25)
-           print(e,g,r.status_code,len(r.content),flush=True)
-           r.raise_for_status()
-           a=r.json()['game']
-           json.dump(a,open('/tmp/'+e+g,'w'))
-           if e=='boxscore':
-            print('ratings', [k for k in a['homeTeam']['statistics'] if 'rating' in k.lower() or 'possess' in k.lower()])
-           else:
-            z=[i for i in a['actions'] if i.get('isFieldGoal')]
-            print('shots',len(z),sum(i.get('x')!=None for i in z),list(z[0]))
-          with c.ThreadPoolExecutor(4) as pool:list(pool.map(get,[(e,g) for g in ['0022600341','0022600383'] for e in ['boxscore','playbyplay']]))
+          PYTHONPATH=scripts python3 -u - <<'PY'
+          import live_fallback as live
+          from datetime import date
+          rows = live.missing('2026-27', date(2026,12,11),date(2026,12,17),set())
+          games = sorted({r['game_id'] for r in rows})
+          print('games',len(games),'players',len(rows))
+          assert len(games)==43
+          for gid in [games[0],'0022600345',games[-1]]:
+              shots = live.events(gid)
+              print(gid,len(shots))
+              assert len(shots)==sum(r['fga'] for r in rows if r['game_id']==gid)
           PY
