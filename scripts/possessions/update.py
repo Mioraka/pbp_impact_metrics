@@ -36,6 +36,9 @@ def parse(game, build_game):
         ]
         if set(periods) != expected or len(periods) != len(expected):
             raise ValueError(f"Incomplete periods {gid}")
+    # Live feeds omit personId for period markers and team events.
+    # pbpstats uses zero for events without an individual actor.
+    actions = [dict(a, personId=a.get("personId") or 0) for a in actions]
     rows, audit = build_game(actions, False, year, phase, gid)
     if {r["period"] for r in audit} != expected or any(
         r["error"] or not r["counted_possessions"] for r in audit
@@ -105,3 +108,4 @@ def main(folder, paths):
 
 if __name__ == "__main__":
     main(Path(sys.argv[1]), [Path(p) for p in sys.argv[2:]])
+
