@@ -1,30 +1,30 @@
 {
   "refresh": {
     "game_logs": {
-      "attempted_at": "2026-12-17T18:12:36.305321+00:00",
+      "attempted_at": "2026-12-18T17:56:41.205878+00:00",
       "status": "failed",
-      "run": "50116017718-1",
+      "run": "50348410270-1",
       "last_success": "2026-12-12T18:30:10.624706+00:00",
       "error": "Command '['/opt/hostedtoolcache/Python/3.12.16/x64/bin/python', 'scripts/pull_player_game_logs.py', '--incremental']' returned non-zero exit status 1."
     },
     "shotdetail": {
-      "attempted_at": "2026-12-17T18:16:08.691792+00:00",
+      "attempted_at": "2026-12-18T18:00:12.999557+00:00",
       "status": "failed",
-      "run": "50116017718-1",
+      "run": "50348410270-1",
       "last_success": "2026-12-12T18:30:10.883405+00:00",
       "error": "shotchartdetail 2026-27 Regular Season: HTTPSConnectionPool(host='stats.nba.com', port=443): Read timed out. (read timeout=60)"
     },
     "master": {
-      "attempted_at": "2026-12-17T17:45:17.506521+00:00",
+      "attempted_at": "2026-12-18T17:29:30.020869+00:00",
       "status": "success",
-      "last_success": "2026-12-17T17:52:32.891474+00:00",
-      "run": "50116017718-1"
+      "last_success": "2026-12-18T17:36:29.428730+00:00",
+      "run": "50348410270-1"
     },
     "league_volume": {
-      "attempted_at": "2026-12-17T17:52:32.891528+00:00",
+      "attempted_at": "2026-12-18T17:36:29.428799+00:00",
       "status": "success",
-      "run": "50116017718-1",
-      "last_success": "2026-12-17T17:59:00.916918+00:00"
+      "run": "50348410270-1",
+      "last_success": "2026-12-18T17:43:07.018931+00:00"
     },
     "award_careers": {
       "attempted_at": "2026-12-12T18:30:11.402481+00:00",
@@ -45,7 +45,7 @@
       "reason": "game logs unavailable"
     }
   },
-  "checked_at": "2026-12-17T18:19:40.399203+00:00",
+  "checked_at": "2026-12-18T18:03:44.257925+00:00",
   "datasets": {
     "game_logs": {
       "through": "2026-12-10",
@@ -61,7 +61,7 @@
     "master": {
       "season": "2026-27",
       "rows": 171801,
-      "published_input_time": "2026-12-17T17:52:32+00:00"
+      "published_input_time": "2026-12-18T17:36:29+00:00"
     },
     "tracked_volume": {
       "input_master_rows_after_rebuild_filter": 151389,
@@ -75,13 +75,13 @@
     },
     "league_volume": {
       "status": "complete",
-      "updated_at_utc": "2026-12-17T17:59:00.536115+00:00",
+      "updated_at_utc": "2026-12-18T17:43:06.783149+00:00",
       "total_team_seasons": 806,
       "complete_team_seasons": 806,
       "total_requests": 4836,
       "cached_responses": 4836,
       "remaining_requests": 0,
-      "raw_rows": 90878,
+      "raw_rows": 90890,
       "completed_batches": 376,
       "wait_seconds": 10,
       "batch_size": 7
@@ -302,7 +302,24 @@
       ],
       "playoff_stints": 1594,
       "regular_stints": 2936,
-      "bytes": 23247439
+      "rate_coverage": {
+        "BLK/100": 4530,
+        "DGT/100": 4366,
+        "PF": 4530,
+        "SHOOT_FOUL": 4520,
+        "OFF_FOUL": 4520,
+        "TRAVEL": 4503,
+        "DEF_3SEC": 4341,
+        "BLK_REC": 4529,
+        "PF/100": 4530,
+        "SHOOT_FOUL/100": 4520,
+        "OFF_FOUL/100": 4520,
+        "TRAVEL/100": 4503,
+        "DEF_3SEC/100": 4341,
+        "BLK_REC/100": 4308,
+        "BLK_REC%": 4258
+      },
+      "bytes": 23838589
     }
   }
 }
