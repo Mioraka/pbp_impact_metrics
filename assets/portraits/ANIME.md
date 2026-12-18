@@ -19,17 +19,17 @@ Use this guide for the PBP Impact Stats collection. The goal is a recognizable a
 
 Use **LeBron** as the default for face scale, mature proportions, eyelids, line weight, hair detail and neck shading. Use **Curry** for airy pale strands and luminous eyes. **Kobe** shows how to create intensity without facial distortion. **Duncan** shows how little mouth movement is needed. Never import the anchor's complexion, uniform, headband or persona into another player by accident.
 
-| Delicate face | Ponytails | Braids | Updo |
+| Delicate face | Ponytails | Ear jewelry | Updo |
 | --- | --- | --- | --- |
 | ![Wembanyama](anime/1641705.png) | ![Edwards](anime/1630162.png) | ![Leonard](anime/202695.png) | ![Gobert](anime/203497.png) |
-| Silver curls and choker | Soft slate waves | Cornrows and ear cuff | French twist and pendant |
+| Silver curls and choker | Soft slate waves | Silver claw cuff | French twist and pendant |
 
 Earlier [Harden](anime/201935.png) and [Parker](anime/2225.png) illustrate the collection's roots. Retain the fine manga ink, delicate features and expressive eyes from the earlier Obata-inspired studies. The approved color portraits above govern the final look. Avoid copying the heavier grayscale shading, leather clothing, three-quarter poses or wide bust framing of those studies.
 
 ## Composition and rendering
 
 - Deliver one **1254 × 1254 PNG** per player. White square, white interior and a single thin continuous hot-pink circular outline close to all four edges. A practical starting point is a centered ring around 8–10 px thick in the pink family of #FF0099. Match the reference visually. Margins vary slightly. Keep the complete ring in view, hair inside it, and shoulders ending at its inner edge. No colored corners, second ring, nameplate, UI or watermark.
-- Straight-on camera at eye height. Center the face even when the hair is asymmetric. Show the full crown, chin, slender athletic neck and just enough shoulder for the jersey neckline. Eyes generally sit near mid-height and the chin near the lower quarter. Allow room for buns or an afro without shrinking the face excessively. Keep neck transitions graceful. Avoid a thick column or a stretched neck.
+- Straight-on camera at eye height. Center the face even when the hair is asymmetric. Show the full crown, chin, slender athletic neck and just enough shoulder for the jersey neckline. Eyes generally sit near mid-height and the chin near the lower quarter. Allow room for low buns or high ponytails without shrinking the face excessively. Keep neck transitions graceful. Avoid a thick column or a stretched neck.
 - Refined adult feminine manga anatomy. Small tapered chin with a soft tip, smooth jaw and restrained cheek planes. Differentiate players subtly by cheek fullness, eyelid angle, brow shape and jaw taper. Avoid caricature, exaggerated round cheeks, square jaws, extreme length, chibi proportions and identical faces.
 - Fine tapered dark ink with variable pressure. Give upper eyelids and lash roots more weight than lower lids, nose and lips. Draw individual pointed lashes, a narrow upper lid crease, graded detailed irises, readable pupils and controlled catchlights. Keep direct eye contact by default. Avoid side-eye unless requested.
 - Use a small angular nose mark and restrained highlight. Thin, sometimes interrupted mouth line and modest lower-lip highlight. Shape smiles around the cheeks and lids. Keep teeth simple and natural. Avoid thick lip outlines, exaggerated bites and glossy plastic skin.
@@ -63,13 +63,27 @@ When revisiting [Luka](anime/1629029.png), [Westbrook](anime/201566.png), [Shai]
 
 Default to five when asked for the next batch. For named requests use exactly the supplied players. Make a short design table before rendering with ID, team era, expression, silhouette, palette, accessory and reference files. Compare it to the previous batch. Aim for five silhouettes and five emotional beats. A signature look can override variety.
 
-**Hair options.** Mix exposed foreheads, soft fringes and blunt bangs. Rotate among cropped pixie, feathered wolf cut, asymmetric bob, hime sidelocks, two-tier jellyfish cut, braided crown, low loop braids, double buns, long twin tails, bubble braids, side ponytail, French twist, half-up knot, loose butterfly layers, sculpted curls and a natural afro. Change the outer contour and parting as well as color. Keep recognizable player cues.
+**Hair options.** Avoid short hair, braids (including cornrows), afros and high buns (including topknots) for new designs unless explicitly requested. Prefer long straight hair, loose waves, half-up styles, high or low ponytails, long twin tails, low chignons and French twists. Vary the part, fringe, volume and silhouette. Preserve approved hairstyles on edits unless the user requests a change.
 
 **Expression options.** Specify each feature independently. For a sniper use focused pupils, level brows and lightly pressed lips. For a strategist raise one brow and soften the mouth. For a veteran use lowered lids and a knowing half smile. For a showman lift the cheeks into crescent eyes and an open laugh. For a warrior knit the brows and tense the mouth. For a playful provocateur use one wink and a crooked grin. A neutral monk has relaxed brows, steady eyes and a still mouth. Never assume every confident player needs a smirk.
 
 Established personality cues include Jordan's predatory smile, Bird's condescending smirk, Magic's radiant smile, Shaq's mischievous grin, Garnett's bared teeth, Durant's distant gaze, Westbrook's furious glare, Harden's knowing smile and Kareem's stoic expression with intellectual glasses. The actual selected PNG governs any conflicting detail.
 
-Optional idea sources for variation include the [hairstyle sheet](https://www.bilibili.com/opus/482941391372718599), [anime hair construction tutorial](https://tips.clip-studio.com/en-us/articles/5958), [subtle expression guide](https://ichi-up.net/2019/39) and [gacha expression sheet](https://www.hoyolab.com/article/41584348). Use these for individual ideas. The repository images define the collection.
+### Hair and expression references
+
+Choose a specific cue from the sheets below. For mixed sheets, use the fringe, part or expression independently of the haircut. Keep the approved portrait style and frontal framing.
+
+| Sheet | Suggested cues |
+| --- | --- |
+| [hairstyle 1](references/hairstyle-1.webp) | Low updos, low buns and bows |
+| [hairstyle 2](references/hairstyle-2.webp) | Long waves, high ponytails and half-up styles |
+| [hairstyle 3](references/hairstyle-3.webp) | High ponytails and loose lengths |
+| [hairstyle 4](references/hairstyle-4.webp) | Fringe, side parts and swept hairlines |
+| [hairstyle 5](references/hairstyle-5.webp) | Face-framing strands, ribbons and tied-back shapes |
+| [expression 3](references/expression-3.webp) | Brow tension, skepticism and loose nape ties |
+| [expression 4](references/expression-4.webp) | Winks, laughter, pouts and surprise |
+
+Optional idea sources for variation include the [hairstyle sheet](https://www.bilibili.com/opus/482941391372718599), [anime hair construction tutorial](https://tips.clip-studio.com/en-us/articles/5958) and [subtle expression guide](https://ichi-up.net/2019/39). Use these for individual ideas. The repository images define the collection.
 
 ## Player selection
 
