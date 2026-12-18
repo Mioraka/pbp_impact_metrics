@@ -1,6 +1,10 @@
 """Provisional NBA live records. Never infer official advanced ratings."""
 
 import math
+import os
+import json
+from pathlib import Path
+from tempfile import NamedTemporaryFile
 import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
@@ -31,11 +35,40 @@ FIELDS = dict(
 
 
 def read(path):
+    # Share completed game payloads across processes within a single Actions attempt.
+    cache = None
+    if (
+        path.startswith("liveData/")
+        and os.getenv("RUNNER_TEMP")
+        and os.getenv("GITHUB_RUN_ID")
+    ):
+        root = Path(os.environ["RUNNER_TEMP"]) / (
+            "nba-"
+            + os.environ["GITHUB_RUN_ID"]
+            + "-"
+            + os.getenv("GITHUB_RUN_ATTEMPT", "1")
+        )
+        root.mkdir(exist_ok=True)
+        cache = root / Path(path).name
+        if cache.exists():
+            return json.loads(cache.read_bytes())
     for attempt in range(3):
         try:
             response = requests.get(ROOT + path, headers=HEADERS, timeout=25)
             response.raise_for_status()
-            return response.json()
+            payload = response.json()
+            if cache:
+                data = payload["game"]
+                if not path.endswith("_" + data["gameId"] + ".json"):
+                    raise ValueError("Unexpected game ID")
+                if data.get("gameStatus") == 3 or any(
+                    a.get("actionType") == "game" and a.get("subType") == "end"
+                    for a in data.get("actions", [])
+                ):
+                    with NamedTemporaryFile(dir=root, delete=False) as tmp:
+                        tmp.write(json.dumps(payload).encode())
+                    Path(tmp.name).replace(cache)
+            return payload
         except requests.RequestException:
             if attempt == 2:
                 raise
@@ -110,18 +143,23 @@ def box(item):
     return rows
 
 
-def missing(season, start, end, known):
+def schedule_for(season, fetch=None):
+    fetch = fetch or read
     for suffix in ("_1", ""):
         try:
-            schedule = read(f"staticData/scheduleLeagueV2{suffix}.json")[
+            schedule = fetch(f"staticData/scheduleLeagueV2{suffix}.json")[
                 "leagueSchedule"
             ]
             if schedule["seasonYear"] == season and schedule["gameDates"]:
-                break
-        except (requests.RequestException, KeyError):
-            continue
+                return schedule
+        except (requests.RequestException, KeyError, ValueError) as exc:
+            print("Schedule request failed", suffix, exc)
     else:
         raise ValueError("No current NBA schedule")
+
+
+def missing(season, start, end, known):
+    schedule = schedule_for(season)
     jobs = {}
     for block in schedule["gameDates"]:
         day = datetime.strptime(block["gameDate"].split()[0], "%m/%d/%Y").date()

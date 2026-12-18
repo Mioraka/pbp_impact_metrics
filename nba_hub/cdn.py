@@ -4,51 +4,28 @@ from concurrent.futures import ThreadPoolExecutor
 import re
 
 import pandas as pd
-import requests
-from requests.adapters import HTTPAdapter
-from urllib3.util.retry import Retry
+from scripts.live_fallback import read as get, schedule_for, FIELDS
 
 from .build import ROOT, BASE, publish, catalog
 from .pbp import season_name
 
-URL = "https://cdn.nba.com/static/json/"
-HEADERS = {"User-Agent": "Mozilla/5.0", "Referer": "https://www.nba.com/",
-           "Origin": "https://www.nba.com", "Accept": "application/json"}
-STATS = dict(zip("pts reb ast stl blk tov fgm fga fg3m fg3a ftm fta oreb dreb pf".split(),
-                 ("points reboundsTotal assists steals blocks turnovers fieldGoalsMade "
-                  "fieldGoalsAttempted threePointersMade threePointersAttempted freeThrowsMade "
-                  "freeThrowsAttempted reboundsOffensive reboundsDefensive foulsPersonal").split()))
-
-
-def get(path):
-    with requests.Session() as client:
-        client.mount("https://", HTTPAdapter(max_retries=Retry(
-            total=2, backoff_factor=1, status_forcelist=[429,500,502,503,504])))
-        res = client.get(URL + path, headers=HEADERS, timeout=25)
-        res.raise_for_status()
-        return res.json()
+STATS = {k: v for k, v in FIELDS.items() if k != "plus_minus"}
 
 
 def calendar(season):
-    for version in ("V2_1", "V2"):
-        try:
-            feed = get(f"staticData/scheduleLeague{version}.json")["leagueSchedule"]
-            if feed["seasonYear"] != season:
+    feed = schedule_for(season, get)
+    rows = []
+    for day in feed["gameDates"]:
+        for game in day["games"]:
+            gid = game["gameId"]
+            if not re.fullmatch("002" + season[2:4] + r"\d{5}", gid):
                 continue
-            rows = []
-            for day in feed["gameDates"]:
-                for game in day["games"]:
-                    gid = game["gameId"]
-                    if not re.fullmatch("002" + season[2:4] + r"\d{5}", gid):
-                        continue
-                    rows.append(dict(season=season, season_type="Regular Season", game_id=gid,
-                                     date=game["gameDateEst"][:10], status=game["gameStatus"],
-                                     status_text=game["gameStatusText"],
-                                     home_id=game["homeTeam"]["teamId"], away_id=game["awayTeam"]["teamId"]))
-            if rows:
-                return pd.DataFrame(rows)
-        except (requests.RequestException, KeyError, ValueError) as exc:
-            print(version, exc)
+            rows.append(dict(season=season, season_type="Regular Season", game_id=gid,
+                             date=game["gameDateEst"][:10], status=game["gameStatus"],
+                             status_text=game["gameStatusText"],
+                             home_id=game["homeTeam"]["teamId"], away_id=game["awayTeam"]["teamId"]))
+    if rows:
+        return pd.DataFrame(rows)
     raise ValueError("No matching schedule")
 
 
@@ -108,3 +85,4 @@ if __name__ == "__main__":
     parser.add_argument("--recent", type=int)
     options = parser.parse_args()
     run(options.year, options.recent)
+
