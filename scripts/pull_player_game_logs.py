@@ -226,6 +226,25 @@ def refresh_player_game_logs(output, today, stage=None):
     if latest > today:
         raise ValueError(f"Archive ends on {latest}, after refresh date {today}")
     start = min(latest + timedelta(days=1), today - timedelta(days=3))
+    provisional = pc.and_(pc.is_null(existing["team_off_rating"]),
+                          pc.greater_equal(existing["game_date"], date(season_start_year(today),10,1)))
+    earliest = pc.min(existing.filter(provisional)["game_date"]).as_py()
+    start = min(start, earliest) if earliest else start
+    try:
+        replacement = official_window(start, today)
+    except RuntimeError as exc:
+        if stage is not None or os.getenv("NBA_LIVE_FALLBACK") != "1":
+            raise
+        from live_fallback import missing
+        print("Using provisional CDN box scores:", exc, flush=True)
+        previous = date_window(existing, start, today)
+        rows = missing(season_label(season_start_year(today)), start, today,
+                       set(previous["game_id"].to_pylist()))
+        replacement = pa.concat_tables([previous, pa.Table.from_pylist(rows, schema=SCHEMA)]) if rows else previous
+    finish_window(output, existing, start, today, replacement, stage)
+
+
+def official_window(start, today):
     refreshed = []
     for year in range(season_start_year(start), season_start_year(today) + 1):
         season = season_label(year)
@@ -242,7 +261,10 @@ def refresh_player_game_logs(output, today, stage=None):
                 raise ValueError(f"{season} {season_type}: player game logs are incomplete")
             refreshed.append(date_window(parse_logs(payload, season, season_type, ratings), start, today))
 
-    replacement = pa.concat_tables(refreshed) if refreshed else SCHEMA.empty_table()
+    return pa.concat_tables(refreshed) if refreshed else SCHEMA.empty_table()
+
+
+def finish_window(output, existing, start, today, replacement, stage):
     if stage is not None:
         buffer = pa.BufferOutputStream()
         pq.write_table(replacement, buffer, compression="zstd")
@@ -331,3 +353,4 @@ if __name__ == "__main__":
         refresh_player_game_logs(args.output, today, args.stage_refresh)
     else:
         pull_player_game_logs(args.output, args.cache_dir, args.start_year, args.end_year, args.workers)
+

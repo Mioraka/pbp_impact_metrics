@@ -2,6 +2,7 @@
 import json
 from concurrent.futures import ThreadPoolExecutor
 import requests
+from live_fallback import game as live_game
 from event_counts import cdn
 import pandas as pd
 from rim_rates import Path, read_events
@@ -26,11 +27,7 @@ for path in root.glob('counts-*.json'):
 
 def fetch(game):
     try:
-        url = f'https://cdn.nba.com/static/json/liveData/playbyplay/playbyplay_{game:010d}.json'
-        res = requests.get(url, headers={"User-Agent": "Mozilla/5.0", "Referer": "https://www.nba.com/",
-                         "Origin": "https://www.nba.com", "Accept": "application/json"}, timeout=15)
-        res.raise_for_status()
-        data = res.json()['game']
+        data = live_game("playbyplay", f"{game:010d}")
         actions = data['actions']
         if int(data['gameId']) != game or not any(a['actionType']=='game' and a.get('subType')=='end' for a in actions):
             raise ValueError('incomplete game')
@@ -55,3 +52,4 @@ if pending and not any(str(g) in cache for g in pending):
 count_path.write_text(json.dumps(counts,sort_keys=True)+'\n')
 target.write_text(json.dumps(cache,sort_keys=True,indent=1)+'\n')
 print('Missing games', sorted(set(ids).difference(read_events(root))))
+
