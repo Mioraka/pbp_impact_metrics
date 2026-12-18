@@ -1,0 +1,87 @@
+name: Refresh merged daily datasets
+on:
+  push:
+    branches: [refresh/dec18-merged-cdn]
+    paths: ['.github/workflows/dec18-refresh.yml']
+concurrency:
+  group: award-career-pbp-backfill
+  cancel-in-progress: false
+permissions:
+  contents: write
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Select Toronto morning schedule
+        id: clock
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          SCHEDULE: ${{ github.event.schedule }}
+        run: |
+          python - <<'PY'
+          import os
+          from datetime import datetime
+          from zoneinfo import ZoneInfo
+          local = datetime.now(ZoneInfo('America/Toronto'))
+          # Use scheduled UTC slot and today's Toronto offset, allowing delayed jobs.
+          summer = local.utcoffset().total_seconds() == -14400
+          slot = '0 11 * * *' if summer else '0 12 * * *'
+          run = os.environ['EVENT_NAME'] != 'schedule' or os.environ['SCHEDULE'] == slot
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
+              f.write(f'run={str(run).lower()}\n')
+          PY
+      - uses: actions/setup-python@v5
+        if: steps.clock.outputs.run == 'true'
+        with:
+          python-version: '3.12'
+      - name: Install dependencies and validate
+        if: steps.clock.outputs.run == 'true'
+        run: |
+          python -m pip install -r requirements-analysis.txt
+          python -m unittest discover -s tests -v
+      - name: Identify daily checkpoint set
+        if: steps.clock.outputs.run == 'true'
+        id: checkpoint
+        run: echo "day=$(date -u +%F)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache/restore@v4
+        if: steps.clock.outputs.run == 'true'
+        with:
+          path: .cache/daily
+          key: feeds-v2-${{ steps.checkpoint.outputs.day }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            feeds-v2-${{ steps.checkpoint.outputs.day }}-
+      - name: Run independent NBA updates and shared PBPStats refresh
+        id: daily
+        if: steps.clock.outputs.run == 'true'
+        run: |
+          for delay in 0 90 300; do
+            sleep "$delay"
+            if python -u scripts/daily_data.py; then exit 0; fi
+          done
+          exit 1
+      - uses: actions/cache/save@v4
+        if: always() && steps.clock.outputs.run == 'true' && steps.checkpoint.outputs.day != ''
+        with:
+          path: .cache/daily
+          key: feeds-v2-${{ steps.checkpoint.outputs.day }}-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Publish validated outputs and freshness report
+        if: always() && !cancelled() && steps.clock.outputs.run == 'true'
+        run: |
+          git diff --cached --quiet -- data/freshness.json && exit 1
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Publish daily dataset updates and freshness report [skip ci]'
+          git pull --rebase origin main
+          git push origin HEAD:main
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.clock.outputs.run == 'true'
+        with:
+          name: daily-player-league-master
+          path: |
+            data/*.csv
+            data/freshness.json
+          retention-days: 30
