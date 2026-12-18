@@ -6,53 +6,16 @@ permissions:
   contents: read
 jobs:
   verify:
-    strategy:
-      fail-fast: false
-      matrix:
-        target: [possessions, hub, daily, fta]
     runs-on: ubuntu-latest
-    timeout-minutes: 15
-    env:
-      NBA_LIVE_FALLBACK: '1'
-      PYTHONPATH: scripts
     steps:
       - uses: actions/checkout@v4
         with:
           ref: 06d6c60ebb2e3dc9dde31490c491ad64c887cf09
+          sparse-checkout: scripts
           persist-credentials: false
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
       - run: |
-          if [ "${{ matrix.target }}" = possessions ]; then
-            pip install -q -r requirements-possessions.txt
-          else
-            pip install -q -r requirements-analysis.txt
-          fi
-      - if: matrix.target == 'possessions'
-        run: python -m nba_hub.possession_store sync 2026 --recent 3
-      - if: matrix.target == 'hub'
-        run: python -m nba_hub.cdn 2026
-      - if: matrix.target == 'fta'
-        run: python -m nba_hub.shooting_fta 2026 --scheduled
-      - if: matrix.target == 'daily'
-        run: |
-          python - <<'PY'
-          import pull_player_game_logs as p
-          from datetime import date
-          def outage(*args, **kwargs): raise RuntimeError('forced fallback')
-          p.request_logs = outage
-          p.refresh_player_game_logs(p.Path('data/nba_player_game_logs.parquet'),date(2026,12,18))
+          PYTHONPATH=scripts python3 - <<'PY'
+          from pull_playtypes import download,parse,RS
+          key=(2026,RS,'Cut')
+          print(len(parse(key,download(key))))
           PY
-      - if: matrix.target == 'daily'
-        run: python scripts/fantasy_rankings.py --season 2026-27
-      - if: always() && matrix.target == 'daily'
-        run: |
-          python - <<'PY'
-          import refresh_shotdetail as s
-          def outage(*args, **kwargs): raise RuntimeError('forced fallback')
-          s.fetch = outage
-          s.main()
-          PY
-      - if: always() && matrix.target == 'daily'
-        run: python scripts/refresh_rim.py
