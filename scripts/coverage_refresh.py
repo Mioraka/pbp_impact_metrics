@@ -44,11 +44,11 @@ def update_stints(season):
         STINTS, index=False, compression={'method':'gzip','mtime':0})
 
 
-def current(cache):
+def current(cache, fingerprints=None, reuse_league=False, force=False):
     season = current_season()
     update_stints(season)
     folder = CAREERS / season
-    build(season, folder, 1, cache, 2, fresh=True)
+    build(season, folder, 1, cache, 2, fresh=True, fingerprints=fingerprints, reuse_league=reuse_league, force=force)
     index = CAREERS / 'manifest.json'
     entries = [m for m in json.loads(index.read_text()) if m['season'] != season]
     entries.append(json.loads((folder / 'manifest.json').read_text()))

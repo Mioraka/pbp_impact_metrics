@@ -35,6 +35,31 @@ calendar dates plus the current date for stat corrections. Only the
 affected date range is replaced. Run the same refresh manually with
 `python scripts/pull_player_game_logs.py --incremental`.
 
+## Parallel daily updates
+
+The daily runner starts GameLog and the tracked PBPStats master together. PBPStats traffic keeps its existing rate limits. Separate tracking and Synergy workflows start independently at 13:37 UTC. Pressure possessions and the analysis hub retain their own schedules. A delay or failure in those workflows cannot hold up the daily master.
+
+| Dataset | Required inputs | Publication unit |
+| --- | --- | --- |
+| GameLog | NBA Stats or CDN | Validated player-game archive |
+| Tracked master | PBPStats | Master, source tables and request metadata together |
+| Rankings, ShotDetail, rim events | GameLog | Three independent updates. Shot events and zone totals stay together |
+| League volume | Tracked master | League rows and status. Wait for GameLog to check changed teams. If it fails, collect all teams |
+| Award careers | GameLog and tracked master | Current-season stints, career files and manifests. Reuse league team responses when available, otherwise use the daily cache or fetch missing volume |
+| Canonical master | Tracked master, award careers and rim events | Parquet and index together |
+| Player tracking | NBA Stats tracking | Each validated current-season measure and the outstanding request list |
+| Synergy | NBA Stats play types | One complete archive after validating all requested categories |
+
+The daily publisher serializes Git updates while downloads continue. Each commit includes only that task's paths and data/freshness.json. It builds on the latest main and refuses conflicting changes to the same files. A failed step leaves the previous published dataset intact and records its error. Successful checkpoints survive later failures. Run IDs can differ across datasets. For a consistent combined snapshot, wait for the canonical master and check its inputs. Use the independent workflow logs and tracking pending.json for tracking and play types.
+
+### Incremental refresh and recovery
+
+The first successful refresh records a hash of all current player-game rows per team and phase in the league status and award manifest. A new game or corrected row invalidates that team's stints, including players who sat out. Unchanged teams can reuse league volume and complete award player metrics. Tracked rows take priority. League and team context are recalculated, and the canonical file is rebuilt from validated inputs. Active-season tracking and Synergy totals are cumulative snapshots and must be replaced together within their respective partitions.
+
+Sunday UTC runs bypass previous team hashes to catch upstream corrections invisible in game logs. Select **full** on a manual daily run for the same behavior. This also isolates the day's response cache. Normal retries reuse successful steps from the same run attempt. NBA Stats gets two 15-second attempts per request when CDN fallback is enabled. Strict mode retains the original retry policy.
+
+Use the Actions log to identify the slow dependency. Search for [start], [running] (30-second intervals while waiting), [finish], [published] and [resume]. A successful task records its duration and last success in the report. Pending tasks may still be downloading. The published SHA confirms a completed save. A skipped task lists its failed dependencies. If a conflicting publication is refused, inspect main before starting a new run. Local runs stage data only unless PUBLISH_DAILY is explicitly enabled.
+
 ## Daily recovery and data quality
 
 The daily orchestrator enables `NBA_LIVE_FALLBACK=1`. Set it to `0` for a strict NBA Stats run. The standalone incremental command requires explicit opt-in. The normal daily run first attempts NBA Stats. A request outage activates the shared client in [live_fallback.py](../scripts/live_fallback.py). Schema and reconciliation errors still stop the affected publication.

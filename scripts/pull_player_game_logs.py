@@ -86,18 +86,21 @@ def request_logs(endpoint, params):
         except (KeyError, ValueError, IndexError, TypeError):
             cache.unlink()
     request = Request(f"{NBA_STATS}/{endpoint}?{query}", headers=HEADERS)
-    for attempt in range(4):
+    fast = os.getenv("NBA_LIVE_FALLBACK") == "1"
+    attempts = 2 if fast else 4
+    for attempt in range(attempts):
+        print(f'[nba] {endpoint} {params["SeasonType"]} try {attempt+1}/{attempts}', flush=True)
         try:
             if attempt % 2:
                 import requests
                 alternate = dict(params)
                 if endpoint in ('teamgamelogs','leaguegamelog'):
                     alternate.update(DateFrom='', DateTo='')
-                result = requests.get(f'{NBA_STATS}/{endpoint}',params=alternate,headers=HEADERS,timeout=60)
+                result = requests.get(f'{NBA_STATS}/{endpoint}',params=alternate,headers=HEADERS,timeout=15 if fast else 60)
                 result.raise_for_status()
                 payload = result.json()
             else:
-                with urlopen(request, timeout=35) as response:
+                with urlopen(request, timeout=15 if fast else 35) as response:
                     payload = json.load(response)
             wanted = {'leaguegamelog':'LeagueGameLog','teamgamelogs':'TeamGameLogs',
                       'shotchartdetail':'Shot_Chart_Detail'}[endpoint]
@@ -110,7 +113,7 @@ def request_logs(endpoint, params):
                 atomic_write(cache,lambda p:p.write_text(json.dumps(payload)))
             return payload
         except (URLError, TimeoutError, ValueError, OSError) as error:
-            if attempt == 3 or (
+            if attempt == attempts - 1 or (
                 isinstance(error, HTTPError) and error.code < 500 and error.code != 429
             ):
                 raise RuntimeError(f"{endpoint} {params['Season']} {params['SeasonType']}: {error}") from error
@@ -353,4 +356,3 @@ if __name__ == "__main__":
         refresh_player_game_logs(args.output, today, args.stage_refresh)
     else:
         pull_player_game_logs(args.output, args.cache_dir, args.start_year, args.end_year, args.workers)
-

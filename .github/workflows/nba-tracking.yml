@@ -5,6 +5,8 @@ on:
     paths: [scripts/pull_tracking.py, scripts/publish_tracking.sh, .github/workflows/nba-tracking.yml]
   pull_request:
     paths: [scripts/pull_tracking.py, scripts/publish_tracking.sh, tests/test_tracking.py, .github/workflows/nba-tracking.yml]
+  schedule:
+    - cron: '37 13 * * *'
   workflow_dispatch:
 permissions:
   contents: read
@@ -24,7 +26,7 @@ jobs:
       - run: python -m unittest discover -s tests -p test_tracking.py -v
   refresh:
     needs: test
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    if: (github.event_name == 'workflow_dispatch' || github.event_name == 'schedule') && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 100
     permissions:

@@ -112,8 +112,9 @@ def run_tasks(tasks, function, results, errors, category, workers):
                 results[task] = future.result()
                 errors.pop((category, task), None)
             except Exception as exc:
+                print(category, task, "failed", exc, flush=True)
                 errors[category, task] = str(exc)
-            if i % 25 == 0 or i == len(futures):
+            if i % 5 == 0 or i == len(futures):
                 print(category, i, '/', len(futures), 'complete', flush=True)
 
 
@@ -190,7 +191,7 @@ def save_parquet(rows, path):
         frame.to_parquet(path, index=False)
 
 
-def build(season, output, workers, cache, rounds, fresh=False, raw_only=False):
+def build(season, output, workers, cache, rounds, fresh=False, raw_only=False, fingerprints=None, reuse_league=False, force=False):
     stints = pd.read_csv(DATA / 'career_backfill/career_stints.csv.gz').query('Season == @season')
     assert not stints.empty and not stints.duplicated(KEYS).any()
     definitions = read_metric_definitions(DATA / 'metric_definitions.csv')
@@ -204,7 +205,16 @@ def build(season, output, workers, cache, rounds, fresh=False, raw_only=False):
               frame[['metrics', 'Court Status', 'PlayerValue']].itertuples(index=False, name=None)}
         for key, frame in existing.groupby(KEYS)
     }
+    if fingerprints is not None:
+        from incremental_teams import unchanged, reuse_players
+        stable = set() if force else unchanged(output / 'manifest.json', fingerprints)
+        reused = reuse_players(output / 'player_on_off.parquet', stable, previous,
+                               expected, STATUS_FIELDS, KEYS)
+        print(f'[awards] reused {reused} player stints across {len(stable)} unchanged team phases', flush=True)
     volume = {} if fresh else cache_volume(season)
+    if reuse_league:
+        volume = {key: value for key, value in cache_volume(season).items()
+                  if key[0] == 'Regular Season'}
     todo = list(stints[KEYS].itertuples(index=False, name=None))
     source_names = {}
     for *key, nba_name, player_name in stints[KEYS + ['NBAName', 'Player']].itertuples(index=False, name=None):
@@ -307,6 +317,8 @@ def build(season, output, workers, cache, rounds, fresh=False, raw_only=False):
                   expected_metrics=len(expected) + 16, failed_requests=len(errors), failures=[
                       dict(category=category, key=task, error=error)
                       for (category, task), error in sorted(errors.items())])
+    if fingerprints is not None or reuse_league:
+        report['team_fingerprints'] = fingerprints or {}
     (output / 'manifest.json').write_text(json.dumps(report, indent=2)+'\n')
     print(json.dumps({k:v for k,v in report.items() if k != 'failures'}), flush=True)
     if errors or missing_stints:

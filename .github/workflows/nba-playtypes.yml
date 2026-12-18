@@ -67,5 +67,8 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git commit -m 'Refresh NBA player play types [skip ci]'
-          git pull --rebase origin main
-          git push origin HEAD:main
+          for delay in 0 3 10 30; do
+            sleep "$delay"
+            git pull --rebase origin main && git push origin HEAD:main && exit 0
+          done
+          exit 1
