@@ -19,6 +19,15 @@ Record the style number for each batch. Keep the existing style on edits unless 
 
 **Both styles:** Keep both eyes open with both pupils and irises readable, including smiles and laughter. Avoid winks and closed-eye variants. Convey mood through brows, cheek lift and mouth shape. Existing approved exceptions remain unchanged and do not set a precedent for new designs.
 
+## Converting Style 1 to Style 2
+
+Start with a new face drawing based on [expression 3](references/expression-3.webp). Use the original to record identity cues, complexion, hairstyle, team palette, accessories, framing and emotional intent. Apply requested design changes. Supply the sketch study as the primary visual input and describe identity cues in words if the original face keeps carrying over.
+
+- Rebuild facial proportions, cheek contours and the jaw with a soft taper. Draw fresh eyelid shapes, lighter lashes, simplified irises with restrained sparkle, a minimal nose and an expressive mouth. Keep both eyes open and directed at the viewer.
+- Reinterpret the emotion through brow height, eyelid tension, cheek lift and mouth shape. Give characters with similar personalities visibly different expressions within a batch.
+- Use broken warm pencil lines, sparse cheek hatching and broad matte shadows. Follow the sketch study wherever the general templates conflict with these facial rules.
+- Review the face at thumbnail size while ignoring color, hair and jewelry. If the original eyes, jaw and mouth still align closely, redraw the face. Changes to palette, texture, blush or shading alone fail the conversion.
+
 ## Style 1 visual anchors
 
 | Default rendering | Light hair and expression | Focus and contrast | Restrained expression |
@@ -130,6 +139,8 @@ at the lower arc. No extra figures, captions, panels, glow or background props.
 ```
 
 ### Redesign or targeted revision
+
+For Style 2 conversions, follow the facial redraw rules above even when preserving the character design.
 
 ```text
 Image 1 is [player]'s selected portrait. [For a full redesign only: image 2
