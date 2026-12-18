@@ -140,6 +140,8 @@ def main():
             print('Using provisional CDN events:', exc, flush=True)
             frames.extend(live_window(path, group, needed.copy()))
         shots = pd.concat(frames, ignore_index=True).sort_values(['GAME_ID','GAME_EVENT_ID'])
+        if 'GAME_DATE' in shots:
+            shots['GAME_DATE'] = pd.to_numeric(shots.GAME_DATE, errors='raise').astype('Int64')
         if 'SOURCE' in shots:
             shots['SOURCE'] = shots.SOURCE.fillna('nba_stats')
         validate_events(shots, group)
