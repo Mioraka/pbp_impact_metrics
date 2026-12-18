@@ -9,7 +9,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        target: [daily]
+        target: [possessions]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
@@ -18,7 +18,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 8b7a5092c6d52ab30844086ed5ecaa40de020ee8
+          ref: ecf85a0cf1c8fca0d4492697f0b1ceb97003e2a1
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
@@ -30,7 +30,8 @@ jobs:
             pip install -q -r requirements-analysis.txt
           fi
       - if: matrix.target == 'possessions'
-        run: python -m nba_hub.possession_store sync 2026 --recent 3
+        run: |
+          python -m nba_hub.possession_store sync 2026 --recent 3 || { cat data/hub/possessions/2026.coverage.json; exit 1; }
       - if: matrix.target == 'hub'
         run: python -m nba_hub.cdn 2026
       - if: matrix.target == 'fta'
