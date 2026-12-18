@@ -64,6 +64,7 @@ def daily(cache):
     report = json.loads(REPORT.read_text()) if REPORT.exists() else {}
     states = report.setdefault('refresh', {})
     failures = []
+    os.environ.setdefault('NBA_LIVE_FALLBACK','1')
 
     def run(name, action, paths):
         state = states.setdefault(name, {})
@@ -78,6 +79,16 @@ def daily(cache):
             extra = result if name == 'shotdetail' and result else []
             if name == 'shotdetail':
                 state['event_partitions'] = [str(path.relative_to(DATA)) for path in extra]
+            if name == 'game_logs':
+                games = pd.read_parquet(LOG, filters=[('season','=',season)],
+                                        columns=['team_off_rating','game_id'])
+                state['pending_official_ratings'] = sorted(games.loc[games.team_off_rating.isna(),'game_id'].unique())
+            if name == 'shotdetail':
+                state['provisional_games'] = []
+                for file in extra:
+                    frame = pd.read_parquet(file)
+                    if 'SOURCE' in frame:
+                        state['provisional_games'].extend(sorted(frame.loc[frame.SOURCE.eq('nba_cdn'),'GAME_ID'].unique()))
             git('add','-f','--', *paths, *extra)
         except Exception as exc:
             traceback.print_exc()
@@ -125,6 +136,7 @@ def daily(cache):
             [DATA/'rim/live-cdn.json',DATA/'rim/counts-live.json'])
         run('canonical_master', canonical.build, [canonical.OUTPUT,canonical.INDEX])
     else:
+        states.setdefault('rim_events', {}).update(status='skipped', reason='upstream unavailable')
         states.setdefault('canonical_master', {}).update(status='skipped', reason='incomplete PBP inputs')
     report.update(checked_at=stamp(), datasets=snapshot())
     if canonical.INDEX.exists():
@@ -140,3 +152,4 @@ if __name__ == '__main__':
     os.environ['NBA_CACHE'] = str(root/'nba')
     os.environ.setdefault('PBP_INTERVAL','3')
     daily(root/'pbp')
+

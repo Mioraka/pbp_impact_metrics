@@ -97,6 +97,28 @@ def cached_events(group):
     return frames, needed
 
 
+def live_window(path, group, needed):
+    from concurrent.futures import ThreadPoolExecutor
+    from live_fallback import events
+    frames = []
+    if path.exists():
+        old = pd.read_parquet(path)
+        for gid, block in old.groupby('GAME_ID'):
+            if needed.get(gid) == len(block):
+                frames.append(block)
+                del needed[gid]
+    names = group.set_index(['game_id','player_id']).player_name.to_dict()
+    dates = group.set_index('game_id').game_date.to_dict()
+    with ThreadPoolExecutor(4) as pool:
+        for batch in pool.map(events, sorted(needed)):
+            for shot in batch:
+                gid = shot['GAME_ID']
+                shot['PLAYER_NAME'] = names.get((gid, shot['PLAYER_ID']), shot['PLAYER_NAME'])
+                shot['GAME_DATE'] = str(dates[gid]).replace('-','')
+            frames.append(pd.DataFrame(batch))
+    return frames
+
+
 def main():
     season = current_season()
     logs = pd.read_parquet(DATA / 'nba_player_game_logs.parquet', filters=[('season','=',season)])
@@ -105,10 +127,21 @@ def main():
         path = event_path(season, phase)
         frames, needed = cached_events(group)
         dates = pd.to_datetime(group.loc[group.game_id.isin(needed), 'game_date'])
-        for _, part in dates.groupby(dates.dt.month):
-            fetched = fetch(season, phase, part)
-            frames.append(fetched[fetched.GAME_ID.isin(needed)])
+        try:
+            for _, part in dates.groupby(dates.dt.month):
+                fetched = fetch(season, phase, part)
+                block = fetched[fetched.GAME_ID.isin(needed)]
+                frames.append(block)
+                for gid in block.GAME_ID.unique():
+                    del needed[gid]
+        except RuntimeError as exc:
+            if os.getenv('NBA_LIVE_FALLBACK') != '1':
+                raise
+            print('Using provisional CDN events:', exc, flush=True)
+            frames.extend(live_window(path, group, needed.copy()))
         shots = pd.concat(frames, ignore_index=True).sort_values(['GAME_ID','GAME_EVENT_ID'])
+        if 'SOURCE' in shots:
+            shots['SOURCE'] = shots.SOURCE.fillna('nba_stats')
         validate_events(shots, group)
         rows.extend(summarize(shots, season, phase))
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -139,3 +172,4 @@ def publish(season,fresh):
 
 if __name__ == '__main__':
     main()
+
