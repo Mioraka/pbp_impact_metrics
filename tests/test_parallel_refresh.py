@@ -95,3 +95,59 @@ class RefreshTests(unittest.TestCase):
         after = fingerprints(frame)
         self.assertNotEqual(before["RS:1"], after["RS:1"])
         self.assertEqual(before["RS:2"], after["RS:2"])
+
+    def test_reuse_complete_unchanged_metrics_only(self):
+        import pandas as pd
+        from incremental_teams import reuse_players
+
+        keys = ["Season", "SeasonType", "Player_id", "Team_id"]
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "players.parquet"
+            rows = []
+            for player, team in [(7, 1), (8, 1), (9, 2), (10, 1)]:
+                for status in ("On", "Off", "On-Off"):
+                    if player == 8 and status == "Off":
+                        continue
+                    rows.append(
+                        dict(
+                            Season="2026-27",
+                            SeasonType="RS",
+                            Player_id=player,
+                            Team_id=team,
+                            Metric="PTS",
+                            CourtStatus=status,
+                            Value=2.0,
+                        )
+                    )
+            pd.DataFrame(rows).to_parquet(path)
+            tracked = ("2026-27", "RS", 10, 1)
+            previous = {tracked: {("PTS", "On"): 3.0}}
+            count = reuse_players(
+                path, {"RS:1"}, previous, {"PTS"}, ("On", "Off", "On-Off"), keys
+            )
+            self.assertEqual(count, 1)
+            self.assertEqual(previous[tracked][("PTS", "On")], 3.0)
+            self.assertEqual(set(previous), {tracked, ("2026-27", "RS", 7, 1)})
+
+    def test_published_team_replay(self):
+        import pandas as pd
+        from incremental_teams import fingerprints, reuse_players
+
+        source = Path("data/nba_player_game_logs.parquet")
+        if not source.exists():
+            self.skipTest("Requires published archive")
+        archive = Path("data/award_career_metrics")
+        path = sorted(archive.glob("20??-??/player_on_off.parquet"))[-1]
+        season = path.parent.name
+        games = pd.read_parquet(source, filters=[("season", "=", season)])
+        stable = fingerprints(games)
+        metrics = set(pd.read_csv("data/metric_definitions.csv").metrics)
+        keys = ["Season", "SeasonType", "Player_id", "Team_id"]
+        previous = {}
+        reused = reuse_players(
+            path, stable, previous, metrics, ("On", "Off", "On-Off"), keys
+        )
+        print(f"{season} complete reusable award stints: {reused}", flush=True)
+        self.assertGreater(reused, 0)
+        for key in previous:
+            self.assertEqual(len(previous[key]), 3 * len(metrics))
