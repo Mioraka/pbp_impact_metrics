@@ -10,7 +10,16 @@ Use this guide for the PBP Impact Stats collection. The goal is a recognizable a
 4. Generate one square image per player. Inspect each full-size and at chart size. Present separate named previews. Commit only the selected versions. See [delivery](#delivery).
 5. Style baseline for this guide is [6819cd4](https://github.com/Mioraka/pbp_impact_metrics/tree/6819cd4489815faf4de39fc6460a6d546c31501a/assets/portraits). Relative images show current files. For the original reference use that commit's PNG and index together. Generation is stochastic. Even identical prompts can change linework and facial details.
 
-## Visual anchors
+## Choose a style
+
+Record the style number for each batch. Keep the existing style on edits unless a change is requested.
+
+- **Style 1 — Original collection (default).** Use the approved portraits below for fine tapered ink, detailed irises, layered hair highlights and dimensional shading.
+- **Style 2 — Soft sketch manga.** Use [expression 3](references/expression-3.webp) as the primary rendering reference. Use the uploaded blonde expression studies when available. Draw light, broken warm-brown contours, broad angular hair locks, restrained matte highlights, flat warm pastel shadows, fine cheek hatching, a minimal nose and expressive brows. Keep the player's own complexion, palette and identity. Use Style 1 portraits for placement and scale only. This treatment supersedes detailed rendering instructions below. Retain the frontal crop, white background, pink ring, team cues and hair restrictions.
+
+**Both styles:** Keep both eyes open with both pupils and irises readable, including smiles and laughter. Avoid winks and closed-eye variants. Convey mood through brows, cheek lift and mouth shape. Existing approved exceptions remain unchanged and do not set a precedent for new designs.
+
+## Style 1 visual anchors
 
 | Default rendering | Light hair and expression | Focus and contrast | Restrained expression |
 | --- | --- | --- | --- |
@@ -65,7 +74,7 @@ Default to five when asked for the next batch. For named requests use exactly th
 
 **Hair options.** Avoid short hair, braids (including cornrows), afros and high buns (including topknots) for new designs unless explicitly requested. Prefer long straight hair, loose waves, half-up styles, high or low ponytails, long twin tails, low chignons and French twists. Vary the part, fringe, volume and silhouette. Preserve approved hairstyles on edits unless the user requests a change.
 
-**Expression options.** Specify each feature independently. For a sniper use focused pupils, level brows and lightly pressed lips. For a strategist raise one brow and soften the mouth. For a veteran use lowered lids and a knowing half smile. For a showman lift the cheeks into crescent eyes and an open laugh. For a warrior knit the brows and tense the mouth. For a playful provocateur use one wink and a crooked grin. A neutral monk has relaxed brows, steady eyes and a still mouth. Never assume every confident player needs a smirk.
+**Expression options.** Specify each feature independently. For a sniper use focused pupils, level brows and lightly pressed lips. For a strategist raise one brow and soften the mouth. For a veteran use lowered lids and a knowing half smile. For a showman lift the cheeks while keeping both eyes open and an open laugh. For a warrior knit the brows and tense the mouth. For a playful provocateur raise one brow and a crooked grin. A neutral monk has relaxed brows, steady eyes and a still mouth. Never assume every confident player needs a smirk.
 
 Established personality cues include Jordan's predatory smile, Bird's condescending smirk, Magic's radiant smile, Shaq's mischievous grin, Garnett's bared teeth, Durant's distant gaze, Westbrook's furious glare, Harden's knowing smile and Kareem's stoic expression with intellectual glasses. The actual selected PNG governs any conflicting detail.
 
@@ -81,7 +90,7 @@ Choose a specific cue from the sheets below. For mixed sheets, use the fringe, p
 | [hairstyle 4](references/hairstyle-4.webp) | Fringe, side parts and swept hairlines |
 | [hairstyle 5](references/hairstyle-5.webp) | Face-framing strands, ribbons and tied-back shapes |
 | [expression 3](references/expression-3.webp) | Brow tension, skepticism and loose nape ties |
-| [expression 4](references/expression-4.webp) | Winks, laughter, pouts and surprise |
+| [expression 4](references/expression-4.webp) | Cheek lift, open-eyed smiles, pouts and surprise |
 
 Optional idea sources for variation include the [hairstyle sheet](https://www.bilibili.com/opus/482941391372718599), [anime hair construction tutorial](https://tips.clip-studio.com/en-us/articles/5958) and [subtle expression guide](https://ichi-up.net/2019/39). Use these for individual ideas. The repository images define the collection.
 
@@ -111,7 +120,7 @@ eye detail, face scale and circular layout. Give this player a distinct face.
 [Complexion and subtle face shape]. [Hair silhouette, texture, part, base color
 and accents]. [Playing personality translated into brows, eyelids, gaze, iris
 color and mouth]. [Team, jersey neckline colors, accessory and exact placement].
-Front-facing close-up, direct gaze, graceful tapered chin, slender athletic
+[Style 1 or Style 2]. Both eyes open, visible pupils. Front-facing close-up, direct gaze, graceful tapered chin, slender athletic
 neck. Fine variable black ink, tapered lashes, detailed irises and restrained
 catchlights. Small angular nose, delicate mouth, minimal facial shading,
 fine hatching under chin, layered hair with directional strand highlights.
@@ -137,7 +146,7 @@ For multistep edits carry forward the last selected image. If a direction is rej
 
 ## Delivery
 
-1. Review each preview beside the anchors at full size and around 120 and 48 pixels. Check eye alignment, readable expression, hair silhouette, natural neck width, jersey, logo orientation and clean uninterrupted ring. Check for duplicate earrings, stray text, clipped hair and colors borrowed from an unrelated reference. Correct a failed design before publication. Automated checks cannot judge resemblance.
+1. Review each preview beside the anchors at full size and around 120 and 48 pixels. Check both eyes are open, eye alignment, readable expression, hair silhouette, natural neck width, jersey, logo orientation and clean uninterrupted ring. Check for duplicate earrings, stray text, clipped hair and colors borrowed from an unrelated reference. Correct a failed design before publication. Automated checks cannot judge resemblance.
 2. Use the selected source PNG. Keep the opaque white canvas and pink border. Do not bake a transparent mask or an extra chart border into the file. If the generator outputs a different size, request the correct square export or uniformly resample a complete square to 1254 pixels with Lanczos. Do not stretch a rectangle. The [loader](../../nba_hub/portraits.py) fits the square, composites over #e0edf4 and applies an antialiased circular alpha mask at render time.
 3. Place the approved file in `assets/portraits/anime/<NBA_ID>.png`. In [index.csv](index.csv) maintain one row per ID, numeric order, UTF-8 names and relative path `anime/<NBA_ID>.png`. Compute lowercase SHA-256 from final PNG bytes and update `anime_sha256`. Preserve existing real paths, checksums, URLs and unrelated rows. Leave missing real fields empty. Add new IDs to the gallery.
 4. From the repository root with Pillow installed, run the following checks. Include `data/award_history.csv` in a sparse checkout. Substitute the changed IDs in the sample. Inspect the resulting badges in a temporary directory if needed.
