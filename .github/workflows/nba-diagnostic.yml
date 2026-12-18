@@ -9,31 +9,24 @@ jobs:
     timeout-minutes: 6
     steps:
       - run: |
-          curl -V
-          python3 -u - <<'PY'
-          import urllib.request as u,urllib.parse as p,json,time,subprocess,requests
-          h={'User-Agent':'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36','Referer':'https://www.nba.com/','Accept':'application/json'}
-          def test(ep,m):
-           d=dict(LeagueID='00',Season='2026-27',SeasonType='Regular Season',DateFrom='12/11/2026',DateTo='12/17/2026')
-           if ep=='leaguegamelog':d.update(Counter=0,Direction='ASC',PlayerOrTeam='P',Sorter='DATE')
+          python3 -m venv /tmp/testnba
+          /tmp/testnba/bin/pip install requests
+          /tmp/testnba/bin/pip install --no-deps nba_api
+          /tmp/testnba/bin/python -u - <<'PY'
+          from nba_api.live.nba.library.http import NBALiveHTTP
+          import requests,json,concurrent.futures as c
+          def get(k):
+           e,g=k
+           url=f'https://cdn.nba.com/static/json/liveData/{e}/{e}_{g}.json'
+           r=requests.get(url,headers=NBALiveHTTP.headers,timeout=25)
+           print(e,g,r.status_code,len(r.content),flush=True)
+           r.raise_for_status()
+           a=r.json()['game']
+           json.dump(a,open('/tmp/'+e+g,'w'))
+           if e=='boxscore':
+            print('ratings', [k for k in a['homeTeam']['statistics'] if 'rating' in k.lower() or 'possess' in k.lower()])
            else:
-            d.update(dict.fromkeys('ContextFilter GameID GameSegment Location Outcome PlayerPosition PointDiff Position RangeType RookieYear SeasonSegment StartPeriod EndPeriod VsConference VsDivision'.split(),''))
-            d.update(ContextMeasure='FGA',LastNGames=0,Month=0,OpponentTeamID=0,Period=0,PlayerID=0,TeamID=0)
-           url='https://stats.nba.com/stats/'+ep+'?'+p.urlencode(sorted(d.items()))
-           t=time.time()
-           try:
-            if m=='urllib':b=u.urlopen(u.Request(url,headers=h),timeout=15).read()
-            elif m=='requests':
-             r=requests.get(url,headers=h,timeout=15);r.raise_for_status();b=r.content
-            else:
-             b=subprocess.check_output(['curl','-fsS','--max-time','15','--'+m,'-w','\n%{http_version} %{time_appconnect} %{time_starttransfer}',*sum([['-H',k+': '+v] for k,v in h.items()],[]),url])
-             b,v=b.rsplit(b'\n',1);print('protocol TLS TTFB',v)
-            z=json.loads(b)['resultSets'][0];rows=z['rowSet']
-            print('RESULT',ep,m,len(rows),len(set(i[z['headers'].index('GAME_ID')] for i in rows)),round(time.time()-t,2))
-            return bool(rows)
-           except Exception as e:print('RESULT',ep,m,type(e).__name__,str(e)[:115],round(time.time()-t,2));return False
-          ok=[]
-          for ep in ['leaguegamelog','shotchartdetail']:
-           ok.append(any([test(ep,m) for m in ['urllib','requests','http1.1','http2']]))
-          raise SystemExit(int(not all(ok)))
+            z=[i for i in a['actions'] if i.get('isFieldGoal')]
+            print('shots',len(z),sum(i.get('x')!=None for i in z),list(z[0]))
+          with c.ThreadPoolExecutor(4) as pool:list(pool.map(get,[(e,g) for g in ['0022600341','0022600383'] for e in ['boxscore','playbyplay']]))
           PY
