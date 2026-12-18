@@ -8,7 +8,7 @@ Run these commands from the repository root to build
 `data/nba_player_game_logs.parquet`:
 
 ```bash
-python -m pip install pyarrow
+python -m pip install pyarrow requests
 python scripts/pull_player_game_logs.py
 ```
 
@@ -34,6 +34,21 @@ after the archive's latest game and re-fetches the previous three Toronto
 calendar dates plus the current date for stat corrections. Only the
 affected date range is replaced. Run the same refresh manually with
 `python scripts/pull_player_game_logs.py --incremental`.
+
+## Daily recovery and data quality
+
+The daily orchestrator enables `NBA_LIVE_FALLBACK=1`. Set it to `0` for a strict NBA Stats run. The standalone incremental command requires explicit opt-in. The normal daily run first attempts NBA Stats. A request outage activates the shared client in [live_fallback.py](../scripts/live_fallback.py). Schema and reconciliation errors still stop the affected publication.
+
+- **Box scores** — The live schedule selects final regular-season and playoff games. Only missing games are appended. Player appearances exclude DNPs. Team points and attempts must balance. Existing official rows stay intact. New CDN rows have null team offensive and defensive ratings. The next official refresh extends back to the earliest unrated game in the active season.
+- **Shot events** — Validated cached events and matching prior game blocks take precedence over new live play-by-play. CDN rows use legacy coordinates, derived shot distances, provisional zones and reconstructed action names. These can differ from official classifications. The verified NBA Stats correction for game 0022600345, event 702, applies only when absent. Duplicate events and game-level FGA mismatches block publication. Official monthly retrieval can replace provisional blocks on subsequent runs.
+- **Other consumers** — The analysis hub, pressure possession sync and rim supplement use the same CDN request logic. Completed live game responses are reused within a runner attempt. Separate jobs have separate caches. The possession parser treats absent actor IDs as zero for team events and retains period, lineup and scoring validation.
+
+### Verify a refresh
+
+1. In the daily workflow, confirm the data step actually ran. The Toronto clock gate skips the inactive seasonal UTC slot. A green skipped run does not establish freshness.
+2. Inspect [freshness.json](../data/freshness.json) for the matching run ID, dataset dates, errors and skipped dependencies. Check `refresh.game_logs.pending_official_ratings` and `refresh.shotdetail.provisional_games` even after success.
+3. Check the [possession coverage report](../data/hub/possessions/2026.coverage.json) separately. Compare verified and scheduled finals, inspect missing games and failed refreshes, and confirm the schedule source. Rim logs may list historical gaps even on success.
+4. After merging a recovery change, start a fresh daily workflow on main. A rerun of an older revision can use outdated workflow logic. Check publication and downstream rankings, award careers, league volume and the canonical master independently.
 
 ## NBA player play types
 
@@ -97,6 +112,12 @@ publication. The script checks a temporary compressed file before replacing
 the previous archive. If NBA Stats times out on a hosted runner, run the
 same command locally from an up-to-date checkout and commit the verified
 archive. No NBA credentials are required.
+
+### Synergy recovery
+
+The CDN lacks Synergy play-type classifications. For an NBA Stats timeout, run `python scripts/pull_playtypes.py` from a checkout on a network with working NBA Stats access, then `python scripts/pull_playtypes.py --verify`. Inspect the diff and category totals before publication. The loader checks echoed parameters, headers, season, grouping and player-team uniqueness. Require all 11 current regular-season categories once mature. Keep regular season and playoffs separate.
+
+A licensed alternative is [Sportradar Synergy Player Play Type Stats](https://developer.sportradar.com/basketball/reference/get_basketball-league-seasons-seasonid-events-reports-playerplaytypestats). Validate player and team IDs, season phases, play-type labels, filters, possession definitions and percentiles against overlapping NBA Stats rows before using it. No automatic vendor substitution is enabled.
 
 ## NBA ShotDetail
 
