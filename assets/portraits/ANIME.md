@@ -17,13 +17,15 @@ Record the style number for each batch. Keep the existing style on edits unless 
 - **Style 1 — Original collection (default).** Use the approved portraits below for fine tapered ink, detailed irises, layered hair highlights and dimensional shading.
 - **Style 2 — Soft sketch manga.** Use [expression 3](references/expression-3.webp) as the primary rendering reference. Use the uploaded blonde expression studies when available. Draw light, broken warm-brown contours, broad angular hair locks, restrained matte highlights, flat warm pastel shadows, fine cheek hatching, a minimal nose and expressive brows. Keep the player's own complexion, palette and identity. Use Style 1 portraits for placement and scale only. This treatment supersedes detailed rendering instructions below. Retain the frontal crop, white background, pink ring, team cues and hair restrictions.
 
+**Style 2 iris detail and sparkle.** Layer a fine outer rim, a deeper upper shadow, a softly lit lower crescent and delicate radial strokes around a clear pupil. Give each iris one crisp main catchlight and one or two smaller glints. Match the light direction across both eyes. Keep the original iris hue and soft saturation. Concentrate sparkle inside the irises and keep the surrounding sketch matte. Scale the glints to the visible iris so a narrow or serious gaze retains its expression.
+
 **Both styles:** Keep both eyes open with both pupils and irises readable, including smiles and laughter. Avoid winks and closed-eye variants. Convey mood through brows, cheek lift and mouth shape. Existing approved exceptions remain unchanged and do not set a precedent for new designs.
 
 ## Converting Style 1 to Style 2
 
 Start with a new face drawing based on [expression 3](references/expression-3.webp). Use the original to record identity cues, complexion, hairstyle, team palette, accessories, framing and emotional intent. Apply requested design changes. Supply the sketch study as the primary visual input and describe identity cues in words if the original face keeps carrying over.
 
-- Rebuild facial proportions, cheek contours and the jaw with a soft taper. Draw fresh eyelid shapes, lighter lashes, simplified irises with restrained sparkle, a minimal nose and an expressive mouth. Keep both eyes open and directed at the viewer.
+- Rebuild facial proportions, cheek contours and the jaw with a soft taper. Draw fresh eyelid shapes, lighter lashes, layered irises with distinct catchlights and fine secondary glints, a minimal nose and an expressive mouth. Keep both eyes open and directed at the viewer.
 - Reinterpret the emotion through brow height, eyelid tension, cheek lift and mouth shape. Give characters with similar personalities visibly different expressions within a batch.
 - Use broken warm pencil lines, sparse cheek hatching and broad matte shadows. Follow the sketch study wherever the general templates conflict with these facial rules.
 - Review the face at thumbnail size while ignoring color, hair and jewelry. If the original eyes, jaw and mouth still align closely, redraw the face. Changes to palette, texture, blush or shading alone fail the conversion.
@@ -51,7 +53,7 @@ Earlier [Harden](anime/201935.png) and [Parker](anime/2225.png) illustrate the c
 - Refined adult feminine manga anatomy. Small tapered chin with a soft tip, smooth jaw and restrained cheek planes. Differentiate players subtly by cheek fullness, eyelid angle, brow shape and jaw taper. Avoid caricature, exaggerated round cheeks, square jaws, extreme length, chibi proportions and identical faces.
 - Fine tapered dark ink with variable pressure. Give upper eyelids and lash roots more weight than lower lids, nose and lips. Draw individual pointed lashes, a narrow upper lid crease, graded detailed irises, readable pupils and controlled catchlights. Keep direct eye contact by default. Avoid side-eye unless requested.
 - Use a small angular nose mark and restrained highlight. Thin, sometimes interrupted mouth line and modest lower-lip highlight. Shape smiles around the cheeks and lids. Keep teeth simple and natural. Avoid thick lip outlines, exaggerated bites and glossy plastic skin.
-- Light directional shadows under fringe, around ears and beneath chin. Sparse parallel ink hatching in the neck shadow. Preserve clear skin midtones. Use natural varied complexions, keeping approved skin tone stable on edits. Avoid heavy contouring, photoreal pores, bloom, neon saturation and sparkles.
+- Light directional shadows under fringe, around ears and beneath chin. Sparse parallel ink hatching in the neck shadow. Preserve clear skin midtones. Use natural varied complexions, keeping approved skin tone stable on edits. Avoid heavy contouring, photoreal pores, bloom, neon saturation and decorative sparkles outside the eyes.
 - Build hair from large readable locks, layered strand groups and fine tapered flyaways. Use directional highlight ribbons, darker roots and restrained reflected color. Keep light hair legible against white. Prefer believable team-inspired hues, with some lighter designs per batch. Preserve established exceptions such as LeBron's all-black hair.
 
 ## Character design
@@ -130,8 +132,7 @@ eye detail, face scale and circular layout. Give this player a distinct face.
 and accents]. [Playing personality translated into brows, eyelids, gaze, iris
 color and mouth]. [Team, jersey neckline colors, accessory and exact placement].
 [Style 1 or Style 2]. Both eyes open, visible pupils. Front-facing close-up, direct gaze, graceful tapered chin, slender athletic
-neck. Fine variable black ink, tapered lashes, detailed irises and restrained
-catchlights. Small angular nose, delicate mouth, minimal facial shading,
+neck. For Style 1 use fine variable black ink, tapered lashes, detailed irises and restrained catchlights. For Style 2 use warm sketch lines, layered irises, fine radial strokes, a luminous lower crescent and one clear catchlight with smaller glints per eye. Preserve soft iris colors and visible pupils. Small angular nose, delicate mouth, minimal facial shading,
 fine hatching under chin, layered hair with directional strand highlights.
 Square 1254 x 1254 PNG. White background. One thin hot pink circular border
 fully visible near all four edges. Hair inside the circle and jersey ending
@@ -157,7 +158,7 @@ For multistep edits carry forward the last selected image. If a direction is rej
 
 ## Delivery
 
-1. Review each preview beside the anchors at full size and around 120 and 48 pixels. Check both eyes are open, eye alignment, readable expression, hair silhouette, natural neck width, jersey, logo orientation and clean uninterrupted ring. Check for duplicate earrings, stray text, clipped hair and colors borrowed from an unrelated reference. Correct a failed design before publication. Automated checks cannot judge resemblance.
+1. Review each preview beside the anchors at full size and around 120 and 48 pixels. Check both eyes are open, eye alignment, readable expression, visible Style 2 catchlights at 120 pixels and distinct pupils at 48 pixels, hair silhouette, natural neck width, jersey, logo orientation and clean uninterrupted ring. Check for duplicate earrings, stray text, clipped hair and colors borrowed from an unrelated reference. Correct a failed design before publication. Automated checks cannot judge resemblance.
 2. Use the selected source PNG. Keep the opaque white canvas and pink border. Do not bake a transparent mask or an extra chart border into the file. If the generator outputs a different size, request the correct square export or uniformly resample a complete square to 1254 pixels with Lanczos. Do not stretch a rectangle. The [loader](../../nba_hub/portraits.py) fits the square, composites over #e0edf4 and applies an antialiased circular alpha mask at render time.
 3. Place the approved file in `assets/portraits/anime/<NBA_ID>.png`. In [index.csv](index.csv) maintain one row per ID, numeric order, UTF-8 names and relative path `anime/<NBA_ID>.png`. Compute lowercase SHA-256 from final PNG bytes and update `anime_sha256`. Preserve existing real paths, checksums, URLs and unrelated rows. Leave missing real fields empty. Add new IDs to the gallery.
 4. From the repository root with Pillow installed, run the following checks. Include `data/award_history.csv` in a sparse checkout. Substitute the changed IDs in the sample. Inspect the resulting badges in a temporary directory if needed.
