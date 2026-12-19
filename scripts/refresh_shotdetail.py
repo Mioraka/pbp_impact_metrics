@@ -142,8 +142,11 @@ def main():
         shots = pd.concat(frames, ignore_index=True).sort_values(['GAME_ID','GAME_EVENT_ID'])
         if 'GAME_DATE' in shots:
             shots['GAME_DATE'] = pd.to_numeric(shots.GAME_DATE, errors='raise').astype('Int64')
-        if 'SOURCE' in shots:
-            shots['SOURCE'] = shots.SOURCE.fillna('nba_stats')
+        shots['_season'] = int(season[:4])
+        shots['_season_type'] = {'Regular Season': 'rg', 'Playoffs': 'po'}[phase]
+        shots['SOURCE'] = shots['SOURCE'].fillna('nba_stats') if 'SOURCE' in shots else 'nba_stats'
+        metadata = ['_season', '_season_type', 'SOURCE']
+        shots = shots[[c for c in shots if c not in metadata] + metadata]
         validate_events(shots, group)
         rows.extend(summarize(shots, season, phase))
         path.parent.mkdir(parents=True, exist_ok=True)
