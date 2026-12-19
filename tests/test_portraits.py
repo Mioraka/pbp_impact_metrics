@@ -28,13 +28,28 @@ class PortraitTests(TestCase):
             files = {ROOT / r[style]: r for r in rows if r[style]}
             if not (ROOT / style).exists():
                 continue
-            self.assertEqual(set(files), set((ROOT / style).glob("*.png")))
+            active = {p.stem: p for p in (ROOT / style).glob("*.png")}
+            if style == "anime":
+                active.update({p.stem: p for p in (ROOT / style).glob("*.webp")})
+            self.assertEqual(set(files), set(active.values()))
             for path, row in files.items():
                 self.assertEqual(path, portrait_path(row["nba_player_id"], style))
                 self.assertEqual(
                     hashlib.sha256(path.read_bytes()).hexdigest(),
                     row[style + "_sha256"],
                 )
+
+    def test_webp_priority(self):
+        with TemporaryDirectory() as tmp:
+            png = Path(tmp) / "23.png"
+            png.touch()
+            self.assertEqual(portrait_path(23, "anime", tmp), png)
+            webp = png.with_suffix(".webp")
+            webp.touch()
+            self.assertEqual(portrait_path(23, "anime", tmp), webp)
+            self.assertEqual(portrait_path(23, "real", tmp), png)
+            png.unlink()
+            self.assertEqual(portrait_path(23, "anime", tmp), webp)
 
     def test_fallback(self):
         for key in ("../2544", None, -1, 0, "absent"):

@@ -1,6 +1,6 @@
 # Approved anime portraits
 
-See the [generation guide](ANIME.md) for the primary references. This catalogue follows [index.csv](index.csv) in numeric NBA ID order. Click a portrait to inspect the full PNG.
+See the [generation guide](ANIME.md) for the primary references. This catalogue follows [index.csv](index.csv) in numeric NBA ID order. Click a portrait to inspect the indexed portrait.
 
 | Portrait | Portrait | Portrait | Portrait |
 | --- | --- | --- | --- |

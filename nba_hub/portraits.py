@@ -16,6 +16,8 @@ def portrait_path(player_id, style="real", folder=None):
     if not key.isascii() or not key.isdecimal() or int(key) <= 0:
         return None
     path = (Path(folder) if folder is not None else ROOT / style) / f"{int(key)}.png"
+    if style == "anime" and path.with_suffix(".webp").is_file():
+        return path.with_suffix(".webp")
     return path if path.is_file() else None
 
 

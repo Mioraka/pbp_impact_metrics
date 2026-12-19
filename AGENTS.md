@@ -100,9 +100,11 @@ and affected recipes. Run python -m unittest discover from the repository root.
 
 ## Player portraits
 
+For new and revised anime portraits, publish only a 512 × 512 WebP in `assets/portraits/anime/<NBA_ID>.webp`. Preserve all existing PNGs unchanged. Update the index path, SHA-256 and gallery links together. The automated anime_512 previews only reflect legacy PNGs and may show outdated designs.
+
 For anime headshot creation, edits, reviews or player batches, first read the
 [anime art direction and GPT workflow](assets/portraits/ANIME.md). Inspect the
-actual approved PNGs linked there and the current player asset before generating.
+actual approved portraits linked there and the current player asset before generating.
 Use the [visual catalogue](assets/portraits/GALLERY.md) to select references.
 Keep drafts separate from approved assets. These art instructions do not change
 chart defaults.

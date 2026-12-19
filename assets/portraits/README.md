@@ -26,9 +26,9 @@ Aggregate lines have no player identity and keep their ordinary legend.
 | Option | Behavior |
 | --- | --- |
 | `--portrait-style real` | Default. Reads `real/<NBA_ID>.png` |
-| `--portrait-style anime` | Reads `anime/<NBA_ID>.png` |
+| `--portrait-style anime` | Prefers `anime/<NBA_ID>.webp`, then `anime/<NBA_ID>.png` |
 | `--portrait-style none` | Skips all image reads |
-| `--portraits DIRECTORY` | Overrides either image folder with a flat directory of ID-named PNGs |
+| `--portraits DIRECTORY` | Overrides either image folder with a flat directory of ID-named portraits |
 
 Custom folders take priority and do not fall through to another source. Missing
 or unreadable files leave labels in place. No downloads occur. Replays use the
@@ -41,6 +41,6 @@ color-restored artwork and individually generated or revised anime portraits. Th
 mask at render time. The source URLs can change, so use the hashes for exact
 verification. Third-party photographs retain their original rights.
 
-When adding a player, check their NBA ID, add each available PNG under its
-numeric filename, and update the matching index row and hashes. Run
+For new and revised anime portraits, publish only a 512 × 512 WebP in `assets/portraits/anime/<NBA_ID>.webp`. Preserve all existing PNGs unchanged. Update the index path, SHA-256 and gallery links together. The automated anime_512 previews only reflect legacy PNGs and may show outdated designs.
+Real photos remain PNGs. Run
 `python -m unittest discover -s tests -p test_portraits.py` to validate installed sets.

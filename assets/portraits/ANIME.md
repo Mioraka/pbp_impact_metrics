@@ -2,18 +2,16 @@
 
 Use this guide for the PBP Impact Stats collection. The goal is a recognizable adult female manga interpretation of an NBA player, readable both as a full-size portrait and as a small chart marker. Preserve the player's basketball personality through the eyes, hair silhouette and a franchise detail.
 
-## Working with 512 px previews
+## Publishing both styles
 
-Continue publishing approved art to `anime/<NBA_ID>.png` with the usual index and gallery updates. Both styles use the same process. You can publish during a preview build. Only the PNG is authoritative. Never replace it with an enlarged preview.
+For new and revised anime portraits, publish only a 512 × 512 WebP in `assets/portraits/anime/<NBA_ID>.webp`. Preserve all existing PNGs unchanged. Update the index path, SHA-256 and gallery links together. The automated anime_512 previews only reflect legacy PNGs and may show outdated designs.
 
-For routine browsing, style comparisons and small chart inputs, use [anime_512](anime_512)/`<NBA_ID>.webp`. Match the source SHA-256 in `anime_512/manifest.json` to the current PNG checksum in the index. Fall back to the PNG while the build is pending, if hashes differ or if fine detail matters. For exact downloads and edits use the original. Fetch only the players needed and keep binary data out of chat text.
-
-After a push to main, the **Anime previews** workflow reconciles all PNGs against the manifest, rebuilds changed or missing copies and removes obsolete previews. It also supports manual runs. To reproduce from the repo root with Pillow 13.0.0 installed, run `python scripts/anime_previews.py`. The script uses Lanczos resampling, centers the image on a transparent 512 × 512 canvas without cropping or stretching, and encodes WebP at quality 92, method 6. This uses CPU only. The original index, gallery and chart loader retain their PNG paths.
+Use the indexed image for edits and downloads. Guide illustrations may show earlier designs. Generate at full resolution if needed, then resize the approved square locally before upload with Pillow using `image.resize((512, 512), Image.Resampling.LANCZOS).save(destination, "WEBP", quality=92, method=6)`. Avoid re-encoding a compliant WebP. Charts prefer the WebP in anime/ and fall back to the PNG.
 
 ## Start here for every request
 
-1. Read [index.csv](index.csv) at the target revision. Resolve the numeric NBA ID and inspect the player's actual PNG if present. Use [the gallery](GALLERY.md) to locate comparable designs. Never infer a player's appearance from a filename or an earlier draft.
-2. For an exact copy, retrieve the approved PNG and verify its SHA-256 against the same revision of the index. For a redesign, use the live player PNG as the first image input. For a new player, start with a style anchor. Attach the actual images to the generator, including a style anchor for a full redesign. Markdown links alone may leave the model without visual context.
+1. Read [index.csv](index.csv) at the target revision. Resolve the numeric NBA ID and inspect the player's actual portrait if present. Use [the gallery](GALLERY.md) to locate comparable designs. Never infer a player's appearance from a filename or an earlier draft.
+2. For an exact copy, retrieve the approved portrait and verify its SHA-256 against the same revision of the index. For a redesign, use the live player portrait as the first image input. For a new player, start with a style anchor. Attach the actual images to the generator, including a style anchor for a full redesign. Markdown links alone may leave the model without visual context.
 3. Choose one primary style anchor and, if useful, one detail reference. View them first. Describe what each controls. For a small edit, use only the selected portrait to minimize drift. User-selected versions and explicit changes take priority.
 4. Generate one square image per player. Inspect each full-size and at chart size. Present separate named previews. Commit only the selected versions. See [delivery](#delivery).
 5. Style baseline for this guide is [6819cd4](https://github.com/Mioraka/pbp_impact_metrics/tree/6819cd4489815faf4de39fc6460a6d546c31501a/assets/portraits). Relative images show current files. For the original reference use that commit's PNG and index together. Generation is stochastic. Even identical prompts can change linework and facial details.
@@ -56,7 +54,7 @@ Earlier [Harden](anime/201935.png) and [Parker](anime/2225.png) illustrate the c
 
 ## Composition and rendering
 
-- Deliver one **1254 × 1254 PNG** per player. White square, white interior and a single thin continuous hot-pink circular outline close to all four edges. A practical starting point is a centered ring around 8–10 px thick in the pink family of #FF0099. Match the reference visually. Margins vary slightly. Keep the complete ring in view, hair inside it, and shoulders ending at its inner edge. No colored corners, second ring, nameplate, UI or watermark.
+- Deliver one **512 × 512 WebP** per player. White square, white interior and a single thin continuous hot-pink circular outline close to all four edges. A practical starting point is a centered ring around 3–4 px thick in the pink family of #FF0099. Match the reference visually. Margins vary slightly. Keep the complete ring in view, hair inside it, and shoulders ending at its inner edge. No colored corners, second ring, nameplate, UI or watermark.
 - Straight-on camera at eye height. Center the face even when the hair is asymmetric. Show the full crown, chin, slender athletic neck and just enough shoulder for the jersey neckline. Eyes generally sit near mid-height and the chin near the lower quarter. Allow room for low buns or high ponytails without shrinking the face excessively. Keep neck transitions graceful. Avoid a thick column or a stretched neck.
 - Refined adult feminine manga anatomy. Small tapered chin with a soft tip, smooth jaw and restrained cheek planes. Differentiate players subtly by cheek fullness, eyelid angle, brow shape and jaw taper. Avoid caricature, exaggerated round cheeks, square jaws, extreme length, chibi proportions and identical faces.
 - Fine tapered dark ink with variable pressure. Give upper eyelids and lash roots more weight than lower lids, nose and lips. Draw individual pointed lashes, a narrow upper lid crease, graded detailed irises, readable pupils and controlled catchlights. Keep direct eye contact by default. Avoid side-eye unless requested.
@@ -95,7 +93,7 @@ Default to five when asked for the next batch. For named requests use exactly th
 
 **Expression options.** Specify each feature independently. For a sniper use focused pupils, level brows and lightly pressed lips. For a strategist raise one brow and soften the mouth. For a veteran use lowered lids and a knowing half smile. For a showman lift the cheeks while keeping both eyes open and an open laugh. For a warrior knit the brows and tense the mouth. For a playful provocateur raise one brow and a crooked grin. A neutral monk has relaxed brows, steady eyes and a still mouth. Never assume every confident player needs a smirk.
 
-Established personality cues include Jordan's predatory smile, Bird's condescending smirk, Magic's radiant smile, Shaq's mischievous grin, Garnett's bared teeth, Durant's distant gaze, Westbrook's furious glare, Harden's knowing smile and Kareem's stoic expression with intellectual glasses. The actual selected PNG governs any conflicting detail.
+Established personality cues include Jordan's predatory smile, Bird's condescending smirk, Magic's radiant smile, Shaq's mischievous grin, Garnett's bared teeth, Durant's distant gaze, Westbrook's furious glare, Harden's knowing smile and Kareem's stoic expression with intellectual glasses. The actual selected portrait governs any conflicting detail.
 
 ### Hair and expression references
 
@@ -128,7 +126,7 @@ For a requested expansion, use season ending years, e.g. 1999–00 through 2008�
 
 ## Prompt templates
 
-Replace every bracketed field. Attach the referenced PNGs in the stated order. Keep the descriptive instructions in the image request even if the model can read this file.
+Replace every bracketed field. Attach the referenced portraits in the stated order. Keep the descriptive instructions in the image request even if the model can read this file.
 
 ### New portrait
 
@@ -142,7 +140,7 @@ color and mouth]. [Team, jersey neckline colors, accessory and exact placement].
 [Style 1 or Style 2]. Both eyes open, visible pupils. Front-facing close-up, direct gaze, graceful tapered chin, slender athletic
 neck. For Style 1 use fine variable black ink, tapered lashes, detailed irises and restrained catchlights. For Style 2 use warm sketch lines, layered irises, fine radial strokes, a luminous lower crescent and one clear catchlight with smaller glints per eye. Preserve soft iris colors and visible pupils. Small angular nose, delicate mouth, minimal facial shading,
 fine hatching under chin, layered hair with directional strand highlights.
-Square 1254 x 1254 PNG. White background. One thin hot pink circular border
+Square 512 × 512 WebP. White background. One thin hot pink circular border
 fully visible near all four edges. Hair inside the circle and jersey ending
 at the lower arc. No extra figures, captions, panels, glow or background props.
 ```
@@ -157,7 +155,7 @@ is the style anchor for rendering and scale alone.] Change [precise feature,
 placement, intensity]. Preserve [specific identity details, eyes, hairstyle,
 skin tone, expression, jersey, accessory and colors that must stay]. Keep
 the same face scale, delicate ink, white square, full thin pink ring and
-1254 x 1254 PNG format. No new lettering or ornaments.
+512 × 512 WebP format. No new lettering or ornaments.
 ```
 
 Example for a controlled change using Edwards as image 1: “Keep both high ponytails. Lighten the hair to muted slate blue with fine pine-green accents. Smooth the curls into one gentle bend. Relax the laugh into a small smile with a sliver of teeth. Preserve the amber eyes, complexion, silver wolf hoops, Wolves neckline and framing.”
@@ -167,8 +165,8 @@ For multistep edits carry forward the last selected image. If a direction is rej
 ## Delivery
 
 1. Review each preview beside the anchors at full size and around 120 and 48 pixels. Check both eyes are open, eye alignment, readable expression, visible Style 2 catchlights at 120 pixels and distinct pupils at 48 pixels, hair silhouette, natural neck width, jersey, logo orientation and clean uninterrupted ring. Check for duplicate earrings, stray text, clipped hair and colors borrowed from an unrelated reference. Correct a failed design before publication. Automated checks cannot judge resemblance.
-2. Use the selected source PNG. Keep the opaque white canvas and pink border. Do not bake a transparent mask or an extra chart border into the file. If the generator outputs a different size, request the correct square export or uniformly resample a complete square to 1254 pixels with Lanczos. Do not stretch a rectangle. The [loader](../../nba_hub/portraits.py) fits the square, composites over #e0edf4 and applies an antialiased circular alpha mask at render time.
-3. Place the approved file in `assets/portraits/anime/<NBA_ID>.png`. In [index.csv](index.csv) maintain one row per ID, numeric order, UTF-8 names and relative path `anime/<NBA_ID>.png`. Compute lowercase SHA-256 from final PNG bytes and update `anime_sha256`. Preserve existing real paths, checksums, URLs and unrelated rows. Leave missing real fields empty. Add new IDs to the gallery.
+2. Use the selected source portrait. Keep the opaque white canvas and pink border. Do not bake a transparent mask or an extra chart border into the file. If the generator outputs a different size, request the correct square export or uniformly resample a complete square to 512 pixels with Lanczos. Do not stretch a rectangle. The [loader](../../nba_hub/portraits.py) fits the square, composites over #e0edf4 and applies an antialiased circular alpha mask at render time.
+3. Place the approved file in `assets/portraits/anime/<NBA_ID>.webp`. In [index.csv](index.csv) maintain one row per ID, numeric order, UTF-8 names and relative path `anime/<NBA_ID>.webp`. Compute lowercase SHA-256 from final WebP bytes and update `anime_sha256`. Preserve existing real paths, checksums, URLs and unrelated rows. Leave missing real fields empty. Update both gallery links for each changed ID.
 4. From the repository root with Pillow installed, run the following checks. Include `data/award_history.csv` in a sparse checkout. Substitute the changed IDs in the sample. Inspect the resulting badges in a temporary directory if needed.
 
 ```sh
@@ -187,10 +185,10 @@ with (ROOT / "index.csv").open(encoding="utf-8") as stream:
 for player_id in (2544, 201939):
     row = rows[player_id]
     path = ROOT / row["anime"]
-    assert path == ROOT / "anime" / f"{player_id}.png"
+    assert path == ROOT / "anime" / f"{player_id}.webp"
     assert hashlib.sha256(path.read_bytes()).hexdigest() == row["anime_sha256"]
     with Image.open(path) as im:
-        assert im.format == "PNG" and im.size == (1254, 1254)
+        assert im.format == "WEBP" and im.size == (512, 512)
         im.verify()
     for size in (48, 120):
         badge = load_portrait(player_id, style="anime", size=size)
