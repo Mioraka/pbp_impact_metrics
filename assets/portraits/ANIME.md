@@ -6,14 +6,14 @@ Use this guide for the PBP Impact Stats collection. The goal is a recognizable a
 
 For new and revised anime portraits, publish only a 512 × 512 WebP in `assets/portraits/anime/<NBA_ID>.webp`. Preserve all existing PNGs unchanged. Update the index path, SHA-256 and gallery links together. The automated anime_512 previews only reflect legacy PNGs and may show outdated designs.
 
-Use the indexed image for edits and downloads. Guide illustrations may show earlier designs. Generate at full resolution if needed, then resize the approved square locally before upload with Pillow using `image.resize((512, 512), Image.Resampling.LANCZOS).save(destination, "WEBP", quality=92, method=6)`. Avoid re-encoding a compliant WebP. Charts prefer the WebP in anime/ and fall back to the PNG.
+Use the indexed image for edits and downloads. Guide illustrations may show earlier designs. Target 1024 × 1024 pixels for generation. If the generator gives a different square size, use that output and resize the approved image locally to a 512 × 512 WebP before upload with Pillow using `image.resize((512, 512), Image.Resampling.LANCZOS).save(destination, "WEBP", quality=92, method=6)`. Avoid re-encoding a compliant WebP. Charts prefer the WebP in anime/ and fall back to the PNG.
 
 ## Start here for every request
 
 1. Read [index.csv](index.csv) at the target revision. Resolve the numeric NBA ID and inspect the player's actual portrait if present. Use [the gallery](GALLERY.md) to locate comparable designs. Never infer a player's appearance from a filename or an earlier draft.
 2. For an exact copy, retrieve the approved portrait and verify its SHA-256 against the same revision of the index. For a redesign, use the live player portrait as the first image input. For a new player, start with a style anchor. Attach the actual images to the generator, including a style anchor for a full redesign. Markdown links alone may leave the model without visual context.
 3. Choose one primary style anchor and, if useful, one detail reference. View them first. Describe what each controls. For a small edit, use only the selected portrait to minimize drift. User-selected versions and explicit changes take priority.
-4. Generate one square image per player. Inspect each full-size and at chart size. Present separate named previews. Commit only the selected versions. See [delivery](#delivery).
+4. Generate one square image per player, targeting 1024 × 1024 pixels. Inspect each full-size and at chart size. Present separate named previews. Commit only the selected versions. See [delivery](#delivery).
 5. Style baseline for this guide is [6819cd4](https://github.com/Mioraka/pbp_impact_metrics/tree/6819cd4489815faf4de39fc6460a6d546c31501a/assets/portraits). Relative images show current files. For the original reference use that commit's PNG and index together. Generation is stochastic. Even identical prompts can change linework and facial details.
 
 ## Choose a style
@@ -140,7 +140,7 @@ color and mouth]. [Team, jersey neckline colors, accessory and exact placement].
 [Style 1 or Style 2]. Both eyes open, visible pupils. Front-facing close-up, direct gaze, graceful tapered chin, slender athletic
 neck. For Style 1 use fine variable black ink, tapered lashes, detailed irises and restrained catchlights. For Style 2 use warm sketch lines, layered irises, fine radial strokes, a luminous lower crescent and one clear catchlight with smaller glints per eye. Preserve soft iris colors and visible pupils. Small angular nose, delicate mouth, minimal facial shading,
 fine hatching under chin, layered hair with directional strand highlights.
-Square 512 × 512 WebP. White background. One thin hot pink circular border
+Target a 1024 × 1024 square for generation. White background. One thin hot pink circular border
 fully visible near all four edges. Hair inside the circle and jersey ending
 at the lower arc. No extra figures, captions, panels, glow or background props.
 ```
@@ -155,7 +155,7 @@ is the style anchor for rendering and scale alone.] Change [precise feature,
 placement, intensity]. Preserve [specific identity details, eyes, hairstyle,
 skin tone, expression, jersey, accessory and colors that must stay]. Keep
 the same face scale, delicate ink, white square, full thin pink ring and
-512 × 512 WebP format. No new lettering or ornaments.
+1024 × 1024 square generation target. No new lettering or ornaments.
 ```
 
 Example for a controlled change using Edwards as image 1: “Keep both high ponytails. Lighten the hair to muted slate blue with fine pine-green accents. Smooth the curls into one gentle bend. Relax the laugh into a small smile with a sliver of teeth. Preserve the amber eyes, complexion, silver wolf hoops, Wolves neckline and framing.”
