@@ -103,15 +103,17 @@ def daily(cache):
 
     if os.getenv('STAGED_INPUT'):
         info = staged_feeds.unpack(Path(os.environ['STAGED_INPUT']),cache,LOG)
-        if (states.get('master',{}).get('status') != 'success'
-                or states['master']['last_success'][:10] != stamp()[:10]):
-            raise ValueError('Run the daily tracked master first')
         run('game_logs',lambda: staged_feeds.games(LOG,info),[LOG])
         run('shotdetail',lambda: staged_feeds.zones(LOG,season),[ZONES])
     else:
         run('game_logs', lambda: subprocess.run([sys.executable, 'scripts/pull_player_game_logs.py',
                                                  '--incremental'], check=True), [LOG])
         run('shotdetail', shots, [ZONES])
+    # Recovery bundles can carry the same validated daily PBPStats checkpoints.
+    # Rebuild the tracked master from them when the scheduled job missed it.
+    master = states.get('master', {})
+    if (not os.getenv('STAGED_INPUT') or master.get('status') != 'success'
+            or master.get('last_success', '')[:10] != stamp()[:10]):
         run('master', lambda: refresh(DATA, season, cache), [DATA / name for name in (
             'player_advanced_metrics.csv', 'league_season_averages.csv', 'player_on_off_volume.csv',
             'player_league_master.csv', 'run_manifest.json', 'request_log.json')])
