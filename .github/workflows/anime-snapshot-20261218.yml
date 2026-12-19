@@ -1,0 +1,61 @@
+name: Publish anime portrait snapshot
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/anime-snapshot-20261218.yml']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 886b7b5013d3c306842a2c7cff58b2c1f5540711
+          sparse-checkout: assets/portraits
+      - name: Verify and package originals
+        run: |
+          python3 - <<'PY'
+          import csv, hashlib, pathlib, zipfile, io
+          P = pathlib.Path
+          root = P('assets/portraits')
+          pending = ["Andre Iguodala","Blake Griffin","Carmelo Anthony","Chris Webber","DeMar DeRozan","Dirk Nowitzki","Draymond Green","Dwyane Wade","Jason Kidd","Kevin Garnett","Kevin Love","Kobe Bryant","Kyle Lowry","LaMarcus Aldridge","LeBron James","Manu Ginóbili","Marcus Camby","Nikola Jokić","Pau Gasol","Ron Artest","Shai Gilgeous-Alexander","Stephen Curry","Steve Nash","Tim Duncan","Tony Parker","Tracy McGrady"]
+          rows = [r for r in csv.DictReader((root/'index.csv').open()) if r['anime']]
+          assert len(rows)==76 and set(pending)<= {r['player'] for r in rows}
+          assert {root/r['anime'] for r in rows} == set((root/'anime').glob('*.png'))
+          P('Players-to-convert.txt').write_text('\n'.join(pending)+'\n')
+          buf=io.StringIO()
+          writer=csv.writer(buf)
+          writer.writerow(['Player','NBA ID','Style','Needs conversion','Original','SHA256'])
+          with zipfile.ZipFile('Anime-Headshots.zip','w') as z:
+              for r in rows:
+                  name=r['player']
+                  style=1 if name in pending else 2
+                  src=root/r['anime']
+                  assert hashlib.sha256(src.read_bytes()).hexdigest()==r['anime_sha256']
+                  path=f"Style-{style}/{name} - {src.name}"
+                  z.write(src,path)
+                  writer.writerow([name,r['nba_player_id'],style,'Yes' if style==1 else 'No',path,r['anime_sha256']])
+              P('Portraits.csv').write_text(buf.getvalue(),encoding='utf-8-sig')
+              for f in ['Portraits.csv','Players-to-convert.txt','AGENTS.md']:
+                  z.write(f)
+              for p in [*root.glob('*.md'),root/'index.csv',*(root/'references').glob('*')]:
+                  if p.is_file():
+                      if p.suffix=='.md':
+                          s=p.read_text()
+                          for r in rows:
+                              name=r['player']
+                              path=f"../../Style-{1 if name in pending else 2}/{name} - {P(r['anime']).name}"
+                              s=s.replace("("+r['anime']+")","(<"+path+">)")
+                          z.writestr(str(p),s)
+                      else:
+                          z.write(p)
+              z.writestr('START-HERE.txt','PBP Impact | Anime portraits\nSource 886b7b5013d3c306842a2c7cff58b2c1f5540711\n\nOpen assets/portraits/ANIME.md for art direction, conversion rules and publishing instructions. GALLERY.md links to the originals. The references folder contains the hair and expression studies.\n\nStyle-1 contains the 26 players on the prior conversion list. Style-2 contains the other 50. Portraits.csv maps archive paths and checksums. index.csv retains repository paths. Real photos and generated previews are excluded.\n')
+          with zipfile.ZipFile('Anime-Headshots.zip') as z:
+              assert z.testzip() is None
+          PY
+      - name: Publish snapshot
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create anime-2026-12-18 Anime-Headshots.zip Players-to-convert.txt Portraits.csv --target "$GITHUB_SHA" --latest=false --title "Anime headshots · December 18, 2026" --notes "76 original portraits, style guide, reference studies and conversion checklist. Download Anime-Headshots.zip for the complete portrait pack. Style 1 contains 26 pending conversions. Style 2 contains 50 portraits. Artwork revision 886b7b5013d3c306842a2c7cff58b2c1f5540711."
