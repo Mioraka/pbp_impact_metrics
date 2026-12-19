@@ -83,7 +83,7 @@ Choose the franchise most associated with the requested era or the user's stated
 | [Webber](anime/185.png) | Joyful laugh, lilac half-up knot and Kings crown |
 | [Artest](anime/1897.png) | Pacers two-tone hime cut, intense battle shout |
 
-When revisiting [Luka](anime/1629029.png), [Westbrook](anime/201566.png), [Shai](anime/1628983.png), [Jokić](anime/203999.png) and [Giannis](anime/203507.png), start from the files in the index. Their later experimental redesigns were set aside. Likewise keep the approved [Lowry](anime/200768.png), [Iguodala](anime/2738.png), [Wallace](anime/1112.png) and [Mutombo](anime/87.png) unless asked to revise them.
+When revisiting [Luka](anime/1629029.png), [Westbrook](anime/201566.png), [Shai](anime/1628983.png), [Jokić](anime/203999.png) and [Giannis](anime/203507.png), start from the files in the index. Their later experimental redesigns were set aside. Likewise keep the approved [Lowry](anime/200768.png), [Iguodala](anime/2738.webp), [Wallace](anime/1112.png) and [Mutombo](anime/87.png) unless asked to revise them.
 
 ## Plan a batch
 
@@ -196,4 +196,4 @@ for player_id in (2544, 201939):
         assert badge.getpixel((0, 0))[3] == 0
 ```
 
-5. Review the scoped diff and match file hashes to selected previews. Keep unapproved alternatives out of Git. “Commit” records the accepted batch on a branch. When asked to push or merge to main, preserve intervening work, verify the published commit and report which versions changed. Do not modify chart defaults or analytics.
+5. Review the scoped diff and match file hashes to selected previews. Keep unapproved alternatives out of Git. For anime portraits, “commit” means publish the accepted batch to `main` unless the user specifies another destination. Preserve intervening work, verify the published commit and report which versions changed. Do not modify chart defaults or analytics.
