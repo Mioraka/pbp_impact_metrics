@@ -142,8 +142,18 @@ def main():
         shots = pd.concat(frames, ignore_index=True).sort_values(['GAME_ID','GAME_EVENT_ID'])
         if 'GAME_DATE' in shots:
             shots['GAME_DATE'] = pd.to_numeric(shots.GAME_DATE, errors='raise').astype('Int64')
-        if 'SOURCE' in shots:
+        if 'SOURCE' not in shots:
+            shots['SOURCE'] = 'nba_stats'
+        else:
             shots['SOURCE'] = shots.SOURCE.fillna('nba_stats')
+        catalog = DATA.parent / 'DATA_CATALOG.json'
+        if catalog.exists():
+            contract = json.loads(catalog.read_text())['datasets']['shotdetail_events_rs']
+            if path == DATA.parent / contract['path']:
+                for col, value in [('_season', season), ('_season_type', phase)]:
+                    shots[col] = shots[col].fillna(value) if col in shots else value
+                columns = contract['columns']
+                shots = shots.reindex(columns=columns + [c for c in shots if c not in columns])
         validate_events(shots, group)
         rows.extend(summarize(shots, season, phase))
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -174,4 +184,3 @@ def publish(season,fresh):
 
 if __name__ == '__main__':
     main()
-

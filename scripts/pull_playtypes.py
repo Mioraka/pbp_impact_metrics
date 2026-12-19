@@ -87,11 +87,13 @@ def parse(key, payload):
 def fetch(key):
     for attempt in range(3):
         try:
+            print("[synergy]", key, "attempt", attempt+1, flush=True)
             time.sleep(0.5)
             rows = parse(key, download(key))
             print(key, len(rows), flush=True)
             return rows
         except (OSError, ValueError, KeyError, TypeError) as error:
+            print("[synergy]", key, str(error), flush=True)
             if attempt == 2:
                 raise RuntimeError(f"Failed to fetch {key}") from error
             time.sleep(3 * (attempt + 1))
@@ -174,3 +176,4 @@ if __name__ == "__main__":
     modes.add_argument("--verify", action="store_true")
     args = parser.parse_args()
     refresh(OUTPUT, datetime.now(ZoneInfo("America/Toronto")).date(), args.rebuild, args.verify)
+

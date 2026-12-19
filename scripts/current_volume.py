@@ -11,7 +11,7 @@ RAW = Path('data/league_player_on_off_volume_raw.csv')
 STATUS = Path('state/league_volume/status.json')
 
 
-def refresh_league(season, cache):
+def refresh_league(season, cache, fingerprints=None, force=False):
     teams = {r['Team_id']:r['Team'] for r in json.loads(Path(
         'data/league_team_seasons.json').read_text()) if r['Season'] == season}
     if len(teams) != 30:
@@ -26,8 +26,19 @@ def refresh_league(season, cache):
                      OnOff=r['On-Off'], MinutesOn=r['MinutesOn'], MinutesOff=r['MinutesOff'])
                 for i,r in enumerate(payload['results'],1)]
 
+    from incremental_teams import unchanged
+    previous = pd.read_csv(RAW, dtype=str, keep_default_na=False)
+    stable = set() if force else unchanged(STATUS, fingerprints or {})
     rows, failures = [], []
     for team in teams:
+        old = previous[previous.Season.eq(season) & previous.Team_id.eq(str(team))
+                       & previous.SeasonType.eq('Regular Season')]
+        if (f'Regular Season:{team}' in stable and set(old.Stat) == set(STATS)
+                and not list((cache/'volume'/season/str(team)).glob('*.json'))):
+            rows.extend(old.to_dict('records'))
+            print('[league] reused unchanged team',team,flush=True)
+            continue
+        print('[league] collecting team',team,flush=True)
         for stat in STATS:
             try:
                 rows.extend(collect((team,stat)))
@@ -42,11 +53,11 @@ def refresh_league(season, cache):
     for r in tracked[tracked.Season.eq(season)].itertuples():
         if any((r.Team_id, norm_name(r.API_PLAYER_NAME), stat) not in coverage for stat in STATS):
             raise ValueError(f'Missing tracked volume {r.Player_id} on {r.Team_id}')
-    previous = pd.read_csv(RAW, dtype=str, keep_default_na=False)
     result = pd.concat([previous[previous.Season.ne(season)], fresh], ignore_index=True)
     state = json.loads(STATUS.read_text())
     if len(result[['Season','Team_id','Stat']].drop_duplicates()) != state['total_requests']:
         raise ValueError('Incomplete team responses')
+    state['team_fingerprints'] = fingerprints or {}
     state.update(raw_rows=len(result), updated_at_utc=datetime.now(timezone.utc).isoformat())
     result.to_csv(RAW, index=False)
     STATUS.write_text(json.dumps(state, indent=2)+'\n')

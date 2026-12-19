@@ -2,6 +2,11 @@ name: Daily current-season player and league refresh
 
 on:
   workflow_dispatch:
+    inputs:
+      full:
+        description: Bypass daily API cache and refresh unchanged teams
+        type: boolean
+        default: false
   push:
     branches: [staged-data-refresh]
     paths: ['feed-input/manifest.json']
@@ -69,12 +74,19 @@ jobs:
           key: feeds-v2-${{ steps.checkpoint.outputs.day }}-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: |
             feeds-v2-${{ steps.checkpoint.outputs.day }}-
-      - name: Run independent NBA updates and shared PBPStats refresh
+      - name: Refresh and publish independent datasets
         id: daily
+        env:
+          PUBLISH_DAILY: '1'
+          PYTHONUNBUFFERED: '1'
+          FULL_PBP_REFRESH: ${{ inputs.full && '1' || '0' }}
         if: steps.clock.outputs.run == 'true'
         run: |
           if [ "$GITHUB_EVENT_NAME" = push ]; then export STAGED_INPUT=staging/feed-input; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           for delay in 0 90 300; do
+            echo "Refresh pass after ${delay}s delay"
             sleep "$delay"
             if python -u scripts/daily_data.py; then exit 0; fi
           done
@@ -84,15 +96,6 @@ jobs:
         with:
           path: .cache/daily
           key: feeds-v2-${{ steps.checkpoint.outputs.day }}-${{ github.run_id }}-${{ github.run_attempt }}
-      - name: Publish validated outputs and freshness report
-        if: always() && !cancelled() && steps.clock.outputs.run == 'true'
-        run: |
-          git diff --cached --quiet -- data/freshness.json && exit 1
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit -m 'Publish daily dataset updates and freshness report [skip ci]'
-          git pull --rebase origin main
-          git push origin HEAD:main
       - uses: actions/upload-artifact@v4
         if: always() && steps.clock.outputs.run == 'true'
         with:

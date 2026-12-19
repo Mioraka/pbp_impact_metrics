@@ -39,6 +39,7 @@ def refresh(data, season, shared_cache=None):
         cache = shared_cache if shared_cache is not None else stage
         # append_missing_master rebuilds the base master from the two staged inputs.
         def execute(script, *arguments):
+            print('[master] starting',script,flush=True)
             subprocess.run([sys.executable, '-u', str(ROOT / 'scripts' / script), *map(str, arguments)], check=True)
 
         execute('append_missing_master.py', '--player-list', stage / 'player_list.csv',

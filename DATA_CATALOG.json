@@ -493,7 +493,8 @@
         "HTM",
         "VTM",
         "_season",
-        "_season_type"
+        "_season_type",
+        "SOURCE"
       ]
     },
     "shooting_fta": {

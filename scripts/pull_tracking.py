@@ -171,6 +171,7 @@ def refresh(today, root=ROOT, fetch=download, sleep=time.sleep, publish=False, c
         for key, path in list(pending.items()):
             if publish and attempts and attempts % 12 == 0:
                 checkpoint()
+            print("[tracking] requesting", key, flush=True)
             attempts += 1
             sleep(1)
             try:
@@ -184,6 +185,8 @@ def refresh(today, root=ROOT, fetch=download, sleep=time.sleep, publish=False, c
                 save(path, rows)
                 del pending[key]
                 print(key, len(rows), flush=True)
+                if publish and current_only:
+                    checkpoint()
             except (OSError, HTTPException) as exc:
                 consecutive_errors += 1
                 print(key, repr(exc), flush=True)
