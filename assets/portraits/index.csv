@@ -2,7 +2,7 @@ nba_player_id,player,real,anime,real_sha256,anime_sha256,real_source
 23,Dennis Rodman,,anime/23.png,,f303d01589a3212d14c6b79b18c28651c6b290065f84a61f2594ad31490c8560,
 56,Gary Payton,,anime/56.png,,dd66fb9acb92041147d3da2fda67e28decde80a3b541f0e001b27798cdb95711,
 87,Dikembe Mutombo,,anime/87.png,,2673a59744d50df0a547a3dfd991136bfe1a44dbf7731c8367d7a617911f36db,
-165,Hakeem Olajuwon,real/165.png,anime/165.png,32b72ed537eb8705f472b2df4722fb591b0b6564ba674e18c666f07741d8d5db,309909f7e949d99f7f90bd158e45840c2d8128310cac5cdd8c9c675e4b5f9049,https://cdn.nba.com/headshots/nba/latest/1040x760/165.png
+165,Hakeem Olajuwon,real/165.png,anime/165.png,32b72ed537eb8705f472b2df4722fb591b0b6564ba674e18c666f07741d8d5db,db79172d39f901cfa9d242b1de57ee9d3c508cceb3455d7cd681163522d55507,https://cdn.nba.com/headshots/nba/latest/1040x760/165.png
 185,Chris Webber,,anime/185.png,,6b178995e45abee98ce0e50172a4fdfe8762540c97ce58aab30c162fd60e1841,
 252,Karl Malone,real/252.png,anime/252.png,26fb564dcd76dc7b5dd04d1b2c56638d9b8bce3fa638bbe8ac3ad21b0c47a2f3,5ceb0bf80c6878f3708bcb51bdb141b11212c4dae1abc24b2f3a7f8112db49f3,https://cdn.nba.com/headshots/nba/latest/1040x760/252.png
 297,Alonzo Mourning,,anime/297.png,,21009d6a0283281c0cd110590e494e34d4e5ae448a6e89c090051f20f61f0011,
@@ -10,15 +10,15 @@ nba_player_id,player,real,anime,real_sha256,anime_sha256,real_source
 467,Jason Kidd,,anime/467.png,,7b81817f5961d9c3be4c5c6a3120ed01683d124959c9f678d34128ba61a098bf,
 708,Kevin Garnett,real/708.png,anime/708.png,3e1bb4814eb57ca2f3f14848280b7a43c30a48f8fdd7286e7b7bd1ee057146a9,ca42c384098b921130be852365c5b22f4556f0f2d91adb1702da82dcbb4a0d99,https://cdn.nba.com/headshots/nba/latest/1040x760/708.png
 764,David Robinson,real/764.png,anime/764.png,191814d6f76cf756d924df819fa96dfabd4213a2d02832d9e717076617624e23,0792f112861f24000ea7a36ce13a4e5012e0b8549bd0afc0e561d0f0ddd7fc98,https://cdn.nba.com/headshots/nba/latest/1040x760/764.png
-787,Charles Barkley,real/787.png,anime/787.png,772d1d207d1a2e11cfe11d4dbee58ec25b72921e12904b878902db33f1361064,19c9ae3b907d1c6fd563b7713082cf379def20f4213cb39493b7d85d283c4ea5,https://cdn.nba.com/headshots/nba/latest/1040x760/787.png
-893,Michael Jordan,real/893.png,anime/893.png,9838ec330691ec92fec49f88e461cf6533e3f44190d56a048a70085c0f2577a1,3fd10409b4c81e27acf5ffcb237122481594a1647e02881af7800b13279e2bb1,https://cdn.nba.com/headshots/nba/latest/1040x760/893.png
+787,Charles Barkley,real/787.png,anime/787.png,772d1d207d1a2e11cfe11d4dbee58ec25b72921e12904b878902db33f1361064,5abce4ae585a9c0222b9351862a5e72b47c3ec658bedff852b35b1dc358cf6ca,https://cdn.nba.com/headshots/nba/latest/1040x760/787.png
+893,Michael Jordan,real/893.png,anime/893.png,9838ec330691ec92fec49f88e461cf6533e3f44190d56a048a70085c0f2577a1,31bba64d3f1688e8cf1a6a57f4ead449ec69653be436ee97c8f730e3995a0feb,https://cdn.nba.com/headshots/nba/latest/1040x760/893.png
 926,Alvin Robertson,,anime/926.png,,77b7cdec9cac81148304d76a09dbfc85523e75a4534dd46d26c012e1d6328fcc,
 947,Allen Iverson,real/947.png,anime/947.png,016edfec7a9a221ca51ca9e8505f648251e7ee4f3fac78b74a9ee616dfcdbacf,788c44bf2ef9073a46975713171069f573621cd1ed0a9f72f9cda94794330ae6,https://cdn.nba.com/headshots/nba/latest/1040x760/947.png
 948,Marcus Camby,,anime/948.png,,c196d9cf610e6df729f200a8797f331b5a39ffb459fe58ce2990d5b9acbb74d0,
 959,Steve Nash,real/959.png,anime/959.png,9bbbf6bf8038ecaf92fdb3887dae37c236e087291cca35c3cafcf187c5b6fb3e,7ebd6ec647fd132791e462415bff5f891a1de73c3c5191d3c5ed5345a2509276,https://cdn.nba.com/headshots/nba/latest/1040x760/959.png
 977,Kobe Bryant,real/977.png,anime/977.png,d75f717fb2cc8e5482fe018dea50119abb8b2c3f5465c0320452f05689700506,aa9f81bb56b896bde9ba54e74cb1945e7905c84cdeca23ef7e76d53846a42887,https://cdn.nba.com/headshots/nba/latest/1040x760/977.png
 1112,Ben Wallace,,anime/1112.png,,1c7ef7af3f2956c3b48bd36e3b102178ae12d9c3cdacb0afa1746511af745e51,
-1449,Larry Bird,real/1449.png,anime/1449.png,0fa0aca52300143196f03c6a67180dbaced9dc9fe8da7b302a882452b43e635a,1885a65391050db3a75a1c17a95ca9a6b86b85737c3b527d0cecdf5de8c62021,https://cdn.nba.com/headshots/nba/latest/1040x760/1449.png
+1449,Larry Bird,real/1449.png,anime/1449.png,0fa0aca52300143196f03c6a67180dbaced9dc9fe8da7b302a882452b43e635a,307fe253772a2e5d3ac136a67b381d3696a43badc16efb2fe6f5f4486d97702d,https://cdn.nba.com/headshots/nba/latest/1040x760/1449.png
 1495,Tim Duncan,real/1495.png,anime/1495.png,bd88a0c76b237529d32ed66d7ca013e45ff48245b6fd4362bb45846aec8313a2,6126eb6e38d016cac9ab8fd759c472b9395dd5649074fc3b5b3ce94d0f93e8a4,https://cdn.nba.com/headshots/nba/latest/1040x760/1495.png
 1503,Tracy McGrady,,anime/1503.png,,d9c8d186529fb87dd0ce88dcaf7fc945e9effab2f6a61e5ecc125e74f4a1dd50,
 1717,Dirk Nowitzki,real/1717.png,anime/1717.png,ec39a9e128027833eb73b9eaf1ac86489916e31c279669a079bd8faa310822b5,2eac6f022f84be32529431e1d7a7e03f08898e6145f8461e2ce5f4384911e9be,https://cdn.nba.com/headshots/nba/latest/1040x760/1717.png
@@ -32,12 +32,12 @@ nba_player_id,player,real,anime,real_sha256,anime_sha256,real_source
 2548,Dwyane Wade,,anime/2548.png,,fb0762a87f272e4fd7cc2c6fe125066061aa61b38dd226d64f9f44830ebf2314,
 2730,Dwight Howard,,anime/2730.png,,2d77e7e2192384090451192d3ccd142df35d1e3badcf51cdd2aa99b53b84ddf0,
 2738,Andre Iguodala,,anime/2738.png,,b092726e0f1a8f57e485c0324274678a89aa152e3bdf318e40ec04076d4590c4,
-76003,Kareem Abdul-Jabbar,real/76003.png,anime/76003.png,87f5fea345ef2f8b4f361e41899fc5e291f1694b5d816127c558a277660f80c4,acb1fdf416b8d1b37fd4aa7a3c51adc441b6474282c0ab857efda09487c2f8ea,https://cdn.nba.com/headshots/nba/latest/1040x760/76003.png
+76003,Kareem Abdul-Jabbar,real/76003.png,anime/76003.png,87f5fea345ef2f8b4f361e41899fc5e291f1694b5d816127c558a277660f80c4,795fb46bc5ccf78da641cba1a5cdd6e7ed48629cdc8f0facc3a97dd15cb742b1,https://cdn.nba.com/headshots/nba/latest/1040x760/76003.png
 76444,Michael Cooper,,anime/76444.png,,d3041888bcdd867c10fe4f2a0b52f5628183e633c88846b8dc375289f3dfca48,
 76631,Mark Eaton,,anime/76631.png,,8c975cd66d3485642eec7cfd3b6fa0bd503a4f01c30685f0a16a1b661ea6f92b,
-76681,Julius Erving,real/76681.png,anime/76681.png,bcfd224660f9d68d700426729de4d333fa53f2ec27f7d546b503731dcaf7a62d,4fef11b68910d6e086c9b669ce10517658fd5536e3cc4eb528b61784c7063c62,https://cdn.nba.com/headshots/nba/latest/1040x760/76681.png
-77142,Magic Johnson,real/77142.png,anime/77142.png,061f81235c74f4346ad0d0a02810f947eca60f15cf235dd75f3d5cbbd735a4a5,84acfd8021e9f444860f17976235eb39d49b81d0e48f0fe4c31addb23e0afac2,https://cdn.nba.com/headshots/nba/latest/1040x760/77142.png
-77449,Moses Malone,real/77449.png,anime/77449.png,c834574b9aa0e8bd29d8f3b631239a2d449718327d530bc596e3ae17cd0abf7f,cb05c8db7284dc3cbfd9f69e03cdb36eb0f45672524ba4d6bb1d2b453f6d4071,https://cdn.nba.com/headshots/nba/latest/1040x760/77449.png
+76681,Julius Erving,real/76681.png,anime/76681.png,bcfd224660f9d68d700426729de4d333fa53f2ec27f7d546b503731dcaf7a62d,2d3b1a4a034f055f02a154df23d51d9082240883d8d9a6c84cacf9874d4df5d8,https://cdn.nba.com/headshots/nba/latest/1040x760/76681.png
+77142,Magic Johnson,real/77142.png,anime/77142.png,061f81235c74f4346ad0d0a02810f947eca60f15cf235dd75f3d5cbbd735a4a5,afbee2b9a1119393e840da458235197e6dacd1c661b6e007bd68f1ad4c91ceb2,https://cdn.nba.com/headshots/nba/latest/1040x760/77142.png
+77449,Moses Malone,real/77449.png,anime/77449.png,c834574b9aa0e8bd29d8f3b631239a2d449718327d530bc596e3ae17cd0abf7f,e6f792c891713a298e03ae112bdf58bdddb3af247374649c8b63c82d8df4783c,https://cdn.nba.com/headshots/nba/latest/1040x760/77449.png
 77626,Sidney Moncrief,,anime/77626.png,,65dfce5ffe927a81e0364646e80ce46cae2b3be4dd48c77d498ba6107449a6db,
 101108,Chris Paul,real/101108.png,anime/101108.png,77bcff2a332980aad1e8502f5ae73a45b3fba22d8a986e6ce71e34724dbff8e9,d911cd9eae6e337857560f06dce1f18a08ff9dba644a102c044309bfd5cda5be,https://cdn.nba.com/headshots/nba/latest/1040x760/101108.png
 200746,LaMarcus Aldridge,,anime/200746.png,,ca37a768776f24dc2c700a9c0c2090c9daf27f5f62f9075c48faa56ccb42f40d,
@@ -77,3 +77,4 @@ nba_player_id,player,real,anime,real_sha256,anime_sha256,real_source
 1630595,Cade Cunningham,,anime/1630595.png,,83370bfdc3aaa98de88d38a1301ffc64da52e215120cae716b48b933cde18081,
 1630596,Evan Mobley,,anime/1630596.png,,e11d619c6e6afbcddc6520c15bd596e8b4a665ad84e250aeaef83d0e9ee56d1d,
 1641705,Victor Wembanyama,real/1641705.png,anime/1641705.png,938e434166ceeff8b6f152694870ad7d46975b0df0b24cf0bc44d663f6755edf,c305026c72d5c9ba070c269fe8564acfc8027597865753e2c1495b43c9239b10,https://cdn.nba.com/headshots/nba/latest/1040x760/1641705.png
+
