@@ -2,6 +2,14 @@
 
 Use this guide for the PBP Impact Stats collection. The goal is a recognizable adult female manga interpretation of an NBA player, readable both as a full-size portrait and as a small chart marker. Preserve the player's basketball personality through the eyes, hair silhouette and a franchise detail.
 
+## Working with 512 px previews
+
+Continue publishing approved art to `anime/<NBA_ID>.png` with the usual index and gallery updates. Both styles use the same process. You can publish during a preview build. Only the PNG is authoritative. Never replace it with an enlarged preview.
+
+For routine browsing, style comparisons and small chart inputs, use [anime_512](anime_512)/`<NBA_ID>.webp`. Match the source SHA-256 in `anime_512/manifest.json` to the current PNG checksum in the index. Fall back to the PNG while the build is pending, if hashes differ or if fine detail matters. For exact downloads and edits use the original. Fetch only the players needed and keep binary data out of chat text.
+
+After a push to main, the **Anime previews** workflow reconciles all PNGs against the manifest, rebuilds changed or missing copies and removes obsolete previews. It also supports manual runs. To reproduce from the repo root with Pillow 13.0.0 installed, run `python scripts/anime_previews.py`. The script uses Lanczos resampling, centers the image on a transparent 512 × 512 canvas without cropping or stretching, and encodes WebP at quality 92, method 6. This uses CPU only. The original index, gallery and chart loader retain their PNG paths.
+
 ## Start here for every request
 
 1. Read [index.csv](index.csv) at the target revision. Resolve the numeric NBA ID and inspect the player's actual PNG if present. Use [the gallery](GALLERY.md) to locate comparable designs. Never infer a player's appearance from a filename or an earlier draft.
