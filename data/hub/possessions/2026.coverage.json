@@ -1,8 +1,8 @@
 {
   "season": 2026,
-  "scheduled_finals": 410,
+  "scheduled_finals": 414,
   "schedule_source": "NBA CDN",
-  "verified": 401,
+  "verified": 405,
   "missing": [
     "0022600102",
     "0022600111",
@@ -25,5 +25,5 @@
     "0022600299",
     "0022600346"
   ],
-  "sha256": "bcf68b807fea972697a934e6c8fd5e41810d4137d0f78ca95b28e5cefc1a4de0"
+  "sha256": "5b2dcc45cd0b047e9fa3328cdd01f863c8f7e3f4b64b70664a35b98b80a285a1"
 }
