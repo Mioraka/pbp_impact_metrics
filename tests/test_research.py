@@ -35,7 +35,12 @@ class ResearchTests(TestCase):
                             columns = next(csv.reader(reader))
                     else:
                         continue
-                    self.assertEqual(columns, entry["columns"], str(path))
+                    expected = entry["columns"]
+                    if "api_columns" in entry:
+                        self.assertTrue(set(expected) <= set(entry["api_columns"]))
+                        if "team_id" in columns:
+                            expected = entry["api_columns"]
+                    self.assertEqual(columns, expected, str(path))
         for path in Path("data").rglob("*"):
             if "hub" not in path.parts and path.name.endswith((".csv",".csv.gz",".parquet")):
                 self.assertIn(path, covered)

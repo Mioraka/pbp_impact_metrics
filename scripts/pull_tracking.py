@@ -117,7 +117,7 @@ def register(root, catalog):
         entry = dict(path=f"data/player_tracking/{measure}/*.csv.gz", storage="git",
                      grain="player season and phase totals", key=["season", "season_type", "player_id"],
                      coverage="2013-14 onward, RS and available PO. Check pending.json",
-                     refresh="daily", columns=columns)
+                     refresh="manual", columns=columns)
         additions.append(f'    "{name}": {json.dumps(entry)},')
     if additions:
         token = '    "playtypes":'
@@ -130,6 +130,9 @@ def register(root, catalog):
 
 def refresh(today, root=ROOT, fetch=download, sleep=time.sleep, publish=False, current_only=False):
     root.mkdir(parents=True, exist_ok=True)
+    contracts = {}
+    if root == ROOT:
+        contracts = json.loads(Path("DATA_CATALOG.json").read_text(encoding="utf8"))["datasets"]
     pending = {}
     for key, active in targets(today):
         season, phase, measure = key
@@ -181,6 +184,9 @@ def refresh(today, root=ROOT, fetch=download, sleep=time.sleep, publish=False, c
                     del pending[key]
                     continue
                 rows = parse(key, payload)
+                contract = contracts.get("tracking_" + key[2])
+                if contract and list(rows[0]) != contract.get("api_columns", contract["columns"]):
+                    raise ValueError(f"Unexpected tracking API schema for {key}")
                 save(path, rows)
                 del pending[key]
                 print(key, len(rows), flush=True)
