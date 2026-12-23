@@ -8,7 +8,7 @@ Run these commands from the repository root to build
 `data/nba_player_game_logs.parquet`:
 
 ```bash
-python -m pip install pyarrow requests
+python -m pip install -r requirements-analysis.txt
 python scripts/pull_player_game_logs.py
 ```
 
@@ -69,7 +69,9 @@ historical correction. A fresh archive requires 22 requests per completed
 season. The Toronto season rolls over in October. Normally the job makes
 11 requests for the current regular season, adding 11 playoff requests
 from April through September. The first run after rollover also fills
-any missing historical partitions.
+any missing historical partitions. After the concurrent pass, exhausted transport
+failures get one more serial pass after a 30-second pause. Schema errors and
+unresolved failures leave the previous archive in place.
 
 The script calls NBA Stats `synergyplaytypes` with LeagueID=00, PlayerOrTeam=P,
 TypeGrouping=offensive and PerMode=Totals. Each request selects a season,

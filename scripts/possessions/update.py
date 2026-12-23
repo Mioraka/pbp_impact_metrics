@@ -52,6 +52,11 @@ def parse(game, build_game):
 def main(folder, paths):
     os.environ.update(PBP_INPUT=str(folder), PBP_WORK=str(folder))
     from build import SCHEMA, build_game
+    # pbpstats 1.3.11 LiveRebound looks up a module exception on the class.
+    # Keep unresolved shot links fatal and expose the actual ordering error.
+    from pbpstats.resources.enhanced_pbp.rebound import Rebound, EventOrderError
+    if not hasattr(Rebound, "EventOrderError"):
+        Rebound.EventOrderError = EventOrderError
 
     schema = pa.schema(
         [f for f in SCHEMA if f.name not in ("season", "phase")]

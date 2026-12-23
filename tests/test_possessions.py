@@ -119,6 +119,13 @@ class TestStore(TestCase):
                 get.assert_not_called()
                 sync(folder, 2026, 1)
                 get.assert_called_once()
+                report = folder / "2026.coverage.json"
+                prior = json.loads(report.read_text())
+                prior["failed_refresh"] = ["0022600001"]
+                report.write_text(json.dumps(prior))
+                sync(folder, 2026, 0)
+                self.assertEqual(get.call_count, 2)
+                self.assertEqual(json.loads(report.read_text())["failed_refresh"], [])
             self.assertEqual(coverage(path), first)
             before = digest(path)
             for bad in [data["game"]["actions"][:-1], data["game"]["actions"]]:

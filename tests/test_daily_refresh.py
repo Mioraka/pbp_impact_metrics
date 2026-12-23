@@ -25,3 +25,29 @@ class DailyRefreshTests(unittest.TestCase):
             combine_volume(old, old, '2026-27')
         with self.assertRaises(ValueError):
             combine_volume(old, old.iloc[:0], '2026-27')
+
+    def test_failed_logs_block_dependent_outputs(self):
+        import json
+        import os
+        from tempfile import TemporaryDirectory
+        from unittest.mock import patch
+        import daily_data as daily
+
+        with (TemporaryDirectory() as tmp,
+            patch.dict(os.environ, STAGED_INPUT=''),
+            patch.object(daily, 'REPORT', Path(tmp) / 'report.json'),
+            patch.object(daily, 'git'),
+            patch.object(daily, 'snapshot', return_value={}),
+            patch.object(daily, 'refresh'),
+            patch.object(daily, 'refresh_league'),
+            patch.object(daily, 'shots') as shots,
+            patch.object(daily.traceback, 'print_exc'),
+            patch.object(daily.subprocess, 'run', side_effect=RuntimeError('logs unavailable')),
+        ):
+            with self.assertRaisesRegex(SystemExit, 'game_logs'):
+                daily.daily(Path(tmp))
+            shots.assert_not_called()
+            states = json.loads(daily.REPORT.read_text())['refresh']
+            for name in ('shotdetail', 'rim_events', 'fantasy_rankings', 'award_careers', 'canonical_master'):
+                self.assertEqual(states[name]['status'], 'skipped')
+            self.assertEqual(states['master']['status'], 'success')

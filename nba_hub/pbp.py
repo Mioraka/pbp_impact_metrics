@@ -1,5 +1,6 @@
 """PBPStats shooting foul splits. Missing sparse counters mean zero."""
 from concurrent.futures import ThreadPoolExecutor
+import time
 import requests
 import pandas as pd
 from requests.adapters import HTTPAdapter
@@ -68,12 +69,20 @@ def splits(frame):
 
 
 def collect(season, phase, *, with_gp=False):
-    with ThreadPoolExecutor(max_workers=4) as pool:
-        players_request = pool.submit(fetch, season, phase, "Player")
-        teams = totals(fetch(season, phase, "Team"), "team")
-        try:
-            rows = players_request.result()
-        except (OverflowError, requests.RequestException):
+    # Team totals are mandatory for reconciliation and determine the split keys.
+    # Avoid simultaneous requests while the provider is returning gateway errors.
+    try:
+        team_rows = fetch(season, phase, "Team")
+    except (requests.exceptions.RetryError,
+            requests.Timeout, requests.ConnectionError) as exc:
+        print(f"{season} {phase}: retrying team totals after {type(exc).__name__}", flush=True)
+        time.sleep(30)
+        team_rows = fetch(season, phase, "Team")
+    teams = totals(team_rows, "team")
+    try:
+        rows = fetch(season, phase, "Player")
+    except (OverflowError, requests.RequestException):
+        with ThreadPoolExecutor(max_workers=2) as pool:
             def partition(team):
                 batch = fetch(season, phase, "Player", TeamId=team)
                 if (any(str(r.get("TeamId")) != str(team) for r in batch)

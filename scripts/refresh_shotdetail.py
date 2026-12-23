@@ -73,6 +73,14 @@ def validate_events(shots, group):
     if expected != shots.groupby('GAME_ID').size().to_dict():
         raise ValueError('ShotDetail totals differ from game logs')
 
+    if 'player_id' in group:
+        cols = ['fga'] + (['fgm'] if 'fgm' in group else [])
+        expected = group.groupby(['game_id', 'player_id'])[cols].sum()
+        actual = shots.groupby(['GAME_ID', 'PLAYER_ID']).SHOT_MADE_FLAG.agg(fga='size', fgm='sum')
+        actual.index.names = expected.index.names
+        if expected.sub(actual[cols], fill_value=0).ne(0).any().any():
+            raise ValueError('ShotDetail player totals differ from game logs')
+
 
 def cached_events(group):
     # Reuse validated game partitions from the daily feed, even across monthly cutoffs.
@@ -90,6 +98,10 @@ def cached_events(group):
                 frame = pd.DataFrame(table['rowSet'], columns=table['headers'])
                 for game, block in frame.groupby('GAME_ID'):
                     if needed.get(game) == len(block):
+                        try:
+                            validate_events(block, group.loc[group.game_id.eq(game)])
+                        except (KeyError, ValueError):
+                            continue
                         frames.append(block)
                         del needed[game]
         except (KeyError, AttributeError, TypeError, ValueError, OSError):
@@ -105,6 +117,10 @@ def live_window(path, group, needed):
         old = pd.read_parquet(path)
         for gid, block in old.groupby('GAME_ID'):
             if needed.get(gid) == len(block):
+                try:
+                    validate_events(block, group.loc[group.game_id.eq(gid)])
+                except (KeyError, ValueError):
+                    continue
                 frames.append(block)
                 del needed[gid]
     names = group.set_index(['game_id','player_id']).player_name.to_dict()
@@ -131,9 +147,12 @@ def main():
             for _, part in dates.groupby(dates.dt.month):
                 fetched = fetch(season, phase, part)
                 block = fetched[fetched.GAME_ID.isin(needed)]
-                frames.append(block)
-                for gid in block.GAME_ID.unique():
-                    del needed[gid]
+                for gid, game in block.groupby('GAME_ID'):
+                    if len(game) == needed[gid]:
+                        frames.append(game)
+                        del needed[gid]
+            if needed:
+                raise RuntimeError(f'Incomplete ShotDetail response for {len(needed)} games')
         except RuntimeError as exc:
             if os.getenv('NBA_LIVE_FALLBACK') != '1':
                 raise
@@ -168,7 +187,8 @@ def publish(season,fresh):
     old = previous[previous.season.eq(season)]
     if not set(old.season_phase).issubset(fresh.season_phase):
         raise ValueError('Lost an existing phase')
-    out = pd.concat([previous[previous.season.ne(season)], fresh])
+    history = previous[previous.season.ne(season)]
+    out = fresh if history.empty else pd.concat([history, fresh])
     tmp = TARGET.with_suffix('.tmp')
     out.to_csv(tmp, index=False)
     tmp.replace(TARGET)

@@ -70,6 +70,21 @@ class PlayTypes(unittest.TestCase):
         with patch.object(p, "download", side_effect=[TimeoutError(), payload(key)]):
             self.assertEqual(p.fetch(key), fixture(key))
 
+    @patch.object(p.time, "sleep")
+    def test_serial_recovery(self, sleep):
+        key = (2015, p.RS, "Cut")
+        calls = []
+        def transient(k):
+            calls.append(k)
+            if k == key and calls.count(k) == 1:
+                raise RuntimeError("transport") from TimeoutError()
+            return fixture(k)
+        with patch.object(p, "fetch", side_effect=transient):
+            p.refresh(self.path, date(2015, 12, 1))
+        self.assertEqual(len(calls), len(p.PLAYS) + 1)
+        self.assertEqual(calls[-1], key)
+        self.assertEqual(len(p.read_archive(self.path)), len(p.PLAYS))
+
     def test_playoffs_before_first_game(self):
         def early(key):
             return [] if key[1] == p.PO else fixture(key)

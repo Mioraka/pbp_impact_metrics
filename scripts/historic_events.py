@@ -3,7 +3,6 @@ import duckdb
 from event_counts import FIELDS, import_cdn
 import pandas as pd
 from pathlib import Path
-import sys
 
 root = Path('data')
 con = duckdb.connect()

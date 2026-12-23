@@ -8,6 +8,7 @@ import tempfile
 import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
+from http.client import HTTPException
 from pathlib import Path
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
@@ -91,7 +92,8 @@ def fetch(key):
             rows = parse(key, download(key))
             print(key, len(rows), flush=True)
             return rows
-        except (OSError, ValueError, KeyError, TypeError) as error:
+        except (OSError, HTTPException, ValueError, KeyError, TypeError, AttributeError) as error:
+            print(f"{key} attempt {attempt+1}/3: {type(error).__name__}: {error}", flush=True)
             if attempt == 2:
                 raise RuntimeError(f"Failed to fetch {key}") from error
             time.sleep(3 * (attempt + 1))
@@ -106,7 +108,9 @@ def read_archive(path, *, migrate=False):
             raise ValueError("Unexpected archive columns")
         for row in reader:
             phase = row["season_type"]
-            play = next(p for p in PLAYS if p.lower() == row["play_type"].lower())
+            play = next((p for p in PLAYS if p.lower() == row["play_type"].lower()), None)
+            if play is None:
+                raise ValueError(f"Unknown play type: {row['play_type']}")
             if legacy:
                 row["playtype_category"] = PLAY_CATEGORIES[play]
             key = int(row["season"][:4]), phase, play
@@ -155,12 +159,29 @@ def refresh(path, today, rebuild=False, verify=False):
         phases = [RS] + ([PO] if 4 <= today.month <= 9 else [])
         active = {(current, phase, play) for phase in phases for play in PLAYS}
         keys = sorted(active | (required if rebuild else required.difference(groups)))
+        # Retry only transient transport failures, with no concurrent requests
+        # in the recovery pass. Keep publication atomic across all partitions.
+        def apply(key, rows):
+            if rows:
+                groups[key] = rows
+            elif key in required or key in mature or key in groups:
+                raise ValueError(f"Unexpected empty response for {key}")
+
+        pending = []
         with ThreadPoolExecutor(max_workers=3) as pool:
-            for key, rows in zip(keys, pool.map(fetch, keys)):
-                if rows:
-                    groups[key] = rows
-                elif key in required or key in mature or key in groups:
-                    raise ValueError(f"Unexpected empty response for {key}")
+            jobs = {key: pool.submit(fetch, key) for key in keys}
+            for key, job in jobs.items():
+                try:
+                    apply(key, job.result())
+                except RuntimeError as exc:
+                    if not isinstance(exc.__cause__, (OSError, HTTPException)):
+                        raise
+                    pending.append(key)
+        if pending:
+            print(f"Retrying {len(pending)} failed partitions serially", flush=True)
+            time.sleep(30)
+            for key in pending:
+                apply(key, fetch(key))
         if not groups:
             raise ValueError("No data returned")
         publish(groups, path)

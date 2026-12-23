@@ -101,14 +101,28 @@ def daily(cache):
             state.pop('error', None)
             state.pop('reason', None)
 
+    def skip(name, reason):
+        state = states.setdefault(name, {})
+        state.update(status='skipped', reason=reason)
+        state.pop('error', None)
+
     if os.getenv('STAGED_INPUT'):
         info = staged_feeds.unpack(Path(os.environ['STAGED_INPUT']),cache,LOG)
-        run('game_logs',lambda: staged_feeds.games(LOG,info),[LOG])
-        run('shotdetail',lambda: staged_feeds.zones(LOG,season),[ZONES])
+        run('game_logs', lambda: staged_feeds.games(LOG, info), [LOG])
+        def shot_action():
+            return staged_feeds.zones(LOG, season)
     else:
         run('game_logs', lambda: subprocess.run([sys.executable, 'scripts/pull_player_game_logs.py',
                                                  '--incremental'], check=True), [LOG])
-        run('shotdetail', shots, [ZONES])
+        shot_action = shots
+    if 'game_logs' in failures:
+        skip('shotdetail', 'game logs unavailable')
+        skip('rim_events', 'game logs unavailable')
+    else:
+        run('shotdetail', shot_action, [ZONES])
+        run('rim_events', lambda: subprocess.run(
+            [sys.executable, 'scripts/refresh_rim.py'], check=True),
+            [DATA/'rim/live-cdn.json',DATA/'rim/counts-live.json'])
     # Recovery bundles can carry the same validated daily PBPStats checkpoints.
     # Rebuild the tracked master from them when the scheduled job missed it.
     master = states.get('master', {})
@@ -118,28 +132,23 @@ def daily(cache):
             'player_advanced_metrics.csv', 'league_season_averages.csv', 'player_on_off_volume.csv',
             'player_league_master.csv', 'run_manifest.json', 'request_log.json')])
     if 'game_logs' in failures:
-        states.setdefault('fantasy_rankings', {}).update(
-            status='skipped', reason='game logs unavailable')
+        skip('fantasy_rankings', 'game logs unavailable')
     else:
         run('fantasy_rankings', lambda: fantasy_rankings.refresh(LOG, season, fantasy_rankings.OUTPUT),
             [fantasy_rankings.OUTPUT])
     if 'master' not in failures:
         run('league_volume', lambda: refresh_league(season, cache), [RAW, STATUS])
         if 'game_logs' in failures:
-            states.setdefault('award_careers',{}).update(status='skipped',reason='game logs unavailable')
+            skip('award_careers', 'game logs unavailable')
         else:
             run('award_careers', lambda: current(cache), [CAREERS, DATA/'career_backfill/career_stints.csv.gz'])
     else:
         for key in ('award_careers', 'league_volume'):
-            states.setdefault(key, {}).update(status='skipped', reason='master failed')
+            skip(key, 'master failed')
     if not {'master','award_careers','game_logs'}.intersection(failures):
-        run('rim_events', lambda: subprocess.run(
-            [sys.executable, 'scripts/refresh_rim.py'], check=True),
-            [DATA/'rim/live-cdn.json',DATA/'rim/counts-live.json'])
         run('canonical_master', canonical.build, [canonical.OUTPUT,canonical.INDEX])
     else:
-        states.setdefault('rim_events', {}).update(status='skipped', reason='upstream unavailable')
-        states.setdefault('canonical_master', {}).update(status='skipped', reason='incomplete PBP inputs')
+        skip('canonical_master', 'incomplete PBP inputs')
     report.update(checked_at=stamp(), datasets=snapshot())
     if canonical.INDEX.exists():
         report['datasets']['canonical_master'] = json.loads(canonical.INDEX.read_text())

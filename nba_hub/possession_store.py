@@ -250,17 +250,23 @@ def sync(folder, year, recent):
             ).fetchall()
         finals = [r[0] for r in rows]
     path = folder / f"{year}.parquet"
-    existing = (
-        set(pq.read_table(path, columns=["game_id"])["game_id"].to_pylist())
-        if path.exists()
-        else set()
-    )
+    def regular_games():
+        if not path.exists():
+            return set()
+        table = pq.read_table(path, columns=["game_id"],
+                              filters=[("season_type", "=", "Regular Season")])
+        return set(table["game_id"].to_pylist())
+
+    existing = regular_games()
+    previous = folder / f"{year}.coverage.json"
+    prior = json.loads(previous.read_text()) if previous.exists() else {}
     if schedule_source != "NBA CDN":
-        previous = folder / f"{year}.coverage.json"
-        gaps = json.loads(previous.read_text())["missing"] if previous.exists() else []
+        gaps = prior.get("missing", [])
         finals = sorted((existing | set(gaps)) - set(finals)) + finals
     selected = sorted(
-        (set(finals) - existing) | (set(finals[-recent:]) if recent else set())
+        (set(finals) - existing)
+        | (set(prior.get("failed_refresh", [])) & set(finals))
+        | (set(finals[-recent:]) if recent else set())
     )
     if not finals or existing - set(finals):
         raise ValueError(
@@ -291,7 +297,7 @@ def sync(folder, year, recent):
     if not path.exists():
         raise RuntimeError("No verified games")
     verify(folder, [year])
-    accepted = set(pq.read_table(path, columns=["game_id"])["game_id"].to_pylist())
+    accepted = regular_games()
     missing = sorted(set(finals) - accepted)
     report = {
         "season": year,
@@ -304,7 +310,7 @@ def sync(folder, year, recent):
     }
     (folder / f"{year}.coverage.json").write_text(json.dumps(report, indent=2) + "\n")
     if missing or failed:
-        raise RuntimeError(f"Unprocessed NBA games: {failed}")
+        raise RuntimeError(f"Unprocessed NBA games: {sorted(set(missing) | set(failed))}")
 
 
 def main():
