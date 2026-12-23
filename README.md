@@ -62,7 +62,7 @@ Sources include [PBPStats](https://api.pbpstats.com/docs), [NBA Stats](https://w
 
 ## Player tracking
 
-[2026–27 snapshot](data/player_tracking/current_manifest.csv) collected 2026-12-13 from NBA.com totals. Drives and Passing include 492 players. Both shooting reports include 493 (also Cormac Ryan). Use each report’s own GP. The collection date does not imply a common game cutoff.
+[2026–27 snapshot](data/player_tracking/current_manifest.csv) collected 2026-12-22 from NBA.com totals. Each of the four reports includes 501 players. Use each report’s own GP. The collection date does not imply a common game cutoff.
 
 The [historical manifest](data/player_tracking/historical_manifest.csv) covers NBA.com player tracking totals for 2013–14 through 2025–26. Each CSV was extracted from the rendered Totals report with All rows selected. Player IDs come from player links. Minutes and percentages have display precision. Percentages are stored as fractions. Dashes are missing values, including some three-point counts. GP can vary by report. Metric totals in the manifest are drives, passes made, pull-up FGA and catch-and-shoot FGA respectively. The manual API collector may provide additional columns. Read `data/player_tracking/{Drives,Passing,CatchShoot,PullUpShot}/YYYY-YY_{RS,PO}.csv.gz` with lowercase source fields. Join on season, season_type and player_id. Team metadata does not define a stint. Check tracked GP before comparing with possession totals. Missing rows are unknown. These tables overlap and lack event IDs.
 
