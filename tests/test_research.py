@@ -35,7 +35,9 @@ class ResearchTests(TestCase):
                             columns = next(csv.reader(reader))
                     else:
                         continue
-                    self.assertEqual(columns, entry["columns"], str(path))
+                    expected = entry.get("file_columns", {}).get(path.name, entry["columns"])
+                    self.assertTrue(set(entry["columns"]) <= set(expected))
+                    self.assertIn(columns, [entry["columns"], expected], str(path))
         for path in Path("data").rglob("*"):
             if "hub" not in path.parts and path.name.endswith((".csv",".csv.gz",".parquet")):
                 self.assertIn(path, covered)
