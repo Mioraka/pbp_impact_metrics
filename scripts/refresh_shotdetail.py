@@ -131,9 +131,14 @@ def main():
             for _, part in dates.groupby(dates.dt.month):
                 fetched = fetch(season, phase, part)
                 block = fetched[fetched.GAME_ID.isin(needed)]
-                frames.append(block)
-                for gid in block.GAME_ID.unique():
-                    del needed[gid]
+                for gid, game in block.groupby('GAME_ID'):
+                    if len(game) == needed[gid]:
+                        frames.append(game)
+                        del needed[gid]
+                    else:
+                        print('ShotDetail count mismatch:', gid, len(game), needed[gid], flush=True)
+            if needed:
+                raise RuntimeError(f'Incomplete ShotDetail partitions: {sorted(needed)}')
         except RuntimeError as exc:
             if os.getenv('NBA_LIVE_FALLBACK') != '1':
                 raise
@@ -148,6 +153,12 @@ def main():
         metadata = ['_season', '_season_type', 'SOURCE']
         shots = shots[[c for c in shots if c not in metadata] + metadata]
         validate_events(shots, group)
+        expected = group.groupby(['game_id', 'player_id'])[['fga', 'fgm']].sum()
+        observed = shots.groupby(['GAME_ID', 'PLAYER_ID']).SHOT_MADE_FLAG.agg(['size', 'sum'])
+        observed.index.names = expected.index.names
+        observed.columns = expected.columns
+        if observed.sub(expected, fill_value=0).ne(0).any().any():
+            raise ValueError('ShotDetail player totals differ from game logs')
         rows.extend(summarize(shots, season, phase))
         path.parent.mkdir(parents=True, exist_ok=True)
         tmp = path.with_suffix('.tmp')
@@ -177,4 +188,5 @@ def publish(season,fresh):
 
 if __name__ == '__main__':
     main()
+
 
