@@ -188,3 +188,21 @@ game logs and known game IDs from the prior snapshot. This fallback cannot
 identify finals missing from both sources. Check game-log freshness. Pull
 requests exercise the committed snapshot offline. Scheduled and manual
 runs attempt the live refresh and surface provider failures.
+
+### December 23, 2026 recovery
+
+The verified regular-season snapshot contains 437 of 437 finals and 86,833 counted possessions. Run the current-season sync again for later finals. The coverage JSON tracks remaining gaps and the Parquet digest.
+
+The updater checks the SHA-256 of the sorted-key JSON action list before applying any game-specific corrections. A revised feed uses the normal parser. The original source file digest remains in the season metadata. These checks apply only to the listed 00226 games.
+
+| Game suffix | Reviewed correction |
+|---|---|
+| 00102 | Retry reversed shot and rebound order at the same clock. |
+| 00111, 00126 | Final boxes confirm four periods at 131–122 and 105–110. Correct the end marker only. |
+| 00142 | Sasser exited at 2:02 in Q3. Washington had already exited at 3:44. Substitution timing reconciles to player minutes. |
+| 00186, 00193 | The only unallocated 300 seconds belong to players 1641796 and 1631288 respectively. Restore the fifth OT starter. |
+| 00218 | Remove the duplicate block and rebound at 0:59.4 in Q3. The final box credits Brunson one block and Drummond four rebounds. |
+| 00299 | Put Claxton’s Q4 substitution before his rebound at the same clock. |
+| 00346, 00415 | Exclude bench coaches from inferred Q3 lineups while retaining technical fouls. |
+
+The parser still requires all periods, valid five-player lineups, reconciled scores and unique possession numbers. Use the raw NBA box scores and play-by-play to review new exceptions before adding any corrections.
