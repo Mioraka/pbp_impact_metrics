@@ -1,5 +1,6 @@
 """PBPStats shooting foul splits. Missing sparse counters mean zero."""
 from concurrent.futures import ThreadPoolExecutor
+import time
 import requests
 import pandas as pd
 from requests.adapters import HTTPAdapter
@@ -68,7 +69,7 @@ def splits(frame):
 
 
 def collect(season, phase, *, with_gp=False):
-    with ThreadPoolExecutor(max_workers=4) as pool:
+    with ThreadPoolExecutor(max_workers=2) as pool:
         players_request = pool.submit(fetch, season, phase, "Player")
         teams = totals(fetch(season, phase, "Team"), "team")
         try:
@@ -81,7 +82,24 @@ def collect(season, phase, *, with_gp=False):
                     raise ValueError(f"Invalid team split for {team}")
                 return batch
 
-            rows = [row for batch in pool.map(partition, teams.index) for row in batch]
+            batches = {}
+            pending = list(teams.index)
+            for delay in (0, 30, 90):
+                if delay:
+                    time.sleep(delay)
+                tasks = {team: pool.submit(partition, team) for team in pending}
+                pending = []
+                for team, task in tasks.items():
+                    try:
+                        batches[team] = task.result()
+                    except requests.RequestException as error:
+                        print("PBPStats split unavailable", team, error, flush=True)
+                        pending.append(team)
+                if not pending:
+                    break
+            if pending:
+                raise RuntimeError(f"Incomplete PBPStats team splits: {pending}")
+            rows = [row for team in teams.index for row in batches[team]]
     players = totals(rows, "player", with_gp)
     difference = teams.sum() - players[teams.columns].sum()
     if difference.drop(["fg2a", "fg3a"]).ne(0).any():
