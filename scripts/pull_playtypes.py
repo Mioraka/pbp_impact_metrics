@@ -155,15 +155,51 @@ def refresh(path, today, rebuild=False, verify=False):
         phases = [RS] + ([PO] if 4 <= today.month <= 9 else [])
         active = {(current, phase, play) for phase in phases for play in PLAYS}
         keys = sorted(active | (required if rebuild else required.difference(groups)))
+        # Resume only within the same Toronto day and archive directory.
+        checkpoint = path.parent / ".cache" / f"{path.name}-{today.isoformat()}"
+        def resume(key):
+            file = checkpoint / ("-".join(map(str, key)) + ".json")
+            if file.exists() and not rebuild:
+                try:
+                    rows = json.loads(file.read_text())
+                    validate(key, rows)
+                    if rows and all(set(row) == set(COLUMNS) for row in rows):
+                        return rows
+                except (ValueError, TypeError, KeyError, OSError):
+                    pass
+            rows = fetch(key)
+            if rows:
+                checkpoint.mkdir(parents=True, exist_ok=True)
+                tmp = file.with_suffix(".tmp")
+                tmp.write_text(json.dumps(rows))
+                tmp.replace(file)
+            return rows
+
+        failures = []
         with ThreadPoolExecutor(max_workers=3) as pool:
-            for key, rows in zip(keys, pool.map(fetch, keys)):
+            tasks = {key: pool.submit(resume, key) for key in keys}
+            for key, task in tasks.items():
+                try:
+                    rows = task.result()
+                except RuntimeError:
+                    failures.append(key)
+                    continue
                 if rows:
                     groups[key] = rows
                 elif key in required or key in mature or key in groups:
                     raise ValueError(f"Unexpected empty response for {key}")
+        if failures:
+            print("Retrying failed partitions serially", failures, flush=True)
+            for key in failures:
+                rows = resume(key)
+                if not rows:
+                    raise ValueError(f"Empty retry for {key}")
+                groups[key] = rows
         if not groups:
             raise ValueError("No data returned")
         publish(groups, path)
+        for file in checkpoint.glob("*.json"):
+            file.unlink(missing_ok=True)
     print(f"{len(groups)} partitions, {sum(counts(groups).values())} rows")
 
 
