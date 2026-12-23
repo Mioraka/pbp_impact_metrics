@@ -47,7 +47,17 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Identify Toronto checkpoint date
+        id: day
+        run: echo "date=$(TZ=America/Toronto date +%F)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache/restore@v4
+        with:
+          path: data/.cache/nba_player_playtypes.csv.gz-*
+          key: synergy-v1-${{ steps.day.outputs.date }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            synergy-v1-${{ steps.day.outputs.date }}-
       - name: Fetch and validate NBA data
+        id: fetch
         env:
           REBUILD: ${{ inputs.rebuild }}
         run: |
@@ -56,6 +66,11 @@ jobs:
           else
             python scripts/pull_playtypes.py
           fi
+      - uses: actions/cache/save@v4
+        if: failure() && steps.fetch.outcome == 'failure'
+        with:
+          path: data/.cache/nba_player_playtypes.csv.gz-*
+          key: synergy-v1-${{ steps.day.outputs.date }}-${{ github.run_id }}-${{ github.run_attempt }}
       - uses: actions/upload-artifact@v4
         with:
           name: nba-player-playtypes
