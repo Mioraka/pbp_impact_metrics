@@ -8,6 +8,9 @@ on:
       - '.github/workflows/current-possessions.yml'
       - 'nba_hub/possession_store.py'
       - 'scripts/possessions/update.py'
+      - 'scripts/possessions/recovery.py'
+      - 'scripts/possessions/live_reviews.json'
+      - 'tests/test_possessions.py'
 permissions:
   contents: read
 concurrency:

@@ -275,6 +275,7 @@ def sync(folder, year, recent):
     failed = []
     cache = folder / "cdn"
     cache.mkdir(parents=True, exist_ok=True)
+    inputs = {}
     for gid in selected:
         try:
             data = get(f"liveData/playbyplay/playbyplay_{gid}.json")
@@ -282,18 +283,30 @@ def sync(folder, year, recent):
                 raise ValueError("Game ID mismatch")
             source = cache / f"playbyplay_{gid}.json"
             source.write_text(json.dumps(data))
-            subprocess.run(
-                [sys.executable, SCRIPTS / "update.py", folder, source], check=True
-            )
+            inputs[source] = gid
         except (
             OSError,
             KeyError,
             ValueError,
             requests.RequestException,
-            subprocess.CalledProcessError,
+            TypeError,
         ) as error:
             print(gid, error, file=sys.stderr)
             failed.append(gid)
+    if inputs:
+        # Keep memory bounded on a season rebuild. A bad game cannot discard
+        # its peers, and a writer failure aborts before a new coverage report.
+        paths = list(inputs)
+        with TemporaryDirectory() as tmp:
+            rejected = Path(tmp) / "rejected.json"
+            for start in range(0, len(paths), 32):
+                batch = paths[start:start + 32]
+                rejected.unlink(missing_ok=True)
+                subprocess.run(
+                    [sys.executable, SCRIPTS / "update.py", folder, *batch,
+                     "--failures", rejected], check=True
+                )
+                failed.extend(inputs[cache / name] for name in json.loads(rejected.read_text()))
     if not path.exists():
         raise RuntimeError("No verified games")
     verify(folder, [year])
