@@ -45,11 +45,15 @@ jobs:
         if: steps.clock.outputs.run == 'true'
         with:
           python-version: '3.12'
-      - name: Install dependencies and validate
+      - name: Install dependencies
         if: steps.clock.outputs.run == 'true'
         run: |
           python -m pip install -r requirements-analysis.txt
-          python -m unittest discover -s tests -v
+      - name: Validate full repository before publication
+        id: validation
+        if: steps.clock.outputs.run == 'true'
+        continue-on-error: true
+        run: python -m unittest discover -s tests -v
       - name: Load recovery inputs
         if: github.event_name == 'push'
         uses: actions/checkout@v4
@@ -84,8 +88,13 @@ jobs:
         with:
           path: .cache/daily
           key: feeds-v2-${{ steps.checkpoint.outputs.day }}-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Require successful validation
+        if: always() && !cancelled() && steps.clock.outputs.run == 'true' && steps.validation.outcome != 'success'
+        run: |
+          echo "::error::Full validation failed. Publication blocked. Checkpoints retained for recovery."
+          exit 1
       - name: Publish validated outputs and freshness report
-        if: always() && !cancelled() && steps.clock.outputs.run == 'true'
+        if: always() && !cancelled() && steps.clock.outputs.run == 'true' && steps.validation.outcome == 'success'
         run: |
           git diff --cached --quiet -- data/freshness.json && exit 1
           git config user.name 'github-actions[bot]'
@@ -94,7 +103,7 @@ jobs:
           git pull --rebase origin main
           git push origin HEAD:main
       - uses: actions/upload-artifact@v4
-        if: always() && steps.clock.outputs.run == 'true'
+        if: always() && steps.clock.outputs.run == 'true' && steps.validation.outcome == 'success'
         with:
           name: daily-player-league-master
           path: |
