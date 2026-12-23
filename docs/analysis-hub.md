@@ -94,11 +94,12 @@ years and the optional from_year for a missing-only range. Leave from_year blank
 to refresh a single year. Daily at 13:35 UTC the hub selects the active starting
 year (October rollover) and switches to playoffs once playoff logs exist.
 A separate scheduled step attempts missing completed playoff seasons for up to
-12 minutes after the active refresh. Validated files survive partial failures
+12 minutes even if the active refresh fails. Validated files survive partial failures
 and are skipped next time. Only main runs publish validated files. Raw team and league tables remain artifacts.
 
-Player and team summaries run concurrently. A capped player response triggers
-per-team retrieval with four workers and retry handling. Team/player FTA,
+Team totals are fetched first. After transport retries are exhausted the
+collector waits 30 seconds before a final team request. A capped or failed
+player request triggers per-team retrieval with two workers. Team/player FTA,
 shooting fouls and and-ones must reconcile. Team-only heaves can affect FGA.
 Compare GP and attempts against logs before joining tracking or possessions.
 Preserve negative other_fta for audit and flag those rows in analysis.

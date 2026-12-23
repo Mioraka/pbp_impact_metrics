@@ -82,7 +82,6 @@ def build(args):
         raise ValueError(raw[raw.duplicated(['player_key','SEASON_YEAR'],False)][['PLAYER_NAME','SEASON_YEAR','AGE','TEAM','player_key']].to_string(index=False))
     raw['_row']=np.arange(len(raw))
     byname={n:g for n,g in raw.groupby('_name')}
-    match_audit=[]
     byyear={(n,int(y)):g for (n,y),g in raw.groupby(['_name','SEASON_YEAR'])}
     def match(n,year,teams=None,kind=''):
         g=byname.get(n)

@@ -287,3 +287,7 @@ the stored inputs. The initial fill-only import preserved 19 partial playoff
 recovery pairs. A full rebuild recalculates these from all known outcomes.
 Check `rate_coverage` in [canonical_master.json](data/canonical_master.json)
 for non-null stint counts. These counts do not measure game completeness.
+
+## Player tracking fields
+
+Tracking totals use player, season and phase. Historical report exports use the catalog's `columns` list. API partitions use `api_columns`, including team_id, ft_ast in Passing and wins and losses in CatchShoot. Read columns by name. Missing source fields remain unknown. The team ID does not change the player-season grain.

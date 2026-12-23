@@ -120,8 +120,10 @@ or later (002 regular season, 004 playoffs). A game must have complete period
 markers, reconciled scoring and valid possessions in every period. Failed games
 are rejected and require review. Successful reruns replace the entire game by ID.
 Use a single writer per directory. Sync uses the NBA regular-season calendar,
-requests missing finals and revisits the latest N. It caches the JSON locally
-and reports failed games. Use update for playoff games and older corrections.
+requests missing finals, retries failed corrections and revisits the latest N.
+It caches the JSON locally and parses up to 32 games per process. Each batch
+writes the season once. A rejected game stays in the retry list while valid
+games are saved. The local update command remains all-or-nothing. Use update for playoff games and older corrections.
 The current-possessions workflow runs daily at 13:35 UTC from main.
 It uses the existing NBA CDN schedule and play-by-play adapter. Missing finals
 are retried daily alongside the latest three games. It commits the verified
@@ -132,6 +134,24 @@ the report is written, no new snapshot is published. Use the existing saved
 master for gaps only after validating schema, keys and overlap. Never replace
 the pinned historical pair with a later extended master. The historical recovery estimator never runs
 automatically on current games. Report partial season coverage.
+
+### Reviewed live feeds
+
+[The review register](../scripts/possessions/live_reviews.json) records each
+game, affected period, correction, rationale and SHA-256 fingerprints of the
+canonical JSON game objects. The [adapter](../scripts/possessions/recovery.py)
+runs only for an exact game revision. Changed feeds go through the normal
+parser. The adapter marks the affected period as `same_game_lineup`, which
+includes reviewed event-order and marker repairs with complete lineups.
+Raw feeds remain unchanged. The season metadata hashes the original file bytes.
+
+To audit, place the reviewed `playbyplay_<game_id>.json` and
+`boxscore_<game_id>.json` files in one folder, then run
+`python scripts/possessions/audit_live.py FOLDER`. The offline replay checks
+both input fingerprints, final scores, lineup membership, player minutes
+(within one second), points, field goal and free throw makes and attempts,
+and offensive and defensive rebounds. Review new source revisions separately.
+Never substitute an estimated possession or unverified player for a failed period.
 
 ## Storage and explicit GitHub transfer
 

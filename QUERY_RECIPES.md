@@ -148,3 +148,7 @@ recalculate from a local snapshot with a separate output path, run:
 ```bash
 python scripts/fantasy_rankings.py --season 2026-27 --out /tmp/fantasy-rankings.csv
 ```
+
+## Combine tracking partitions
+
+Select the report in [the catalog](DATA_CATALOG.json). Read each compressed CSV separately and check its header against `columns` (report export) or `api_columns` (API). Select shared fields by name before concatenating, or retain the union and leave unavailable values null. Check uniqueness on season, season_type and player_id. Join reports on those keys and keep separate GP columns.

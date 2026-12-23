@@ -72,7 +72,7 @@ jobs:
             python -m nba_hub.shooting_fta "${args[@]}"
           fi
       - name: Resume missing completed playoff years separately
-        if: matrix.source == 'pbp' && github.event_name == 'schedule'
+        if: always() && !cancelled() && matrix.source == 'pbp' && github.event_name == 'schedule'
         timeout-minutes: 12
         env:
           PYTHONUNBUFFERED: '1'

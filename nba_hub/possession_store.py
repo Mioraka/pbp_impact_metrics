@@ -250,17 +250,23 @@ def sync(folder, year, recent):
             ).fetchall()
         finals = [r[0] for r in rows]
     path = folder / f"{year}.parquet"
-    existing = (
-        set(pq.read_table(path, columns=["game_id"])["game_id"].to_pylist())
-        if path.exists()
-        else set()
-    )
+    def regular_games():
+        if not path.exists():
+            return set()
+        table = pq.read_table(path, columns=["game_id"],
+                              filters=[("season_type", "=", "Regular Season")])
+        return set(table["game_id"].to_pylist())
+
+    existing = regular_games()
+    previous = folder / f"{year}.coverage.json"
+    prior = json.loads(previous.read_text()) if previous.exists() else {}
     if schedule_source != "NBA CDN":
-        previous = folder / f"{year}.coverage.json"
-        gaps = json.loads(previous.read_text())["missing"] if previous.exists() else []
+        gaps = prior.get("missing", [])
         finals = sorted((existing | set(gaps)) - set(finals)) + finals
     selected = sorted(
-        (set(finals) - existing) | (set(finals[-recent:]) if recent else set())
+        (set(finals) - existing)
+        | (set(prior.get("failed_refresh", [])) & set(finals))
+        | (set(finals[-recent:]) if recent else set())
     )
     if not finals or existing - set(finals):
         raise ValueError(
@@ -269,6 +275,7 @@ def sync(folder, year, recent):
     failed = []
     cache = folder / "cdn"
     cache.mkdir(parents=True, exist_ok=True)
+    inputs = {}
     for gid in selected:
         try:
             data = get(f"liveData/playbyplay/playbyplay_{gid}.json")
@@ -276,22 +283,34 @@ def sync(folder, year, recent):
                 raise ValueError("Game ID mismatch")
             source = cache / f"playbyplay_{gid}.json"
             source.write_text(json.dumps(data))
-            subprocess.run(
-                [sys.executable, SCRIPTS / "update.py", folder, source], check=True
-            )
+            inputs[source] = gid
         except (
             OSError,
             KeyError,
             ValueError,
             requests.RequestException,
-            subprocess.CalledProcessError,
+            TypeError,
         ) as error:
             print(gid, error, file=sys.stderr)
             failed.append(gid)
+    if inputs:
+        # Keep memory bounded on a season rebuild. A bad game cannot discard
+        # its peers, and a writer failure aborts before a new coverage report.
+        paths = list(inputs)
+        with TemporaryDirectory() as tmp:
+            rejected = Path(tmp) / "rejected.json"
+            for start in range(0, len(paths), 32):
+                batch = paths[start:start + 32]
+                rejected.unlink(missing_ok=True)
+                subprocess.run(
+                    [sys.executable, SCRIPTS / "update.py", folder, *batch,
+                     "--failures", rejected], check=True
+                )
+                failed.extend(inputs[cache / name] for name in json.loads(rejected.read_text()))
     if not path.exists():
         raise RuntimeError("No verified games")
     verify(folder, [year])
-    accepted = set(pq.read_table(path, columns=["game_id"])["game_id"].to_pylist())
+    accepted = regular_games()
     missing = sorted(set(finals) - accepted)
     report = {
         "season": year,
@@ -304,7 +323,7 @@ def sync(folder, year, recent):
     }
     (folder / f"{year}.coverage.json").write_text(json.dumps(report, indent=2) + "\n")
     if missing or failed:
-        raise RuntimeError(f"Unprocessed NBA games: {failed}")
+        raise RuntimeError(f"Unprocessed NBA games: {sorted(set(missing) | set(failed))}")
 
 
 def main():

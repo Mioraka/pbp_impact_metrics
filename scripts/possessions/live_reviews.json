@@ -1,0 +1,110 @@
+{
+  "0022600102": {
+    "period": 1,
+    "drop": [
+      58
+    ],
+    "reason": "Duplicate Dunn rebound before shot 57. Retain rebound 65.",
+    "game_sha256": "dd2751621f86f26e2e6f5cc17ad3068cac0f7b7fed7c931a69c149f6b0a30339",
+    "box_sha256": "fcf2eba0317225391dec668f5af00551e4a12bd90a66c1318bb2f3a2df11cbbe"
+  },
+  "0022600111": {
+    "period": 4,
+    "edits": {
+      "754": {
+        "period": 4
+      }
+    },
+    "reason": "Game-end marker alone in period 5 after a non-tied fourth quarter.",
+    "game_sha256": "0b1ecce8ff6111200f992a2c4193e15194dc0329e030df36b2522f24d78d30ea",
+    "box_sha256": "0d55ab295d1e8dc0f7a2f1fe54c36d8f8231ab4a6ef0a82ad29d05eda046ca8b"
+  },
+  "0022600126": {
+    "period": 4,
+    "confirm_final": true,
+    "reason": "Q4 ended at zero. Final box score confirms game ended 105–110.",
+    "game_sha256": "53a5ceb00ba4a9ed4634816f5474a1c2966d05b2a0a8a4707ff4a4e6a1e1e203",
+    "box_sha256": "bc57550fd1b74409d683e75e9478f9cb2682c0dfc66774ee3e55c021df2f2a7b"
+  },
+  "0022600142": {
+    "period": 3,
+    "edits": {
+      "519": {
+        "personId": 1631204,
+        "description": "SUB out: M. Sasser"
+      }
+    },
+    "reason": "Washington was already out at 3:44. Sasser entered then and his minutes confirm the exit at 2:02.",
+    "game_sha256": "0ea11a42a7b6cc05b326569d775400c0d14f4541e2a6b657032010ab35ad6906",
+    "box_sha256": "c2e31e230282e32c2c9b590dd0fa435b04b108290cf54ca6d6b82cdc188cbc99"
+  },
+  "0022600186": {
+    "period": 5,
+    "starter": [
+      1610612748,
+      1641796
+    ],
+    "reason": "Larsson closed regulation. Box minutes require the full overtime period.",
+    "game_sha256": "55d0bb5a2baf21bf6f3beca8f50478cac7979b65a94cddd1241477dca7e90677",
+    "box_sha256": "d7177c8f11ca10156f5c076ad7ac905bb558cfa9c68f8fb3259eb64f4be9d445"
+  },
+  "0022600193": {
+    "period": 5,
+    "starter": [
+      1610612753,
+      1631288
+    ],
+    "reason": "Cain closed regulation. Box minutes require the full overtime period.",
+    "game_sha256": "b6e9355c8c25074f12a6251bfb49227304c175fedfb5e57bab6ccb972c0f01cb",
+    "box_sha256": "ed2b97edb3d8779e5b8ba4d637eb72e9cc6663181b895d8f1cbe030a19b3ae3a"
+  },
+  "0022600218": {
+    "period": 3,
+    "drop": [
+      492,
+      493
+    ],
+    "reason": "Orphan block and rebound for absent shot 491. Retain complete sequence 507–509 at the same clock.",
+    "game_sha256": "462bed1613c1807bb588a59900e5a4e8e9339920b1b9ebcf789f2f54c8c70d08",
+    "box_sha256": "48b485fecbfbd9141197c58ed9d3d9bfc0eb91cab9a7ba06b86bb9e2e332740c"
+  },
+  "0022600299": {
+    "period": 4,
+    "move_before": [
+      608,
+      607,
+      603
+    ],
+    "reason": "Claxton replaced Smith during the timeout before the free throw he rebounded at 6:15.",
+    "game_sha256": "e0059ece244aeffcb743e13e1feb548fe843c7d11749ecdad1cb3d769fc759aa",
+    "box_sha256": "2a336acd7dd83cb3beb79112c88e5883dc1e9a89cd2d29d66570a4babffce756"
+  },
+  "0022600346": {
+    "period": 3,
+    "edits": {
+      "370": {
+        "personId": 0
+      },
+      "371": {
+        "personId": 0
+      }
+    },
+    "reason": "Coach Mermuys technical. Keep events without assigning a player slot.",
+    "game_sha256": "72982faac01df28989b210681ef90d3f068bec1f8605bb8ef0195c680b97a6f2",
+    "box_sha256": "6ec7024db294831f0e85a2ea964628a12a1cd17867b4cc2c4b00b11fd1b061b7"
+  },
+  "0022600415": {
+    "period": 3,
+    "edits": {
+      "423": {
+        "personId": 0
+      },
+      "424": {
+        "personId": 0
+      }
+    },
+    "reason": "Coach Finch technical. Keep events without assigning a player slot.",
+    "game_sha256": "805a236b285902016b4b693de0e58b72c732ba1b0a57679a36495a2447b15f56",
+    "box_sha256": "8e69222e340e2be095be948c35057bfbb7786424ac9cf33c7707a4748fdaf7df"
+  }
+}

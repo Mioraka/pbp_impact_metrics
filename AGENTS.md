@@ -1,5 +1,28 @@
 # NBA research in PBP Impact Stats
 
+## Start here
+
+For research, use the [source map](#choose-the-smallest-sufficient-source) and [validation rules](#access-and-validation). The First Team screens below apply to high-pressure reports. For code changes, follow the affected row and run tests from the repository root.
+
+| Area | Implementation | Focused unittest modules under tests |
+| --- | --- | --- |
+| Daily refresh and recovery | [Orchestration](scripts/daily_data.py), [staged inputs](scripts/staged_feeds.py) | test_daily_refresh, test_daily_coverage, test_feed_recovery |
+| On/off and award careers | [Tracked](scripts/refresh_current_season.py), [career](scripts/coverage_refresh.py), [combined](scripts/canonical_master.py) | test_advanced_master, test_daily_coverage, test_research |
+| NBA logs and shots | [Logs](scripts/pull_player_game_logs.py), [CDN](scripts/live_fallback.py), [shots](scripts/refresh_shotdetail.py) | test_live_fallback, test_shot_events, test_rim_rates |
+| Play types and tracking | [Synergy](scripts/pull_playtypes.py), [tracking](scripts/pull_tracking.py) | test_playtypes, test_tracking |
+| Derived tables and shooting FTA | [Hub](nba_hub/build.py), [splits](nba_hub/pbp.py), [partitions](nba_hub/shooting_fta.py) | test_hub, test_archive |
+| Possessions and pressure | [Store](nba_hub/possession_store.py), [current parser](scripts/possessions/update.py), [engine](nba_hub/pressure.py) | test_possessions, test_pressure, test_pressure_scatter |
+| Charts and portraits | [Rendering](nba_hub/pressure_scatter.py), [loader](nba_hub/portraits.py) | test_pressure_scatter, test_portraits |
+
+Use [local setup and full checks](README.md#start-locally). For example, run `python -m unittest tests.test_playtypes -v` for the collector alone. Snapshot tests require tracked data. Report missing inputs separately from test failures. The [workflow map](README.md#workflows) identifies scheduled and manual jobs. Check the workflow YAML before changing triggers.
+
+### Diagnose incomplete updates
+
+- Read the failing step and per-dataset status in `data/freshness.json`. A recent check time can accompany stale data. Compare last success with the latest game in each affected partition.
+- Game logs feed shots, rim events, fantasy rankings and award careers. The tracked master feeds league volume and award careers. The canonical build needs successful logs, tracked master and award careers. Preserve successful independent outputs.
+- For current possessions inspect `data/hub/possessions/YYYY.coverage.json`. Missing finals and failed corrections can overlap. A failed correction can leave an older verified game in place. Verify the Parquet and disclose gaps before reporting rankings.
+- Keep experiments in temporary outputs. The daily runner stages files and restores failed paths in its checkout. Use a clean worktree for ingestion.
+
 ## Research source priority
 
 Use tracked repository data and verified repository releases first. For gaps,
@@ -10,7 +33,7 @@ Do not search the web, download external archives or launch ad hoc provider
 requests to fill research gaps. The sole research exception is a missing
 player headshot needed for a particular chart. Check local portraits first
 and record the image source. Existing scheduled ingestion is separate from
-analysis. Use the default First Team rules unless a different sample is requested.
+analysis.
 
 ## High-pressure scoring, clutch and late-game player comparisons
 
@@ -72,7 +95,7 @@ Use Python 3.12 with requirements-analysis.txt. No build is required for tracked
 | Clutch, margins, lineups | possessions | Use the reviewed master. Report counted possessions, games and estimates. |
 | Raw events, matchups, coordinates | archive_* | Read docs/historical-archive.md and nba_hub/archive_catalog.json before extraction. |
 
-For high-pressure scoring, read [the possession pipeline](docs/possessions.md) first. It gives exact saved filenames, hashes, offline reconstruction and checked season retrieval.
+For reconstruction, hashes and season retrieval, see [the possession pipeline](docs/possessions.md).
 
 ## Access and validation
 

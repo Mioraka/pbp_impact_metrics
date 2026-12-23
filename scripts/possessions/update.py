@@ -1,5 +1,6 @@
 """Accept local finalized NBA CDN games after the frozen 1996–2025 seasons."""
 
+import argparse
 import hashlib
 import json
 import os
@@ -49,9 +50,15 @@ def parse(game, build_game):
     return year, gid, rows
 
 
-def main(folder, paths):
+def main(folder, paths, failures=None):
     os.environ.update(PBP_INPUT=str(folder), PBP_WORK=str(folder))
     from build import SCHEMA, build_game
+    from recovery import parse_reviewed
+    # pbpstats 1.3.11 LiveRebound looks up a module exception on the class.
+    # Keep unresolved shot links fatal and expose the actual ordering error.
+    from pbpstats.resources.enhanced_pbp.rebound import Rebound, EventOrderError
+    if not hasattr(Rebound, "EventOrderError"):
+        Rebound.EventOrderError = EventOrderError
 
     schema = pa.schema(
         [f for f in SCHEMA if f.name not in ("season", "phase")]
@@ -64,12 +71,23 @@ def main(folder, paths):
     games = {}
     years = set()
     for path in paths:
-        data = path.read_bytes()
-        year, gid, rows = parse(json.loads(data)["game"], build_game)
+        try:
+            data = path.read_bytes()
+            year, gid, rows = parse_reviewed(json.loads(data)["game"], parse, build_game)
+            if failures is not None and path.name != f"playbyplay_{gid}.json":
+                raise ValueError(f"Unexpected game {gid}")
+        except (OSError, ValueError, KeyError, TypeError, IndexError) as error:
+            if failures is None:
+                raise
+            print(path.name, error, file=sys.stderr)
+            failures.append(path.name)
+            continue
         if gid in games:
             raise ValueError(f"Repeated game {gid}")
         years.add(year)
         games[gid] = hashlib.sha256(data).hexdigest(), rows
+    if not games and failures:
+        return
     if len(years) != 1:
         raise ValueError("Update one season at a time")
     target = folder / f"{year}.parquet"
@@ -107,5 +125,13 @@ def main(folder, paths):
 
 
 if __name__ == "__main__":
-    main(Path(sys.argv[1]), [Path(p) for p in sys.argv[2:]])
+    parser = argparse.ArgumentParser()
+    parser.add_argument("folder", type=Path)
+    parser.add_argument("games", type=Path, nargs="+")
+    parser.add_argument("--failures", type=Path, help="Sync only: report rejected inputs and keep valid games")
+    args = parser.parse_args()
+    failed = [] if args.failures else None
+    main(args.folder, args.games, failed)
+    if args.failures:
+        args.failures.write_text(json.dumps(failed))
 

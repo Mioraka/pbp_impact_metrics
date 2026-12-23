@@ -56,6 +56,25 @@ def game():
 
 
 class TestSnapshot(TestCase):
+    def test_revision_guard(self):
+        from scripts.possessions.recovery import REVIEWS, fingerprint, parse_reviewed
+        from unittest.mock import Mock
+
+        source = game()["game"]
+        source["gameId"] = "0022600111"
+        source["actions"][-1].update(period=5, actionNumber=754)
+        parse = Mock(return_value=(2026, source["gameId"], [{"period": 4}, {"period": 3}]))
+        review = dict(REVIEWS[source["gameId"]], game_sha256=fingerprint(source))
+        with patch.dict(REVIEWS, {source["gameId"]: review}):
+            _, _, rows = parse_reviewed(source, parse, None)
+            self.assertEqual(rows[0]["recovery_method"], "same_game_lineup")
+            self.assertNotIn("recovery_method", rows[1])
+            self.assertEqual(parse.call_args.args[0]["actions"][-1]["period"], 4)
+            self.assertEqual(source["actions"][-1]["period"], 5)
+            source["actions"][-1]["period"] = 6
+            parse_reviewed(source, parse, None)
+            self.assertIs(parse.call_args.args[0], source)
+
     def test_reference(self):
         ref = json.loads(Path("scripts/possessions/reviewed.json").read_text())
         self.assertEqual(list(map(int, ref)), list(range(1996, 2026)))
@@ -119,6 +138,13 @@ class TestStore(TestCase):
                 get.assert_not_called()
                 sync(folder, 2026, 1)
                 get.assert_called_once()
+                report = folder / "2026.coverage.json"
+                prior = json.loads(report.read_text())
+                prior["failed_refresh"] = ["0022600001"]
+                report.write_text(json.dumps(prior))
+                sync(folder, 2026, 0)
+                self.assertEqual(get.call_count, 2)
+                self.assertEqual(json.loads(report.read_text())["failed_refresh"], [])
             self.assertEqual(coverage(path), first)
             before = digest(path)
             for bad in [data["game"]["actions"][:-1], data["game"]["actions"]]:
@@ -130,6 +156,33 @@ class TestStore(TestCase):
                     subprocess.run(cmd, capture_output=True, check=False).returncode, 0
                 )
                 self.assertEqual(digest(path), before)
+
+    def test_partial_batch(self):
+        import pandas as pd
+        from nba_hub.possession_store import sync
+
+        ids = ["0022600001", "0022600002", "0022600003"]
+        calendar = pd.DataFrame(dict(game_id=ids, date=["2026-11-01"] * 3, status=3))
+
+        def feed(path):
+            data = game()
+            gid = path[-15:-5]
+            data["game"]["gameId"] = gid
+            if gid == ids[1]:
+                data["game"]["actions"].pop()
+            return data
+
+        with TemporaryDirectory() as tmp, patch("nba_hub.cdn.calendar", return_value=calendar), \
+                patch("nba_hub.cdn.get", side_effect=feed), \
+                patch("nba_hub.possession_store.subprocess.run", wraps=subprocess.run) as run:
+            folder = Path(tmp)
+            with self.assertRaisesRegex(RuntimeError, ids[1]):
+                sync(folder, 2026, 0)
+            run.assert_called_once()
+            report = json.loads((folder / "2026.coverage.json").read_text())
+            self.assertEqual(report["missing"], [ids[1]])
+            self.assertEqual(report["failed_refresh"], [ids[1]])
+            self.assertEqual(report["verified"], 2)
 
     def test_bad_manifest(self):
         from nba_hub.possession_store import fetch

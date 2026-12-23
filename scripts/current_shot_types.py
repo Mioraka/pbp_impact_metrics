@@ -5,7 +5,7 @@ from tempfile import TemporaryDirectory
 from zoneinfo import ZoneInfo
 from urllib.error import HTTPError
 import pandas as pd
-from espn_shot_mix import classify, read_season, read_supplement, columns
+from espn_shot_mix import classify, read_season, read_supplement
 from sync_espn_pbp import get_season, write_tail
 
 

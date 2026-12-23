@@ -45,6 +45,10 @@ class ShotEvents(unittest.TestCase):
                 log = root/'nba_player_game_logs.parquet'
                 logs['player_id'] = 3
                 logs['fgm'] = 1
+                for wrong in (df.assign(PLAYER_ID=4), df.assign(SHOT_MADE_FLAG=0)):
+                    with self.assertRaisesRegex(ValueError, 'player totals'):
+                        mod.validate_events(wrong, logs)
+                mod.validate_events(df, logs)
                 logs.to_parquet(log)
                 logs.to_parquet(root/'games.parquet')
                 df.to_parquet(root/'shots.parquet')

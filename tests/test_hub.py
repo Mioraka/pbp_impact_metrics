@@ -59,6 +59,15 @@ class HubTests(TestCase):
         fetch.side_effect = lambda s, p, kind: [row if kind == "Team" else dict(row, FG3A=3)]
         self.assertEqual(pbp.collect("2025-26","Regular Season")["league"].iloc[0].fg3a_team_minus_player, 1)
 
+    @patch("nba_hub.pbp.time.sleep")
+    @patch("nba_hub.pbp.fetch")
+    def test_team_gateway_retry(self, fetch, sleep):
+        row = dict(EntityId=4, FTA=3, FG2A=0, FG3A=1)
+        fetch.side_effect = [pbp.requests.exceptions.RetryError(), [row], [row]]
+        pbp.collect("2026-27", "Regular Season")
+        self.assertEqual([call.args[2] for call in fetch.call_args_list], ["Team", "Team", "Player"])
+        sleep.assert_called_once_with(30)
+
     def test_seed_and_live_schema(self):
         from nba_hub import shooting_fta as ft
         for year in [2000, 2025, 2026]:
