@@ -19,6 +19,12 @@ def parse(game, build_game):
     year = 2000 + int(gid[3:5])
     phase = "rg" if gid.startswith("002") else "po"
     actions = sorted(game["actions"], key=lambda a: (a["period"], a["orderNumber"]))
+    # Corrections can be appended after the final marker. Only accept
+    # non-scoring administrative records with the identical final score.
+    while (len(actions) > 1 and actions[-1]["actionType"] in {"replay", "timeout", "substitution"}
+           and all(actions[-1].get(k) == actions[-2].get(k)
+                   for k in ("period", "scoreHome", "scoreAway"))):
+        actions.pop()
     if not actions or (actions[-1]["actionType"], actions[-1].get("subType")) != (
         "game",
         "end",
@@ -28,6 +34,9 @@ def parse(game, build_game):
     expected = set(range(1, last["period"] + 1))
     if last["period"] < 4 or int(last["scoreHome"]) == int(last["scoreAway"]):
         raise ValueError(f"Invalid result {gid}")
+    # Collapse exact duplicate period markers only.
+    actions = [a for i, a in enumerate(actions)
+               if not i or a["actionType"] != "period" or a != actions[i-1]]
     for marker in ["start", "end"]:
         periods = [
             a["period"]
@@ -40,6 +49,22 @@ def parse(game, build_game):
     # pbpstats uses zero for events without an individual actor.
     actions = [dict(a, personId=a.get("personId") or 0) for a in actions]
     rows, audit = build_game(actions, False, year, phase, gid)
+    if any("EventOrderError" in str(r["error"]) for r in audit):
+        # Try the feed's original sequence within the same clock tick.
+        from itertools import groupby
+        affected = {r["period"] for r in audit if "EventOrderError" in str(r["error"])}
+        alternate = []
+        for _, tick in groupby(actions, lambda a: (a["period"], a.get("clock"))):
+            batch = list(tick)
+            if (batch[0]["period"] in affected and batch[0].get("clock")
+                    and any(a["actionType"] == "rebound" for a in batch)
+                    and all(isinstance(a.get("actionNumber"), int) for a in batch)
+                    and all(a["actionType"] not in {"game", "period"} for a in batch)):
+                order = [a["orderNumber"] for a in batch]
+                batch = [dict(a, orderNumber=n) for a, n in
+                         zip(sorted(batch, key=lambda a: a["actionNumber"]), order)]
+            alternate.extend(batch)
+        rows, audit = build_game(alternate, False, year, phase, gid)
     if {r["period"] for r in audit} != expected or any(
         r["error"] or not r["counted_possessions"] for r in audit
     ):
