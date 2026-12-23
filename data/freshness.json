@@ -1,10 +1,10 @@
 {
   "refresh": {
     "game_logs": {
-      "attempted_at": "2026-12-22T18:44:38.433828+00:00",
+      "attempted_at": "2026-12-23T21:07:34.730131+00:00",
       "status": "success",
-      "run": "51139570021-1",
-      "last_success": "2026-12-22T18:48:14.115668+00:00",
+      "run": "51408946471-2",
+      "last_success": "2026-12-23T21:11:09.537868+00:00",
       "pending_official_ratings": [
         "0022600396",
         "0022600397",
@@ -29,14 +29,17 @@
         "0022600416",
         "0022600417",
         "0022600418",
-        "0022600419"
+        "0022600419",
+        "0022600420",
+        "0022600421",
+        "0022600422"
       ]
     },
     "shotdetail": {
-      "attempted_at": "2026-12-22T18:48:14.115754+00:00",
+      "attempted_at": "2026-12-23T21:11:09.537981+00:00",
       "status": "success",
-      "run": "51139570021-1",
-      "last_success": "2026-12-22T18:51:52.779123+00:00",
+      "run": "51408946471-2",
+      "last_success": "2026-12-23T21:14:45.367046+00:00",
       "event_partitions": [
         "shotdetail/regular_season/2026.parquet"
       ],
@@ -64,63 +67,66 @@
         "0022600416",
         "0022600417",
         "0022600418",
-        "0022600419"
+        "0022600419",
+        "0022600420",
+        "0022600421",
+        "0022600422"
       ]
     },
     "master": {
-      "attempted_at": "2026-12-22T18:51:52.779367+00:00",
+      "attempted_at": "2026-12-23T21:14:45.367252+00:00",
       "status": "success",
-      "last_success": "2026-12-22T19:05:25.584880+00:00",
-      "run": "51139570021-1"
+      "last_success": "2026-12-23T21:26:47.181255+00:00",
+      "run": "51408946471-2"
     },
     "league_volume": {
-      "attempted_at": "2026-12-22T19:05:25.641404+00:00",
+      "attempted_at": "2026-12-23T21:51:22.100763+00:00",
       "status": "success",
-      "run": "51139570021-1",
-      "last_success": "2026-12-22T19:13:22.682670+00:00"
+      "run": "51408946471-2",
+      "last_success": "2026-12-23T21:53:28.454228+00:00"
     },
     "award_careers": {
-      "attempted_at": "2026-12-22T19:13:22.682730+00:00",
+      "attempted_at": "2026-12-23T21:34:32.837962+00:00",
       "status": "success",
-      "run": "51139570021-1",
-      "last_success": "2026-12-22T19:17:39.448494+00:00"
+      "run": "51408946471-2",
+      "last_success": "2026-12-23T21:49:39.627094+00:00"
     },
     "canonical_master": {
-      "run": "51139570021-1",
-      "attempted_at": "2026-12-22T19:17:44.832572+00:00",
+      "run": "51408946471-2",
+      "attempted_at": "2026-12-23T21:49:44.446420+00:00",
       "status": "success",
-      "last_success": "2026-12-22T19:17:54.533391+00:00"
+      "last_success": "2026-12-23T21:49:51.547701+00:00"
     },
     "fantasy_rankings": {
       "status": "success",
-      "run": "51139570021-1",
-      "attempted_at": "2026-12-22T19:05:25.584929+00:00",
-      "last_success": "2026-12-22T19:05:25.641379+00:00"
+      "run": "51408946471-2",
+      "attempted_at": "2026-12-23T21:26:47.181312+00:00",
+      "last_success": "2026-12-23T21:26:47.226430+00:00"
     },
     "rim_events": {
-      "run": "51139570021-1",
-      "attempted_at": "2026-12-22T19:17:39.448555+00:00",
+      "run": "51408946471-2",
+      "attempted_at": "2026-12-23T21:49:39.627130+00:00",
       "status": "success",
-      "last_success": "2026-12-22T19:17:44.832540+00:00"
+      "last_success": "2026-12-23T21:49:44.446391+00:00"
     }
   },
-  "checked_at": "2026-12-22T19:17:54.533415+00:00",
+  "checked_at": "2026-12-23T21:53:28.454337+00:00",
   "datasets": {
     "game_logs": {
-      "through": "2026-12-21",
-      "games": 56848,
-      "rows": 1169669,
-      "sha256": "9be63e01bc0319850362991275c8ae171bcb903bb3594b8b67eeb62f1ea3e98e"
+      "through": "2026-12-22",
+      "games": 56851,
+      "rows": 1169730,
+      "sha256": "43e08f2efa5429b2b3d8bfd0b8d8189637ca83a62d56e0375abfc3f778425fac"
     },
     "shotdetail": {
       "season": "2026-27",
       "rows": 20911,
-      "sha256": "ab5c3f21817fab4580be896de39773a9cfd358e259157844f380e7e0f5dcc39d"
+      "sha256": "8cbe9ec391bb3f3f37aa8bc0ce6e7363b56ca973c5d38bcedae5a74581df29ba"
     },
     "master": {
       "season": "2026-27",
       "rows": 171801,
-      "published_input_time": "2026-12-22T19:05:25+00:00"
+      "published_input_time": "2026-12-23T21:26:46+00:00"
     },
     "tracked_volume": {
       "input_master_rows_after_rebuild_filter": 151389,
@@ -134,7 +140,7 @@
     },
     "league_volume": {
       "status": "complete",
-      "updated_at_utc": "2026-12-22T19:13:22.375197+00:00",
+      "updated_at_utc": "2026-12-23T21:53:28.160335+00:00",
       "total_team_seasons": 806,
       "complete_team_seasons": 806,
       "total_requests": 4836,
@@ -156,8 +162,8 @@
       "through": 2026
     },
     "playtypes": {
-      "rows": 66735,
-      "sha256": "2bf89c0e13b0b2a973b1b9ea588456704efbe5dda859759c7ff533adee7e5296"
+      "rows": 66801,
+      "sha256": "f64b0875d0547dfe42da9547774d0a0ba23aa3189ba19c9106d9b1c865ca6917"
     },
     "espn_pbp": {
       "status": "disabled"
@@ -378,7 +384,7 @@
         "BLK_REC/100": 4307,
         "BLK_REC%": 4258
       },
-      "bytes": 24199512
+      "bytes": 24199520
     }
   }
 }
