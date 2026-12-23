@@ -18,7 +18,7 @@ class ShotEvents(unittest.TestCase):
             cache = root/'2026-12-12'/'nba'
             cache.mkdir(parents=True)
             game = '0022600001'
-            logs = pd.DataFrame([dict(game_id=game, fga=1, season='2026-27',
+            logs = pd.DataFrame([dict(game_id=game, player_id=3, fga=1, fgm=1, season='2026-27',
                                      season_type='Regular Season', game_date='2026-11-01')])
             logs.to_parquet(root/'nba_player_game_logs.parquet')
             shot = dict(GAME_ID=game, GAME_EVENT_ID=10, PLAYER_ID=3, PLAYER_NAME='Test',
@@ -33,6 +33,9 @@ class ShotEvents(unittest.TestCase):
                 mod,'current_season',return_value='2026-27'), patch.dict(os.environ,SHOT_CACHE_ROOT=temp), patch.object(mod,'fetch') as fetch:
                 path, = mod.main()
                 fetch.assert_not_called()
+                with patch.object(mod, 'cached_events', return_value=([df.assign(PLAYER_ID=4)], {})):
+                    with self.assertRaisesRegex(ValueError, 'player totals'):
+                        mod.main()
                 self.assertEqual(pd.read_parquet(path).ACTION_TYPE.tolist(), ['Jump Shot'])
                 for invalid in [df.assign(ACTION_TYPE=''),pd.concat([df,df]),df.assign(GAME_ID='other')]:
                     with self.assertRaises(ValueError):
@@ -43,8 +46,6 @@ class ShotEvents(unittest.TestCase):
                 from datetime import datetime
                 import hashlib
                 log = root/'nba_player_game_logs.parquet'
-                logs['player_id'] = 3
-                logs['fgm'] = 1
                 logs.to_parquet(log)
                 logs.to_parquet(root/'games.parquet')
                 df.to_parquet(root/'shots.parquet')
