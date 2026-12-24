@@ -1,9 +1,13 @@
 {
   "season": 2026,
-  "scheduled_finals": 437,
+  "scheduled_finals": 452,
   "schedule_source": "NBA CDN",
-  "verified": 437,
-  "missing": [],
-  "failed_refresh": [],
-  "sha256": "809fa7667145929bea8ee3565372a2d92f30a4c9b07f308d7a67c6fdb87f84f8"
+  "verified": 451,
+  "missing": [
+    "0022600432"
+  ],
+  "failed_refresh": [
+    "0022600432"
+  ],
+  "sha256": "7fcc27fe97654da4d9021ed0dd95cb9f58b91fa21c5f58343b1773d46bf7e77c"
 }
