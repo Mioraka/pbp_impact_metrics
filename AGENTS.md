@@ -110,14 +110,24 @@ that guide to `generate_image` and bundles a shared preview/publish helper
 script. Inspect the actual approved portraits linked there and the current
 player asset before generating. Use the
 [visual catalogue](assets/portraits/GALLERY.md) to select references. Keep
-drafts separate from approved assets. These art instructions do not change
-chart defaults.
+drafts separate from approved assets. These art instructions do not change the choice between real and anime
+portraits; the default anime rendering style is defined below.
 
 For player charts, use the offline loader in [nba_hub/portraits.py](nba_hub/portraits.py).
-Use real headshots by default, anime only on request, and none for text-only output.
-Match by NBA player ID. Read [portrait coverage](assets/portraits/index.csv) and
-[usage](assets/portraits/README.md). Keep player names visible when images are
-missing. Never drop rows, substitute another style or change scoring for artwork.
+Use real headshots by default, anime only on request or when the selected chart template
+calls for them, and none for text-only output. **Style 2 (soft sketch manga), at
+512 × 512 pixels, is the default for all anime headshots**, including Chinese
+pressure scatterplots. Prefer the current approved, indexed Style 2 WebP in
+`assets/portraits/anime/<NBA_ID>.webp` and verify the file against its index.
+Do not use legacy `anime_512` previews or the loader's legacy PNG fallback as
+Style 2. If no indexed Style 2 WebP exists, look for the latest explicitly approved
+Style 2 portrait in repository history, verify it against that revision's index,
+and locally resize a full square to 512 pixels for chart rendering if needed.
+Do not publish or redesign assets during chart creation. If no verified Style 2
+portrait is available, use a real headshot when the user permits that fallback;
+otherwise keep the name visible and report missing artwork. Style 1 requires
+an explicit request. Match by NBA player ID. Read [portrait coverage](assets/portraits/index.csv)
+and [usage](assets/portraits/README.md). Never drop rows or change scoring for artwork.
 
 ## Chinese high-pressure scoring scatter
 
