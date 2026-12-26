@@ -1,4 +1,5 @@
 """Publish award history, current stints and validated raw volume."""
+import hashlib
 import json
 from datetime import datetime, timezone
 from pathlib import Path
@@ -25,10 +26,19 @@ def award_history():
     print(len(awards), 'selections,', awards.NBA_ID.nunique(), 'matched NBA players')
 
 
+def team_inputs(logs):
+    # A DNP still changes off-court possessions. Include corrections to any box score.
+    return {f'{phase}/{team}': hashlib.sha256(
+        frame.sort_values(['game_id', 'player_id']).to_csv(index=False).encode()
+    ).hexdigest() for (phase, team), frame in logs.groupby(['season_type', 'team_id'])}
+
+
 def update_stints(season):
     old = pd.read_csv(STINTS)
     cohort = old.drop_duplicates('Player_id', keep='last').set_index('Player_id')
     logs = pd.read_parquet(DATA / 'nba_player_game_logs.parquet', filters=[('season', '=', season)])
+    inputs = team_inputs(logs)
+    inputs['definitions'] = hashlib.sha256((DATA / 'metric_definitions.csv').read_bytes()).hexdigest()
     logs = logs[logs.player_id.isin(cohort.index) & logs['min'].gt(0)]
     if logs.empty:
         raise ValueError('No current award player games')
@@ -43,13 +53,14 @@ def update_stints(season):
         raise ValueError('Game logs would remove an existing stint')
     pd.concat([old[old.Season.ne(season)], new], ignore_index=True).to_csv(
         STINTS, index=False, compression={'method':'gzip','mtime':0})
+    return inputs
 
 
 def current(cache):
     season = current_season()
-    update_stints(season)
+    inputs = update_stints(season)
     folder = CAREERS / season
-    build(season, folder, 1, cache, 2, fresh=True)
+    build(season, folder, 1, cache, 2, fresh=True, inputs=inputs)
     index = CAREERS / 'manifest.json'
     entries = [m for m in json.loads(index.read_text()) if m['season'] != season]
     entries.append(json.loads((folder / 'manifest.json').read_text()))

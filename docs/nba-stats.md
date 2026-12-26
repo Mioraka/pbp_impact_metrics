@@ -123,6 +123,31 @@ A licensed alternative is [Sportradar Synergy Player Play Type Stats](https://de
 
 The daily workflow retrieves ShotChartDetail in monthly slices for each active season phase represented in the game logs. The loader checks game attempts and duplicate events before replacing the current season. Two-point boundaries are 3, 10 and 16 feet. Three-pointers use the NBA corner classification and group remaining attempts above the break. The previous snapshot remains available if the feed fails validation.
 
+## Daily performance and diagnostics
+
+Open the Actions job summary for elapsed wall time and step durations per
+pass, including failed passes. Times overlap across the NBA and PBPStats
+groups. Setup, tests, publication and workflow retry sleeps are outside the
+pass timer. The same report appears in the log. It lists observed NBA Stats
+and PBPStats attempts, request and volume batch retries, HTTP 429/503 pauses,
+CDN fallback activations, volume cache hits and avoided award player calls.
+Only nonzero counts appear. A fallback activation can cover multiple games.
+For live progress, search for Starting, Volume checkpoint or PBPStats 503.
+
+Daily NBA Stats calls default to two attempts with 10 and 15 second socket
+timeouts and a one-second delay. These are per-request settings, not a total
+deadline. Set `NBA_FAST_FALLBACK=0` to retain four attempts with alternating
+35 and 60 second timeouts. Strict mode and standalone defaults keep the long
+policy. Provisional results still require the usual reconciliation checks.
+
+The first daily award build records per-team, per-phase game log hashes and
+a metric definition hash in the season manifest. Later builds reuse complete
+base player values only when those inputs and all six on/off volume records
+match. A team game during a player's absence can change off-court results.
+Missing baseline data, changed games or corrections trigger fresh retrieval.
+Tracked master values retain priority. Team and league comparisons and volume
+rates are recomputed. Historical backfills bypass this incremental selection.
+
 ## Retrying current feeds
 
 The daily job caches successful NBA and PBPStats responses by date in GitHub Actions. PBPStats team volume uses one in-flight request with a 75-second timeout. The runner respects Retry-After on rate errors, increases spacing and retries failed steps after 90 and 300 seconds. Rerunning the job on the same day restores its saved responses.
