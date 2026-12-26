@@ -2,6 +2,7 @@
 import json
 from datetime import datetime, timezone
 from pathlib import Path
+import shutil
 import sys
 import pandas as pd
 from backfill_award_careers import DATA, KEYS, build
@@ -70,5 +71,41 @@ def verify():
         print(folder.name, len(stints), len(frame))
 
 
+def stage_archive(staged, raw_only):
+    """Validate the entire artifact set before copying into the disposable checkout."""
+    index = CAREERS / 'manifest.json'
+    seasons = [item['season'] for item in json.loads(index.read_text())]
+    folders = {path.name.removeprefix('award-career-'): path for path in staged.glob('award-career-*')}
+    if not seasons or len(folders) != len(seasons) or set(folders) != set(seasons):
+        raise ValueError('Missing, duplicate or unexpected career seasons')
+    names = ['raw_volume.parquet']
+    if not raw_only:
+        names += ['player_on_off.parquet', 'team_metrics.parquet', 'league_metrics.parquet', 'manifest.json']
+    entries = []
+    for season in seasons:
+        folder = folders[season]
+        if not all((folder / name).is_file() for name in names):
+            raise ValueError(f'Incomplete artifact for {season}')
+        if not raw_only:
+            item = json.loads((folder / 'manifest.json').read_text())
+            if (item['season'] != season or item['failed_requests']
+                    or not item['expected_stints'] == item['completed_stints'] > 0):
+                raise ValueError(f'Invalid career manifest for {season}')
+            entries.append(item)
+    for season in seasons:
+        (CAREERS / season).mkdir(exist_ok=True)
+        for name in names:
+            shutil.copy2(folders[season] / name, CAREERS / season / name)
+    verify()
+    if not raw_only:
+        index.write_text(json.dumps(entries, indent=2) + '\n')
+
+
 if __name__ == '__main__':
-    {'history':award_history, 'verify':verify}[sys.argv[1]]()
+    actions = {
+        'history': award_history,
+        'verify': verify,
+        'stage-volume': lambda: stage_archive(Path('staged'), raw_only=True),
+        'stage-full': lambda: stage_archive(Path('staged'), raw_only=False),
+    }
+    actions[sys.argv[1]]()

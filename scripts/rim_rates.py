@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pandas as pd
 
-KEY = ['Season', 'SeasonType', 'Player_id', 'Team_id']
+from models.contracts import STINT_KEY as KEY
 
 
 def read_events(root):

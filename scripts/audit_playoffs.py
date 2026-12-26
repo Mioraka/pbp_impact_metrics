@@ -1,17 +1,24 @@
 """Cross-check postseason partitions against game logs and award identifiers."""
 from pathlib import Path
 import pandas as pd
+from models.contracts import api_season
 
 D = Path('data')
-logs = pd.read_parquet(D/'nba_player_game_logs.parquet', filters=[('season_type','=','Playoffs')])
+logs = pd.read_parquet(D/'nba_player_game_logs.parquet', columns=['season','game_id','team_id','wl','team_off_rating','player_id','fga','min'],
+                       filters=[('season_type','=','Playoffs')])
 zones = pd.read_csv(D/'nba-shotdetail-player-season-shot-zones.csv')
 play = pd.read_csv(D/'nba_player_playtypes.csv.gz')
 stints = pd.read_csv(D/'career_backfill/career_stints.csv.gz')
 award = set(stints.Player_id)
 for name in ('league_player_on_off_volume_raw','player_on_off_volume','player_league_master'):
     print(name, pd.read_csv(D/(name+'.csv'), usecols=['SeasonType']).SeasonType.value_counts().to_dict())
-for year in range(1979,2026):
-    s = f'{year}-{(year+1)%100:02}'
+columns = {'player_on_off': ['Player_id', 'Team_id'], 'raw_volume': ['Player_id', 'Team_id'],
+           'team_metrics': ['Team_id'], 'league_metrics': ['SeasonType']}
+years = set(logs.season.str[:4].astype(int))
+for year in range(1979, max(years) + 1):
+    s = api_season(year)
+    if year not in years:
+        raise ValueError(f'Missing playoff game logs for {s}')
     g = logs[logs.season.eq(s)]
     teams = g.drop_duplicates(['game_id','team_id'])
     pairs = teams.groupby('game_id').team_id.apply(lambda t: tuple(sorted(t)))
@@ -35,7 +42,7 @@ for year in range(1979,2026):
             if not path.exists():
                 print(file,'absent',end=' ')
                 continue
-            data = pd.read_parquet(path,filters=[('SeasonType','=','Playoffs')])
+            data = pd.read_parquet(path, columns=columns[file], filters=[('SeasonType','=','Playoffs')])
             if 'Player_id' in data:
                 keys = set(zip(data.Player_id,data.Team_id))
                 print(file,len(keys),'missing',sorted(expected-keys)[:10],end=' ')

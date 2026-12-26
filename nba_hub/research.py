@@ -42,7 +42,9 @@ def impact(season, phase=RS):
     offense = "Pts per 100 Possessions"
     defense = offense + " - Defense"
     keys = ["Player_id", "Team_id"]
-    frame = pd.read_parquet(TABLES["impact"]["path"], filters=[
+    columns = keys + ["PLAYER_NAME", "Team", "Games", "MinutesOn", "metrics",
+                      "Court Status", "PlayerValue", "PlayerMinusLeague"]
+    frame = pd.read_parquet(TABLES["impact"]["path"], columns=columns, filters=[
         ("Season", "=", season), ("SeasonType", "=", phase),
         ("metrics", "in", [offense, defense])])
     if frame.empty:

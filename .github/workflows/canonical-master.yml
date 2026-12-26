@@ -2,10 +2,33 @@ name: Canonical PBPStats master
 on:
   workflow_dispatch:
   pull_request:
-    paths: ['scripts/canonical_master.py', '.github/workflows/canonical-master.yml']
+    paths:
+      - .github/workflows/canonical-master.yml
+      - data/metric_definitions.csv
+      - scripts/build_advanced_master.py
+      - scripts/canonical_master.py
+      - scripts/event_counts.py
+      - scripts/models/contracts.py
+      - scripts/models/impact.py
+      - scripts/rim_rates.py
   push:
     branches: [main]
-    paths: ['scripts/canonical_master.py', '.github/workflows/canonical-master.yml', 'data/award_history.csv', 'data/award_career_metrics/**', 'data/player_league_master.csv']
+    paths:
+      - .github/workflows/canonical-master.yml
+      - data/award_career_metrics/**
+      - data/award_history.csv
+      - data/career_backfill/career_stints.csv.gz
+      - data/metric_definitions.csv
+      - data/nba_player_game_logs.parquet
+      - data/player_league_master.csv
+      - data/player_on_off_volume.csv
+      - data/rim/**
+      - scripts/build_advanced_master.py
+      - scripts/canonical_master.py
+      - scripts/event_counts.py
+      - scripts/models/contracts.py
+      - scripts/models/impact.py
+      - scripts/rim_rates.py
 permissions:
   contents: read
 jobs:

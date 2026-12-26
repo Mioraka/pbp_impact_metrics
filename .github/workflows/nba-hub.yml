@@ -28,7 +28,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        source: [history, cdn, pbp]
+        source: ${{ fromJSON(github.event_name == 'pull_request' && '["history","test"]' || '["history","cdn","pbp"]') }}
     steps:
       - uses: actions/checkout@v4
         with:

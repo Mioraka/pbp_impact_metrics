@@ -7,12 +7,13 @@ import pyarrow as pa
 import pyarrow.parquet as pq
 
 from rim_rates import totals, rates
-from pull_on_off_volume import STATS
+from models.contracts import STINT_KEY as KEY, VOLUME_COLUMNS, VOLUME_STATS as STATS
+from models.impact import STATUS_FIELDS, career_metrics
+from build_advanced_master import read_metric_definitions
 
 DATA = Path('data')
 OUTPUT = DATA / 'player_league_master.parquet'
 INDEX = DATA / 'canonical_master.json'
-KEY = ['Season', 'SeasonType', 'Player_id', 'Team_id']
 ROW = KEY + ['metrics','Court Status']
 FLAGS = {'All-Star':'ALL_STAR','All-NBA':'ALL_NBA','All-Defensive':'ALL_DEF','MVP':'MVP'}
 
@@ -49,15 +50,13 @@ def build():
             'Conflicting tracked duplicates')
     flags, through = awards(tracked)
     tracked = tracked.drop_duplicates(ROW)
-    counts = pd.read_csv(DATA/'player_on_off_volume.csv').drop_duplicates(KEY)
-    mapping = {'OffPoss':'OFF_POSS','DefPoss':'DEF_POSS','FGA':'FGA','FTA':'FTA',
-               'OpponentFGA':'OPP_FGA','OpponentFTA':'OPP_FTA'}
-    cols = {prefix+'_'+side.upper():stat+'_'+side for stat,prefix in mapping.items()
+    counts = pd.read_csv(DATA/'player_on_off_volume.csv')
+    cols = {prefix+'_'+side.upper():stat+'_'+side for stat,prefix in VOLUME_COLUMNS.items()
             for side in ('On','Off')}
     cols.update(MIN_ON='MinutesOn',MIN_OFF='MinutesOff')
-    counts = counts[KEY+list(cols)].rename(columns=cols).set_index(KEY).astype(float)
+    counts = counts[KEY+list(cols)].drop_duplicates().rename(columns=cols).set_index(KEY).astype(float)
     require(counts.index.equals(counts.index.unique()) and counts.notna().all().all()
-            and tracked.set_index(KEY).index.isin(counts.index).all(),'Missing tracked raw counts')
+            and tracked.set_index(KEY).index.isin(counts.index).all(),'Missing or conflicting tracked raw counts')
     stints = pd.read_csv(DATA/'career_backfill/career_stints.csv.gz')
     stints = stints.loc[stints.Season.ge('2000-01'), KEY+['NBAName','Team','Games','BoxScoreMinutes']]
     stints = stints.rename(columns={'NBAName':'PLAYER_NAME'})
@@ -75,6 +74,9 @@ def build():
             'Tracked stint missing from career inputs')
     stints = stints.merge(totals(stints, DATA), on=KEY, how='left', validate='1:1')
     temp = OUTPUT.with_suffix('.tmp')
+    definitions = read_metric_definitions(DATA / 'metric_definitions.csv')
+    expected_metrics = career_metrics(row['metrics'] for row in definitions)
+    rows_per_stint = len(expected_metrics) * len(STATUS_FIELDS)
     manifest = []
     writer = None
     try:
@@ -82,9 +84,9 @@ def build():
             path = root/season
             frame = pd.read_parquet(path/'player_on_off.parquet').rename(columns={
                 'Metric':'metrics','Value':'PlayerValue','CourtStatus':'Court Status'})
-            require(not frame.duplicated(ROW).any() and frame.metrics.nunique()==105
-                    and set(frame['Court Status'])=={'On','Off','On-Off'}
-                    and frame.groupby(KEY).size().eq(315).all(), f'Invalid metrics {season}')
+            require(not frame.duplicated(ROW).any() and set(frame.metrics)==expected_metrics
+                    and set(frame['Court Status'])==set(STATUS_FIELDS)
+                    and frame.groupby(KEY).size().eq(rows_per_stint).all(), f'Invalid metrics {season}')
             raw = volume(pd.read_parquet(path/'raw_volume.parquet'))
             raw = raw.set_index(KEY).astype(float)
             raw.update(counts)
@@ -112,18 +114,17 @@ def build():
     finally:
         if writer is not None:
             writer.close()
-    result = dict(players=int(stints.Player_id.nunique()), stints=len(stints), rows=len(stints)*315,
-                  tracked_stints=len(tracked.drop_duplicates(KEY)), metrics=105, seasons=manifest)
+    result = dict(players=int(stints.Player_id.nunique()), stints=len(stints), rows=len(stints)*rows_per_stint,
+                  tracked_stints=len(tracked.drop_duplicates(KEY)), metrics=len(expected_metrics), seasons=manifest)
     require(pq.read_metadata(temp).num_rows==result['rows'], 'Readback count mismatch')
-    check = pq.read_table(temp,columns=KEY+['Tracked','Court Status','metrics'],
+    rate_columns = ["BLK/100","DGT/100","PF","SHOOT_FOUL","OFF_FOUL","TRAVEL","DEF_3SEC","BLK_REC","PF/100","SHOOT_FOUL/100","OFF_FOUL/100","TRAVEL/100","DEF_3SEC/100","BLK_REC/100","BLK_REC%"]
+    check = pq.read_table(temp, columns=KEY + ['Tracked', *rate_columns],
                           filters=[('Court Status','=','On'),('metrics','=','Minutes')]).to_pandas()
     require(len(check)==len(stints) and not check.duplicated(KEY).any()
             and int(check.Tracked.sum())==result['tracked_stints'], 'Readback cohort mismatch')
     result['playoff_stints'] = sum(entry['playoffs'] for entry in manifest)
     result['regular_stints'] = len(stints)-result['playoff_stints']
-    audit = pq.read_table(temp, columns=["BLK/100","DGT/100","PF","SHOOT_FOUL","OFF_FOUL","TRAVEL","DEF_3SEC","BLK_REC","PF/100","SHOOT_FOUL/100","OFF_FOUL/100","TRAVEL/100","DEF_3SEC/100","BLK_REC/100","BLK_REC%"],
-                          filters=[('Court Status','=','On'),('metrics','=','Minutes')]).to_pandas()
-    result['rate_coverage'] = {k:int(v) for k,v in audit.count().items()}
+    result['rate_coverage'] = {k:int(v) for k,v in check[rate_columns].count().items()}
     result['bytes'] = temp.stat().st_size
     temp.replace(OUTPUT)
     INDEX.write_text(json.dumps(result,indent=2)+'\n')

@@ -7,7 +7,13 @@ from pathlib import Path
 
 import pandas as pd
 
-KEYS = ["Season", "SeasonType", "Player_id", "Team_id"]
+if __package__:
+    from .models.impact import ZONES
+    from .models.contracts import STINT_KEY as KEYS
+else:
+    from models.impact import ZONES
+    from models.contracts import STINT_KEY as KEYS
+
 VOLUME_METRICS = {
     "Minutes": {"On": "MIN_ON", "Off": "MIN_OFF"},
     "2PA per 100 Possessions": {
@@ -31,31 +37,11 @@ VOLUME_METRICS = {
         "Off": "OPP_FTA_PER_100_DEF_POSS_OFF",
     },
 }
+# Only the three two-point zones are appended to the tracked CSV.
 ZONE_METRICS = {
-    "At Rim FGA per 100 Possessions": (
-        "FGA_PER_100_OFF_POSS",
-        "At Rim Shot Frequency",
-    ),
-    "Short Mid Range FGA per 100 Possessions": (
-        "FGA_PER_100_OFF_POSS",
-        "Short Mid Range Shot Frequency",
-    ),
-    "Long Mid Range FGA per 100 Possessions": (
-        "FGA_PER_100_OFF_POSS",
-        "Long Mid Range Shot Frequency",
-    ),
-    "At Rim FGA per 100 Possessions - Defense": (
-        "OPP_FGA_PER_100_DEF_POSS",
-        "At Rim Shot Frequency - Defense",
-    ),
-    "Short Mid Range FGA per 100 Possessions - Defense": (
-        "OPP_FGA_PER_100_DEF_POSS",
-        "Short Mid Range Shot Frequency - Defense",
-    ),
-    "Long Mid Range FGA per 100 Possessions - Defense": (
-        "OPP_FGA_PER_100_DEF_POSS",
-        "Long Mid Range Shot Frequency - Defense",
-    ),
+    f"{zone} FGA per 100 Possessions{suffix}": (prefix, f"{zone} Shot Frequency{suffix}")
+    for suffix, prefix in (("", "FGA_PER_100_OFF_POSS"), (" - Defense", "OPP_FGA_PER_100_DEF_POSS"))
+    for zone in ZONES if zone not in ("Corner 3", "Arc 3")
 }
 FREQUENCY_METRICS = sorted({frequency for _, frequency in ZONE_METRICS.values()})
 REBUILT_METRICS = list(VOLUME_METRICS) + list(ZONE_METRICS)
@@ -111,8 +97,7 @@ def run(master_path: Path, volume_path: Path, output_path: Path) -> dict[str, in
         master.loc[mask, "PlayerValue"] = master.loc[mask, "source_row"].map(source_values)
     on = volume_by_source["FTA_PER_100_OFF_POSS_ON"]
     off = volume_by_source["FTA_PER_100_OFF_POSS_OFF"]
-    swing = on - off
-    swing_values = pd.Series(swing.to_numpy(), index=volume_by_source.index)
+    swing_values = on - off
     mask = master["metrics"].eq("FTA per 100 Possessions") & master["Court Status"].eq("On-Off")
     master.loc[mask, "PlayerValue"] = master.loc[mask, "source_row"].map(swing_values)
     fta_mask = master["metrics"].eq("FTA per 100 Possessions")

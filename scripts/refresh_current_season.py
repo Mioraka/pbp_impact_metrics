@@ -12,15 +12,22 @@ from zoneinfo import ZoneInfo
 
 import pandas as pd
 from build_advanced_master import utcnow
+from models.contracts import api_season
 from join_on_off_volume_to_master import run as join_volume
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
+TRACKED_OUTPUTS = (
+    'player_advanced_metrics.csv', 'league_season_averages.csv', 'player_on_off_volume.csv',
+    'player_league_master.csv', 'run_manifest.json', 'request_log.json',
+)
+
+
 def current_season(now=None):
     now = now or datetime.now(ZoneInfo('America/Toronto'))
     year = now.year if now.month >= 10 else now.year - 1
-    return f'{year}-{(year + 1) % 100:02d}'
+    return api_season(year)
 
 
 def combine_volume(existing, fresh, season):
@@ -70,8 +77,7 @@ def refresh(data, season, shared_cache=None):
                         volume_refresh_complete=True, volume_join=summary)
         (stage / 'run_manifest.json').write_text(json.dumps(manifest, indent=2) + '\n')
         # GitHub commits the complete set in one commit, after this process succeeds.
-        for name in ('player_advanced_metrics.csv', 'league_season_averages.csv',
-                     'player_on_off_volume.csv', 'player_league_master.csv', 'run_manifest.json', 'request_log.json'):
+        for name in TRACKED_OUTPUTS:
             shutil.copy2(stage / name, data / name)
         print(json.dumps(manifest, indent=2))
 

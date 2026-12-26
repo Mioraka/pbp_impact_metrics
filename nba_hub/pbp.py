@@ -59,10 +59,10 @@ def splits(frame):
     x = frame.copy()
     x["fta2"] = 2*x.foul2 - x.and1_2
     x["fta3"] = 3*x.foul3 - 2*x.and1_3
-    x["other_fta"] = x.fta - x.fta2 - x.fta3
+    shooting = x.fta2 + x.fta3
+    x["other_fta"] = x.fta - shooting
     for n in ("2", "3"):
         fga = x["fg"+n+"a"]
-        shooting = x.fta2 + x.fta3
         x["ftr"+n] = x["fta"+n] / fga.where(fga > 0)
         x["share"+n] = x["fta"+n] / shooting.where(shooting > 0)
     return x

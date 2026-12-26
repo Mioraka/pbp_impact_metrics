@@ -1,27 +1,53 @@
 """Publish only successful datasets, recording failures in the freshness report."""
 import hashlib
-import os
-import staged_feeds
 import json
+import os
 import subprocess
 import sys
 import traceback
 from datetime import datetime, timezone
 from pathlib import Path
 
-
 import pandas as pd
 
 import canonical_master as canonical
 import fantasy_rankings
+import staged_feeds
 from current_volume import RAW, STATUS, refresh_league
 from coverage_refresh import DATA, CAREERS, current
-from refresh_current_season import current_season, refresh
+from refresh_current_season import TRACKED_OUTPUTS, current_season, refresh
 from refresh_shotdetail import main as shots
 
 LOG = DATA / 'nba_player_game_logs.parquet'
 ZONES = DATA / 'nba-shotdetail-player-season-shot-zones.csv'
 REPORT = DATA / 'freshness.json'
+
+# Steps run in dependency order. Independent siblings still publish on failure.
+DEPENDENCIES = {
+    'game_logs': (),
+    'shotdetail': ('game_logs',),
+    'master': (),
+    'fantasy_rankings': ('game_logs',),
+    'league_volume': ('master',),
+    'award_careers': ('master', 'game_logs'),
+    'rim_events': ('award_careers',),
+    'canonical_master': ('rim_events',),
+}
+
+
+def start_step(states, name, attempt):
+    state = states.setdefault(name, {})
+    blocked = [key for key in DEPENDENCIES[name] if states.get(key, {}).get('status') != 'success']
+    if blocked:
+        state.update(run=attempt, status='skipped', reason='Unavailable: ' + ', '.join(blocked))
+        state.pop('error', None)
+        return False
+    if attempt != '-' and state.get('run') == attempt and state.get('status') == 'success':
+        print('Reusing successful output', name)
+        return False
+    state.pop('reason', None)
+    state.update(run=attempt, attempted_at=stamp(), status='failed')
+    return True
 
 
 def git(*args):
@@ -39,10 +65,11 @@ def digest(path):
 
 def snapshot():
     logs = pd.read_parquet(LOG, columns=['game_date','game_id'])
-    zones = pd.read_csv(ZONES)
+    zones = pd.read_csv(ZONES, usecols=['season'])
+    awards = pd.read_csv(DATA / 'award_history.csv', usecols=['season'])
     master = json.loads((DATA / 'run_manifest.json').read_text())
     archive = json.loads((CAREERS / 'manifest.json').read_text())
-    play = pd.read_csv(DATA / 'nba_player_playtypes.csv.gz')
+    play = pd.read_csv(DATA / 'nba_player_playtypes.csv.gz', usecols=[0])
     return dict(game_logs=dict(through=str(logs.game_date.max()), games=logs.game_id.nunique(),
                                rows=len(logs), sha256=digest(LOG)),
                 shotdetail=dict(season=zones.season.max(), rows=len(zones), sha256=digest(ZONES)),
@@ -53,8 +80,8 @@ def snapshot():
                 award_careers=dict(seasons=len(archive), season=max(m['season'] for m in archive),
                                    completed_stints=sum(m['completed_stints'] for m in archive),
                                    raw_partitions=len(list(CAREERS.glob('*/raw_volume.parquet')))),
-                award_history=dict(rows=len(pd.read_csv(DATA / 'award_history.csv')),
-                                   through=int(pd.read_csv(DATA / 'award_history.csv').season.max())),
+                award_history=dict(rows=len(awards),
+                                   through=int(awards.season.max())),
                 playtypes=dict(rows=len(play), sha256=digest(DATA / 'nba_player_playtypes.csv.gz')),
                 espn_pbp=dict(status='disabled'))
 
@@ -64,16 +91,13 @@ def daily(cache):
     report = json.loads(REPORT.read_text()) if REPORT.exists() else {}
     states = report.setdefault('refresh', {})
     failures = []
+    attempt = os.getenv('GITHUB_RUN_ID', '') + '-' + os.getenv('GITHUB_RUN_ATTEMPT', '')
     os.environ.setdefault('NBA_LIVE_FALLBACK','1')
 
     def run(name, action, paths):
-        state = states.setdefault(name, {})
-        attempt = os.getenv('GITHUB_RUN_ID','')+'-'+os.getenv('GITHUB_RUN_ATTEMPT','')
-        if attempt != '-' and state.get('run') == attempt and state.get('status') == 'success':
-            print('Reusing successful output',name)
+        if not start_step(states, name, attempt):
             return
-        state['run'] = attempt
-        state.update(attempted_at=stamp(), status='failed')
+        state = states[name]
         try:
             result = action()
             extra = result if name == 'shotdetail' and result else []
@@ -114,32 +138,15 @@ def daily(cache):
     master = states.get('master', {})
     if (not os.getenv('STAGED_INPUT') or master.get('status') != 'success'
             or master.get('last_success', '')[:10] != stamp()[:10]):
-        run('master', lambda: refresh(DATA, season, cache), [DATA / name for name in (
-            'player_advanced_metrics.csv', 'league_season_averages.csv', 'player_on_off_volume.csv',
-            'player_league_master.csv', 'run_manifest.json', 'request_log.json')])
-    if 'game_logs' in failures:
-        states.setdefault('fantasy_rankings', {}).update(
-            status='skipped', reason='game logs unavailable')
-    else:
-        run('fantasy_rankings', lambda: fantasy_rankings.refresh(LOG, season, fantasy_rankings.OUTPUT),
-            [fantasy_rankings.OUTPUT])
-    if 'master' not in failures:
-        run('league_volume', lambda: refresh_league(season, cache), [RAW, STATUS])
-        if 'game_logs' in failures:
-            states.setdefault('award_careers',{}).update(status='skipped',reason='game logs unavailable')
-        else:
-            run('award_careers', lambda: current(cache), [CAREERS, DATA/'career_backfill/career_stints.csv.gz'])
-    else:
-        for key in ('award_careers', 'league_volume'):
-            states.setdefault(key, {}).update(status='skipped', reason='master failed')
-    if not {'master','award_careers','game_logs'}.intersection(failures):
-        run('rim_events', lambda: subprocess.run(
-            [sys.executable, 'scripts/refresh_rim.py'], check=True),
-            [DATA/'rim/live-cdn.json',DATA/'rim/counts-live.json'])
-        run('canonical_master', canonical.build, [canonical.OUTPUT,canonical.INDEX])
-    else:
-        states.setdefault('rim_events', {}).update(status='skipped', reason='upstream unavailable')
-        states.setdefault('canonical_master', {}).update(status='skipped', reason='incomplete PBP inputs')
+        run('master', lambda: refresh(DATA, season, cache), [DATA / name for name in TRACKED_OUTPUTS])
+    run('fantasy_rankings', lambda: fantasy_rankings.refresh(LOG, season, fantasy_rankings.OUTPUT),
+        [fantasy_rankings.OUTPUT])
+    run('league_volume', lambda: refresh_league(season, cache), [RAW, STATUS])
+    run('award_careers', lambda: current(cache), [CAREERS, DATA/'career_backfill/career_stints.csv.gz'])
+    run('rim_events', lambda: subprocess.run(
+        [sys.executable, 'scripts/refresh_rim.py'], check=True),
+        [DATA/'rim/live-cdn.json', DATA/'rim/counts-live.json'])
+    run('canonical_master', canonical.build, [canonical.OUTPUT, canonical.INDEX])
     report.update(checked_at=stamp(), datasets=snapshot())
     if canonical.INDEX.exists():
         report['datasets']['canonical_master'] = json.loads(canonical.INDEX.read_text())
