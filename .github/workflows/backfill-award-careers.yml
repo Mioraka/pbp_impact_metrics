@@ -2,6 +2,11 @@ name: Backfill NBA award recipients' career PBP metrics
 
 on:
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      raw_only:
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -11,39 +16,28 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    outputs:
+      seasons: ${{ steps.list.outputs.seasons }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: data/award_career_metrics/manifest.json
+          sparse-checkout-cone-mode: false
+      - id: list
+        run: |
+          seasons=$(jq -ce 'map(.season) | select(length > 0 and length == (unique | length) and all(.[]; test("^20[0-9]{2}-[0-9]{2}$")))' data/award_career_metrics/manifest.json)
+          echo "seasons=$seasons" >> "$GITHUB_OUTPUT"
+
   seasons:
+    needs: inventory
     strategy:
       fail-fast: false
       max-parallel: 3
       matrix:
-        season:
-          - '2000-01'
-          - '2001-02'
-          - '2002-03'
-          - '2003-04'
-          - '2004-05'
-          - '2005-06'
-          - '2006-07'
-          - '2007-08'
-          - '2008-09'
-          - '2009-10'
-          - '2010-11'
-          - '2011-12'
-          - '2012-13'
-          - '2013-14'
-          - '2014-15'
-          - '2015-16'
-          - '2016-17'
-          - '2017-18'
-          - '2018-19'
-          - '2019-20'
-          - '2020-21'
-          - '2021-22'
-          - '2022-23'
-          - '2023-24'
-          - '2024-25'
-          - '2025-26'
-          - '2026-27'
+        season: ${{ fromJSON(needs.inventory.outputs.seasons) }}
     name: Career backfill ${{ matrix.season }}
     runs-on: ubuntu-latest
     timeout-minutes: 140
@@ -52,7 +46,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -m pip install -r requirements.txt pandas pyarrow
+          cache: pip
+      - run: python -m pip install -r requirements-analysis.txt
       - uses: actions/cache/restore@v4
         with:
           path: .cache/career-backfill
@@ -60,7 +55,13 @@ jobs:
           restore-keys: |
             career-pbp-v1-${{ matrix.season }}-
       - name: Retrieve and validate season
-        run: python -u scripts/backfill_award_careers.py --season '${{ matrix.season }}' --output 'results/${{ matrix.season }}'
+        env:
+          SEASON: ${{ matrix.season }}
+          RAW_ONLY: ${{ inputs.raw_only }}
+        run: |
+          args=()
+          if [[ "$RAW_ONLY" == true ]]; then args+=(--raw-only); fi
+          python -u scripts/backfill_award_careers.py "${args[@]}" --season "$SEASON" --output "results/$SEASON"
       - name: Checkpoint validated responses
         if: always()
         uses: actions/cache/save@v4
@@ -89,31 +90,26 @@ jobs:
         with:
           pattern: award-career-20*
           path: staged
-      - name: Verify and publish complete historical backfill
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: python -m pip install -r requirements-analysis.txt
+      - name: Verify all partitions and rebuild the canonical master
+        env:
+          RAW_ONLY: ${{ inputs.raw_only }}
         run: |
-          python - <<'PY'
-          import json
-          from pathlib import Path
-          import shutil
-          staged = Path('staged')
-          target = Path('data/award_career_metrics')
-          all_seasons = []
-          for year in range(2000, 2027):
-              season = f'{year}-{(year + 1) % 100:02}'
-              folder = staged / f'award-career-{season}'
-              manifest = json.loads((folder / 'manifest.json').read_text())
-              assert manifest['season'] == season and not manifest['failed_requests']
-              assert manifest['expected_stints'] == manifest['completed_stints'] > 0
-              destination = target / season
-              destination.mkdir(parents=True, exist_ok=True)
-              for name in ('player_on_off.parquet', 'league_metrics.parquet', 'team_metrics.parquet', 'manifest.json', 'raw_volume.parquet'):
-                  shutil.copy2(folder / name, destination / name)
-              all_seasons.append(manifest)
-          (target / 'manifest.json').write_text(json.dumps(all_seasons, indent=2) + '\n')
-          PY
+          if [[ "$RAW_ONLY" == true ]]; then
+            python scripts/coverage_refresh.py stage-volume
+          else
+            python scripts/coverage_refresh.py stage-full
+          fi
+          python scripts/canonical_master.py
+      - name: Publish the archive and derived master together
+        run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add data/award_career_metrics
+          git add data/award_career_metrics data/player_league_master.parquet data/canonical_master.json
           if ! git diff --cached --quiet; then
             git commit -m 'Publish NBA award recipients career PBP archive [skip ci]'
             for attempt in 1 2 3 4 5; do

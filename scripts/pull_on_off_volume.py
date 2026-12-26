@@ -20,8 +20,14 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
+if __package__:
+    from .models.contracts import VOLUME_COLUMNS, VOLUME_STATS as STATS, season_code
+    from .models.impact import attempt_rates
+else:
+    from models.contracts import VOLUME_COLUMNS, VOLUME_STATS as STATS, season_code
+    from models.impact import attempt_rates
+
 API = "https://api.pbpstats.com/get-on-off/nba/stat"
-STATS = ("OffPoss", "DefPoss", "FGA", "FTA", "OpponentFGA", "OpponentFTA")
 RETRYABLE = {429, 500, 502, 503, 504}
 API_FIELDS = {"Name", "On", "Off", "On-Off", "MinutesOn", "MinutesOff"}
 
@@ -30,13 +36,6 @@ def norm_name(value: str) -> str:
     text = unicodedata.normalize("NFKD", str(value))
     text = "".join(ch for ch in text if not unicodedata.combining(ch))
     return re.sub(r"[^a-z0-9]", "", text.lower())
-
-
-def season_code(value: str) -> str:
-    match = re.fullmatch(r"(\d{4})-(\d{2}|\d{4})", str(value).strip())
-    if not match:
-        raise ValueError(f"Invalid season: {value!r}")
-    return f"{match.group(1)}-{match.group(2)[-2:]}"
 
 
 def read_master(path: Path):
@@ -262,8 +261,7 @@ def main():
         result = {k: v for k, v in record.items() if k != "name_key"}
         result["API_PLAYER_NAME"] = player_stats["FGA"]["Name"]
         values = {}
-        for stat, prefix in (("OffPoss", "OFF_POSS"), ("DefPoss", "DEF_POSS"), ("FGA", "FGA"),
-                             ("FTA", "FTA"), ("OpponentFGA", "OPP_FGA"), ("OpponentFTA", "OPP_FTA")):
+        for stat, prefix in VOLUME_COLUMNS.items():
             row = player_stats[stat]
             for status, label in (("On", "ON"), ("Off", "OFF")):
                 value = float(row[status])
@@ -286,13 +284,12 @@ def main():
             result[f"OPP_3PAr_{status}"] = opp_share
             result[f"FTR_{status}"] = fta / fga if fga else ""
             result[f"OPP_FTR_{status}"] = opp_fta / opp_fga if opp_fga else ""
-            for label, count, denom in (("FGA", fga, off_poss), ("FTA", fta, off_poss),
-                                         ("2PA", fga * (1 - share), off_poss), ("3PA", fga * share, off_poss)):
-                result[f"{label}_PER_100_OFF_POSS_{status}"] = 100 * count / denom if denom else ""
-            for label, count, denom in (("OPP_FGA", opp_fga, def_poss), ("OPP_FTA", opp_fta, def_poss),
-                                         ("OPP_2PA", opp_fga * (1 - opp_share), def_poss),
-                                         ("OPP_3PA", opp_fga * opp_share, def_poss)):
-                result[f"{label}_PER_100_DEF_POSS_{status}"] = 100 * count / denom if denom else ""
+            for prefix, side, rates in (
+                ("", "OFF", attempt_rates(fga, fta, off_poss, share)),
+                ("OPP_", "DEF", attempt_rates(opp_fga, opp_fta, def_poss, opp_share)),
+            ):
+                for label, rate in rates.items():
+                    result[f"{prefix}{label}_PER_100_{side}_POSS_{status}"] = "" if rate is None else rate
         output.append(result)
 
     args.output_csv.parent.mkdir(parents=True, exist_ok=True)

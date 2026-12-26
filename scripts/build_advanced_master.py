@@ -9,7 +9,6 @@ Outputs are installed atomically only after every request and join validates.
 from __future__ import annotations
 
 import argparse
-import ast
 import csv
 from datetime import datetime, timezone
 import gzip
@@ -19,12 +18,17 @@ import math
 import os
 from pathlib import Path
 import random
-import re
 import tempfile
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
+if __package__:
+    from .models.impact import STATUS_FIELDS, calculate_metric
+    from .models.contracts import api_season, season_code
+else:
+    from models.impact import STATUS_FIELDS, calculate_metric
+    from models.contracts import api_season, season_code
 
 API = "https://api.pbpstats.com"
 PLAYER_ENDPOINT = API + "/get-on-off/nba/team"
@@ -38,33 +42,8 @@ MASTER_FIELDS = ["source_row", "SEASON_YEAR", "SEASON", "Season", "SeasonType",
                  "ALL_NBA", "ALL_DEF", "MVP", "DPOY", "Any Award", "metrics",
                  "Court Status", "PlayerValue", "LeagueAverage", "PlayerMinusLeague"]
 RETRYABLE = {429, 500, 502, 503, 504}
-STATUS_FIELDS = ("On", "Off", "On-Off")
-FORMULA_OVERRIDES = {
-    "FirstChancePtsPer100Poss": "100*FirstChancePoints/OffPoss",
-    "PenaltyPtsPer100PossPenalty": "100*PenaltyPoints/PenaltyOffPoss",
-    "PtsPer100Poss": "100*Points/OffPoss",
-    "SecondChancePtsPer100PossSecondChance": "100*SecondChancePoints/SecondChanceOffPoss",
-    "SecondChancePtsPer100Poss": "100*SecondChancePoints/OffPoss",
-    "SecondChanceOffPossPer100Poss": "100*SecondChanceOffPoss/OffPoss",
-    "SecondsPerPoss": "SecondsPerPossOff",
-}
-
-
 def utcnow() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
-
-
-def season_code(value: str) -> str:
-    """Normalize 2000-2001, 2000-01, and the PBP API's 2000-01 form."""
-    text = str(value).strip()
-    match = re.fullmatch(r"(\d{4})-(\d{2}|\d{4})", text)
-    if not match:
-        raise ValueError(f"Invalid season label: {value!r}")
-    return f"{match.group(1)}-{match.group(2)[-2:]}"
-
-
-def api_season(start_year: int) -> str:
-    return f"{start_year}-{(start_year + 1) % 100:02d}"
 
 
 def atomic_csv(path: Path, fieldnames: list[str], rows: list[dict]) -> None:
@@ -276,33 +255,6 @@ def extract_players(client: ApiClient, player_list: Path, metrics: list[dict[str
     return output_rows
 
 
-class FormulaEvaluator(ast.NodeVisitor):
-    """Evaluate only arithmetic expressions over named fields in a totals row."""
-    def __init__(self, fields: dict):
-        self.fields = fields
-
-    def visit_Expression(self, node): return self.visit(node.body)
-    def visit_Name(self, node):
-        if node.id not in self.fields:
-            raise KeyError(f"Totals response lacks formula field {node.id}")
-        return float(self.fields[node.id])
-    def visit_Constant(self, node):
-        if isinstance(node.value, (int, float)):
-            return float(node.value)
-        raise ValueError("Unsupported constant in metric formula")
-    def visit_BinOp(self, node):
-        left, right = self.visit(node.left), self.visit(node.right)
-        if isinstance(node.op, ast.Add): return left + right
-        if isinstance(node.op, ast.Sub): return left - right
-        if isinstance(node.op, ast.Mult): return left * right
-        if isinstance(node.op, ast.Div):
-            if right == 0: raise ZeroDivisionError("Metric denominator is zero")
-            return left / right
-        raise ValueError("Unsupported operator in metric formula")
-    def generic_visit(self, node):
-        raise ValueError(f"Unsupported syntax in metric formula: {type(node).__name__}")
-
-
 def extract_totals_row(payload: object) -> dict:
     if not isinstance(payload, dict):
         raise ValueError("League totals response is not an object")
@@ -312,23 +264,6 @@ def extract_totals_row(payload: object) -> dict:
     if not isinstance(row, dict) or not row:
         raise ValueError("League totals response must contain one single_row_table_data record")
     return row
-
-
-def calculate_metric(definition: dict[str, str], raw: dict, prior_values: dict[str, float]) -> float:
-    identifier = definition["api_stat_id"].strip()
-    if identifier.startswith("league_symmetry:"):
-        counterpart = identifier.split(":", 1)[1]
-        if counterpart not in prior_values:
-            raise KeyError(f"League symmetry source is not available yet: {counterpart}")
-        return prior_values[counterpart]
-    if identifier in raw:
-        value = float(raw[identifier])
-    else:
-        expression = FORMULA_OVERRIDES.get(identifier, identifier)
-        value = FormulaEvaluator(raw).visit(ast.parse(expression, mode="eval"))
-    if not math.isfinite(value):
-        raise ValueError(f"Non-finite league metric {definition['metrics']}")
-    return value
 
 
 def extract_league_averages(client: ApiClient, metrics: list[dict[str, str]], start_year: int,
@@ -358,7 +293,7 @@ def extract_league_averages(client: ApiClient, metrics: list[dict[str, str]], st
             rows.append({"Season": season, "SeasonType": SEASON_TYPE,
                          "metrics": definition["metrics"], "Value": values[definition["metrics"]],
                          "api_stat_id": definition["api_stat_id"], "retrieved_at_utc": info["retrieved_at_utc"]})
-    if len(rows) != (end_year - start_year + 1) * 89:
+    if len(rows) != (end_year - start_year + 1) * len(metrics):
         raise ValueError("League-season output failed complete metric coverage")
     atomic_csv(output, ["Season", "SeasonType", "metrics", "Value", "api_stat_id", "retrieved_at_utc"], rows)
     return rows
@@ -462,7 +397,7 @@ def main() -> None:
                     "season_type": SEASON_TYPE, "player_source_rows": len(load_player_list(args.player_list)[1]),
                     "player_metric_status_rows": len(read_csv(args.player_output)[1]),
                     "league_season_metric_rows": len(read_csv(args.league_output)[1]),
-                    "master_rows": len(master), "metric_count": 89,
+                    "master_rows": len(master), "metric_count": len(metrics),
                     "player_row_key": ["source_row", "SEASON", "Player_id", "Team_id"],
                     "league_row_key": ["Season", "SeasonType", "metrics"],
                     "join_key": ["normalized Season", "SeasonType", "metrics"],

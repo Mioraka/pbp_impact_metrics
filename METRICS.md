@@ -1,5 +1,7 @@
 # NBA metric definitions
 
+See the [calculation map](docs/architecture.md#model-names-and-calculation-ownership) for the code implementing these definitions.
+
 Use the stored provider value for an existing metric. For a new calculation
 record the formula, numerator, denominator, sample and units. The [provider
 mapping](data/metric_definitions.csv) covers base PBPStats fields. Check

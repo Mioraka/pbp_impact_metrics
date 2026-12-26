@@ -13,19 +13,17 @@ from urllib.parse import urlencode
 import pandas as pd
 
 from build_advanced_master import (
-    ApiClient, LEAGUE_ENDPOINT, STATUS_FIELDS, calculate_metric, extract_totals_row,
+    ApiClient, LEAGUE_ENDPOINT, extract_totals_row,
     fetch_player_metrics, read_metric_definitions,
 )
 from pull_on_off_volume import API as VOLUME_ENDPOINT
-from pull_on_off_volume import STATS as VOLUME_STATS
+from models.contracts import STINT_KEY as KEYS, VOLUME_STATS
+from models.impact import STATUS_FIELDS, attach_volume, career_metrics, contextual_metrics
 from pull_on_off_volume import cache_path, get_payload as get_volume_payload, norm_name
 from pull_on_off_volume import validate_payload as validate_volume
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / 'data'
-KEYS = ['Season', 'SeasonType', 'Player_id', 'Team_id']
-ZONES = {'At Rim': 'AtRim', 'Short Mid Range': 'ShortMidRange', 'Long Mid Range': 'LongMidRange',
-         'Corner 3': 'Corner3', 'Arc 3': 'Arc3'}
 
 
 def name_key(name):
@@ -117,63 +115,6 @@ def run_tasks(tasks, function, results, errors, category, workers):
                 print(category, i, '/', len(futures), 'complete', flush=True)
 
 
-def ratio(numerator, denominator, scale=1):
-    return scale * numerator / denominator if denominator else None
-
-
-def contextual_metrics(definitions, offense, opponent, league=False):
-    result = {}
-    for definition in definitions:
-        metric = definition['metrics']
-        identifier = definition['api_stat_id']
-        if identifier.startswith('league_symmetry:'):
-            definition = by_metric[identifier.split(':', 1)[1]]
-            raw = opponent
-        else:
-            raw = offense
-        try:
-            result[metric] = calculate_metric(definition, raw, {})
-        except (KeyError, ValueError, ZeroDivisionError):
-            result[metric] = None
-    if not league:
-        result['DReb%'] = ratio(offense['DefRebounds'], offense['DefRebounds'] + opponent['OffRebounds'])
-        result['OReb%'] = ratio(offense['OffRebounds'], offense['OffRebounds'] + opponent['DefRebounds'])
-    result['Minutes'] = None if league else offense['SecondsPlayed'] / 60
-    for label, raw in (('', offense), (' - Defense', opponent)):
-        for metric, field in (('2PA', 'FG2A'), ('3PA', 'FG3A'), ('FTA', 'FTA')):
-            result[f'{metric} per 100 Possessions{label}'] = ratio(raw[field], raw['OffPoss'], 100)
-        for zone, field in ZONES.items():
-            result[f'{zone} FGA per 100 Possessions{label}'] = ratio(raw[field + 'FGA'], raw['OffPoss'], 100)
-    return result
-
-
-def attach_volume(metrics, volume):
-    missing = set(VOLUME_STATS) - volume.keys()
-    if missing:
-        raise ValueError(f'Missing volume fields {sorted(missing)}')
-    on_off = {}
-    for status in ('On', 'Off'):
-        rates = {'Minutes': float(volume['FGA']['Minutes' + status])}
-        for suffix, possession, fga, fta in (
-            ('', 'OffPoss', 'FGA', 'FTA'),
-            (' - Defense', 'DefPoss', 'OpponentFGA', 'OpponentFTA'),
-        ):
-            poss = float(volume[possession][status])
-            field_goals = float(volume[fga][status])
-            threes = field_goals * metrics['3PAr' + suffix][status]
-            rates[f'2PA per 100 Possessions{suffix}'] = ratio(field_goals - threes, poss, 100)
-            rates[f'3PA per 100 Possessions{suffix}'] = ratio(threes, poss, 100)
-            rates[f'FTA per 100 Possessions{suffix}'] = ratio(float(volume[fta][status]), poss, 100)
-            for zone in ZONES:
-                frequency = metrics[f'{zone} Shot Frequency{suffix}'][status]
-                rates[f'{zone} FGA per 100 Possessions{suffix}'] = ratio(field_goals * frequency, poss, 100)
-        on_off[status] = rates
-    for metric, on in on_off['On'].items():
-        off = on_off['Off'][metric]
-        metrics[metric] = {'On': on, 'Off': off, 'On-Off': on - off if on is not None and off is not None else None}
-    return metrics
-
-
 def player_rows(key, metrics, league, team, previous):
     for metric, values in metrics.items():
         for status, value in values.items():
@@ -192,18 +133,8 @@ def save_parquet(rows, path):
 
 def build(season, output, workers, cache, rounds, fresh=False, raw_only=False):
     stints = pd.read_csv(DATA / 'career_backfill/career_stints.csv.gz').query('Season == @season')
-    assert not stints.empty and not stints.duplicated(KEYS).any()
-    definitions = read_metric_definitions(DATA / 'metric_definitions.csv')
-    expected = {row['metrics'] for row in definitions}
-    existing = pd.read_csv(DATA / 'player_league_master.csv', low_memory=False).query('Season == @season')
-    duplicate_values = existing.groupby(KEYS + ['metrics', 'Court Status']).PlayerValue.nunique(dropna=False)
-    if duplicate_values.gt(1).any():
-        raise ValueError('Conflicting player metrics in the existing master')
-    previous = {
-        key: {(metric, status): value for metric, status, value in
-              frame[['metrics', 'Court Status', 'PlayerValue']].itertuples(index=False, name=None)}
-        for key, frame in existing.groupby(KEYS)
-    }
+    if stints.empty or stints.duplicated(KEYS).any():
+        raise ValueError(f'Missing or duplicate stints for {season}')
     volume = {} if fresh else cache_volume(season)
     todo = list(stints[KEYS].itertuples(index=False, name=None))
     source_names = {}
@@ -218,20 +149,30 @@ def build(season, output, workers, cache, rounds, fresh=False, raw_only=False):
         for key in todo for stat in VOLUME_STATS
         if stat not in volume[key[1], key[3], source_names[key][0]]
     })
-    context_keys = [(season_type, side) for season_type in stints.SeasonType.unique()
-                    for side in ('Team', 'Opponent')]
-    player_keys = [key for key in todo if key not in previous]
-    print(season, 'stints', len(todo), 'player calls', len(player_keys),
-          'volume calls', len(missing_volume), 'context calls', len(context_keys), flush=True)
-    client = ApiClient(cache, attempts=3, timeout=35)
     errors, context, players, volume_results = {}, {}, {}, {}
-    jobs = [
-        ('context', context_keys, partial(fetch_context, client, season), context),
-        ('player', player_keys, partial(fetch_player, client, expected), players),
-        ('volume', missing_volume, partial(fetch_volume, cache / 'volume', season), volume_results),
-    ]
-    if raw_only:
-        jobs = jobs[-1:]
+    jobs = []
+    if not raw_only:
+        definitions = read_metric_definitions(DATA / 'metric_definitions.csv')
+        expected = {row['metrics'] for row in definitions}
+        existing = pd.read_csv(DATA / 'player_league_master.csv', low_memory=False).query('Season == @season')
+        duplicate_values = existing.groupby(KEYS + ['metrics', 'Court Status']).PlayerValue.nunique(dropna=False)
+        if duplicate_values.gt(1).any():
+            raise ValueError('Conflicting player metrics in the existing master')
+        previous = {
+            key: {(metric, status): value for metric, status, value in
+                  frame[['metrics', 'Court Status', 'PlayerValue']].itertuples(index=False, name=None)}
+            for key, frame in existing.groupby(KEYS)
+        }
+        context_keys = [(phase, side) for phase in stints.SeasonType.unique()
+                        for side in ('Team', 'Opponent')]
+        player_keys = [key for key in todo if key not in previous]
+        client = ApiClient(cache, attempts=3, timeout=35)
+        jobs.extend([
+            ('context', context_keys, partial(fetch_context, client, season), context),
+            ('player', player_keys, partial(fetch_player, client, expected), players),
+        ])
+    jobs.append(('volume', missing_volume, partial(fetch_volume, cache / 'volume', season), volume_results))
+    print(season, 'stints', len(todo), 'requests', {name: len(keys) for name, keys, *_ in jobs}, flush=True)
     for attempt in range(rounds):
         for category, keys, function, results in jobs:
             run_tasks([key for key in keys if key not in results], function, results, errors, category, workers)
@@ -304,7 +245,7 @@ def build(season, output, workers, cache, rounds, fresh=False, raw_only=False):
     save_parquet(league_rows, output / 'league_metrics.parquet')
     pd.DataFrame(missing_stints, columns=KEYS+['Missing']).to_csv(output / 'missing_stints.csv', index=False)
     report = dict(season=season, expected_stints=len(todo), completed_stints=len(todo)-len(missing_stints),
-                  expected_metrics=len(expected) + 16, failed_requests=len(errors), failures=[
+                  expected_metrics=len(career_metrics(expected)), failed_requests=len(errors), failures=[
                       dict(category=category, key=task, error=error)
                       for (category, task), error in sorted(errors.items())])
     (output / 'manifest.json').write_text(json.dumps(report, indent=2)+'\n')
@@ -312,10 +253,6 @@ def build(season, output, workers, cache, rounds, fresh=False, raw_only=False):
     if errors or missing_stints:
         raise SystemExit(1)
 
-
-by_metric = {
-    row['metrics']: row for row in read_metric_definitions(DATA / 'metric_definitions.csv')
-}
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)

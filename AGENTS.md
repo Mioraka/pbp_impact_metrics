@@ -1,5 +1,7 @@
 # NBA research in PBP Impact Stats
 
+For code changes, start with the [architecture and workflow guide](docs/architecture.md). Keep batch formulas in `scripts/models/` and preserve published labels, CLI paths and phase-specific denominators.
+
 ## Research source priority
 
 Use tracked repository data and verified repository releases first. For gaps,

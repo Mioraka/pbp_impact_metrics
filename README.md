@@ -1,5 +1,7 @@
 # PBP Impact Stats
 
+[Architecture, model definitions and recovery](docs/architecture.md) · [Workflow inventory](#workflows)
+
 [Expected shooting free throws (M1.6)](docs/expected-shooting-fta.md) · [Recorded shooting FTA](docs/analysis-hub.md#persistent-shooting-free-throws)
 
 [High Pressure Scoring Analysis — GPT quick start](docs/pressure-start.md) covers historical release access, tracked current-season data, coverage checks and approved fallbacks.
@@ -22,12 +24,14 @@ Use the **tracked master** for daily regular-season comparisons, the **career ar
 Run from the repository root with Python 3.12 in a virtual environment.
 
 ```bash
-python -m pip install -r requirements-analysis.txt
+python -m pip install -r requirements-analysis.txt -r requirements-possessions.txt
 python -m unittest discover -v
 python scripts/check_data.py
+python scripts/coverage_refresh.py verify
+python scripts/audit_playoffs.py
 ```
 
-The tests include the legacy collectors. The data check rebuilds the master in a temporary folder, compares the result with the published CSV, validates cached volume responses when available, checks career partition sizes and examines the NBA archives. It reads local files only. A passing check establishes internal consistency. Check dates separately for freshness.
+Full pressure replay requires the [verified historical release](docs/possessions.md). Without it, release-dependent tests skip. The tests include the legacy collectors. The data check rebuilds the master in a temporary folder, compares the result with the published CSV, validates cached volume responses when available, checks career partition sizes and examines the NBA archives. It reads local files only. A passing check establishes internal consistency. Check dates separately for freshness.
 
 ## Workflows
 
@@ -35,14 +39,25 @@ All times are scheduled start times. GitHub may start jobs later. Use **Actions 
 
 | Workflow | Trigger | Result |
 | --- | --- | --- |
-| [Daily master](.github/workflows/build-player-league-master.yml) | 07:00 Toronto, manual | Run [daily data](scripts/daily_data.py) for logs, [fantasy rankings](METRICS.md#nine-category-fantasy-rankings), ShotDetail, tracked master, league volume and award careers. See [freshness](data/freshness.json) |
+| [Daily master](.github/workflows/build-player-league-master.yml) | 07:00 Toronto, manual | Run [daily data](scripts/daily_data.py) for logs, [fantasy rankings](METRICS.md#nine-category-fantasy-rankings), ShotDetail, tracked master, league volume, award careers, rim events and canonical master. See [freshness](data/freshness.json) |
 | [NBA player tracking](.github/workflows/nba-tracking.yml) | Manual only | Current season only. Automatic refresh and historical retries are disabled |
 | [NBA play types](.github/workflows/nba-playtypes.yml) | 13:37 UTC, manual, selected PR checks | Update current player offense and fill missing historical partitions. PRs only validate |
 | [ESPN play-by-play](docs/disabled/refresh-espn-pbp.yml.disabled) | Disabled | Archived seasonal files, live supplement, shot zones and manifest to [Releases](https://github.com/Mioraka/pbp_impact_metrics/releases/tag/espn-nba-play-by-play) |
 | [NBA game logs](.github/workflows/refresh-player-game-logs.yml) | Daily via master, staged branch as fallback | Validate a prepared update and publish the player-game Parquet |
-| [Award careers](.github/workflows/backfill-award-careers.yml) | Manual | Build 27 season partitions, then publish after all jobs succeed |
+| [Award careers](.github/workflows/backfill-award-careers.yml) | Manual | Build all registered seasons, verify coverage and publish with the canonical master |
 | [2025–26 selections](.github/workflows/test-nba-awards-2025-26.yml) | Manual, path | Validate and publish 15 All-NBA and 10 All-Defensive selections |
-| [Award volume](.github/workflows/award-volume.yml) | Manual or workflow change | Backfill raw team counts for career stints in both phases |
+| [Award volume](.github/workflows/award-volume.yml) | Manual | Reuse the award workflow in volume-only mode for both phases |
+| [Canonical master](.github/workflows/canonical-master.yml) | Manual, path, selected PRs | Rebuild and validate the combined Parquet. PRs only validate |
+| [Analysis hub](.github/workflows/nba-hub.yml) | 13:35 UTC, manual, selected PRs | Historical tables, CDN artifacts and persistent shooting FTA partitions |
+| [Current possessions](.github/workflows/current-possessions.yml) | 13:35 UTC, manual, selected PRs | Sync current regular-season possessions and verify scoring |
+| [Pressure replay](.github/workflows/pressure.yml) | Manual, selected PRs | Verify the historical release and reproduce the scoring example |
+| [ESPN shot types](.github/workflows/current-shot-types.yml) | 12:25 UTC, manual, path | Maintain the separate ESPN shot classification |
+| [ShotDetail recovery](.github/workflows/shotdetail-events.yml) | Manual | Recover current event partitions |
+| [Continue volume](.github/workflows/continue-on-off-volume.yml) | Manual | Resume on/off volume collection |
+| [League volume](.github/workflows/fill-league-volume.yml) | Manual | Fill missing league-wide responses |
+| [Tracking checks](.github/workflows/tracking-live-check.yml) | Manual, workflow change | Test live report availability |
+| [Portrait previews](.github/workflows/anime-previews.yml) | Manual, path | Maintain legacy previews |
+| [Portrait snapshot](.github/workflows/anime-snapshot-20261218.yml) | Workflow change | Publish the dated portrait snapshot |
 | [Historical checkpoints](state/on_off_volume/README.md) | Manual verification | Check the frozen archive |
 | [Repository checks](.github/workflows/check-repository.yml) | PR, manual | Run all unit tests and local snapshot checks with read-only permissions |
 

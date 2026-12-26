@@ -23,7 +23,7 @@ jobs:
       - run: python scripts/check_data.py
       - run: python scripts/audit_playoffs.py
       - name: Compare frozen ESPN release to postseason game counts
-        if: github.event_name == 'workflow_dispatch' || github.head_ref == 'maintenance/unified-daily'
+        if: github.event_name == 'workflow_dispatch'
         env:
           GH_TOKEN: ${{ github.token }}
         run: python scripts/audit_espn_release.py
