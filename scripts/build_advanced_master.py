@@ -149,6 +149,10 @@ class ApiClient:
             try:
                 if os.getenv('PBP_INTERVAL'):
                     import feed_pacing
+                    from refresh_stats import count
+                    count('PBPStats requests')
+                    if attempt > 1:
+                        count('PBPStats request retries')
                     feed_pacing.before()
                 response = self.session().get(request_url, timeout=(15, self.timeout))
                 if os.getenv('PBP_INTERVAL'):

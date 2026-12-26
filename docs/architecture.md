@@ -54,7 +54,11 @@ Existing career partitions remain unchanged.
 | Rim events | Award careers |
 | Canonical master | Rim events and all preceding dependencies on that path |
 
-The runner executes steps in order and stages successful outputs individually.
+After any staged inputs are unpacked, game logs, ShotDetail and fantasy rankings
+run concurrently with the tracked master and league volume. Each group runs in
+order. Git staging and restoration share a lock. Both groups finish before the
+award, rim and canonical steps. PBPStats collectors share daily volume and
+advanced response caches and run sequentially to respect provider pacing.
 A failed step blocks its descendants. Successful siblings can still publish
 with the [freshness report](../data/freshness.json). Reuse applies within a
 single Actions run attempt. Staged recovery can also use a successful same-day

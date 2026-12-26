@@ -131,7 +131,39 @@ def save_parquet(rows, path):
         frame.to_parquet(path, index=False)
 
 
-def build(season, output, workers, cache, rounds, fresh=False, raw_only=False):
+def reusable_players(output, inputs, raw, expected, candidates):
+    """Reuse base values only when games and all six on/off volume rows agree."""
+    manifest = output / 'manifest.json'
+    values = output / 'player_on_off.parquet'
+    counts = output / 'raw_volume.parquet'
+    if not all(path.exists() for path in (manifest, values, counts)):
+        return {}
+    prior = json.loads(manifest.read_text()).get('team_inputs', {})
+    if inputs.get('definitions') != prior.get('definitions'):
+        return {}
+    eligible = {key for key in candidates if (team := f'{key[1]}/{key[3]}') in inputs
+                and prior.get(team) == inputs[team]}
+    if not eligible:
+        return {}
+    old = {key: frame for key, frame in pd.read_parquet(counts).groupby(KEYS)}
+
+    def ordered(frame):
+        return frame.sort_values('Stat').reset_index(drop=True)
+
+    unchanged = {key for key, frame in pd.DataFrame(raw).groupby(KEYS)
+                 if key in eligible and key in old and ordered(frame).equals(ordered(old[key]))}
+    result = {}
+    for key, frame in pd.read_parquet(values).groupby(KEYS):
+        if key not in unchanged or frame.duplicated(['Metric', 'CourtStatus']).any():
+            continue
+        lookup = frame.set_index(['Metric', 'CourtStatus']).Value.to_dict()
+        if all((m, status) in lookup for m in expected for status in STATUS_FIELDS):
+            result[key] = {m: {status: lookup[m, status] for status in STATUS_FIELDS}
+                           for m in sorted(expected)}
+    return result
+
+
+def build(season, output, workers, cache, rounds, fresh=False, raw_only=False, inputs=None):
     stints = pd.read_csv(DATA / 'career_backfill/career_stints.csv.gz').query('Season == @season')
     if stints.empty or stints.duplicated(KEYS).any():
         raise ValueError(f'Missing or duplicate stints for {season}')
@@ -166,11 +198,10 @@ def build(season, output, workers, cache, rounds, fresh=False, raw_only=False):
         context_keys = [(phase, side) for phase in stints.SeasonType.unique()
                         for side in ('Team', 'Opponent')]
         player_keys = [key for key in todo if key not in previous]
-        client = ApiClient(cache, attempts=3, timeout=35)
-        jobs.extend([
-            ('context', context_keys, partial(fetch_context, client, season), context),
-            ('player', player_keys, partial(fetch_player, client, expected), players),
-        ])
+        client = ApiClient(cache / 'advanced-cache' if fresh else cache, attempts=3, timeout=35)
+        jobs.append(('context', context_keys, partial(fetch_context, client, season), context))
+        if inputs is None:
+            jobs.append(('player', player_keys, partial(fetch_player, client, expected), players))
     jobs.append(('volume', missing_volume, partial(fetch_volume, cache / 'volume', season), volume_results))
     print(season, 'stints', len(todo), 'requests', {name: len(keys) for name, keys, *_ in jobs}, flush=True)
     for attempt in range(rounds):
@@ -195,6 +226,17 @@ def build(season, output, workers, cache, rounds, fresh=False, raw_only=False):
                     break
             else:
                 raise ValueError(f'Missing raw {key} {stat}: {errors}')
+    if inputs is not None and not raw_only:
+        players.update(reusable_players(output, inputs, raw, expected, player_keys))
+        print('Award player metrics reused', len(players), 'of', len(player_keys), flush=True)
+        from refresh_stats import count
+        for _ in players:
+            count('Award player requests avoided')
+        for attempt in range(rounds):
+            pending = [key for key in player_keys if key not in players]
+            if not pending:
+                break
+            run_tasks(pending, partial(fetch_player, client, expected), players, errors, 'player', workers)
     save_parquet(raw, output / 'raw_volume.parquet')
     if raw_only:
         return
@@ -248,8 +290,10 @@ def build(season, output, workers, cache, rounds, fresh=False, raw_only=False):
                   expected_metrics=len(career_metrics(expected)), failed_requests=len(errors), failures=[
                       dict(category=category, key=task, error=error)
                       for (category, task), error in sorted(errors.items())])
+    if inputs is not None and not errors and not missing_stints:
+        report['team_inputs'] = inputs
     (output / 'manifest.json').write_text(json.dumps(report, indent=2)+'\n')
-    print(json.dumps({k:v for k,v in report.items() if k != 'failures'}), flush=True)
+    print(json.dumps({k:v for k,v in report.items() if k not in ('failures', 'team_inputs')}), flush=True)
     if errors or missing_stints:
         raise SystemExit(1)
 

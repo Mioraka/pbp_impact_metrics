@@ -29,6 +29,8 @@ def after(code, headers):
         return
     with _lock:
         if code in (429,503):
+            from refresh_stats import count
+            count(f'PBPStats HTTP {code} pauses')
             value = headers.get('Retry-After') if headers else None
             try:
                 delay = float(value)

@@ -76,6 +76,9 @@ def get_payload(season: str, team: str, stat: str, timeout: int, attempts: int,
         try:
             payload = json.loads(saved.read_text(encoding="utf-8"))
             validate_payload(payload)
+            if os.getenv('DAILY_EVENT_LOG'):
+                from refresh_stats import count
+                count('Volume cache hits')
             return payload, 0, "cache"
         except (OSError, ValueError, json.JSONDecodeError):
             saved.unlink(missing_ok=True)
@@ -88,6 +91,10 @@ def get_payload(season: str, team: str, stat: str, timeout: int, attempts: int,
             request = Request(url, headers={"User-Agent": "pbp-impact-stats-volume/1.0", "Accept": "application/json"})
             if os.getenv('PBP_INTERVAL'):
                 import feed_pacing
+                from refresh_stats import count
+                count('PBPStats requests')
+                if attempt > 1:
+                    count('PBPStats request retries')
                 feed_pacing.before()
             with urlopen(request, timeout=timeout) as response:
                 if os.getenv('PBP_INTERVAL'):
@@ -220,6 +227,10 @@ def main():
                               "total_jobs": len(jobs),
                               "team_season_pairs": len(pairs), "stats_per_pair": list(STATS)}
                 write_progress(args.progress, checkpoint)
+                if os.getenv('DAILY_EVENT_LOG'):
+                    from refresh_stats import count
+                    for _ in failed:
+                        count('Volume batch retries')
                 time.sleep(wait_seconds)
             pending = failed
 

@@ -86,18 +86,27 @@ def request_logs(endpoint, params):
         except (KeyError, ValueError, IndexError, TypeError):
             cache.unlink()
     request = Request(f"{NBA_STATS}/{endpoint}?{query}", headers=HEADERS)
-    for attempt in range(4):
+    if __package__:
+        from .refresh_stats import count
+    else:
+        from refresh_stats import count
+    fast = os.getenv('NBA_FAST_FALLBACK') == '1' and os.getenv('NBA_LIVE_FALLBACK') == '1'
+    attempts = 2 if fast else 4
+    for attempt in range(attempts):
+        count('NBA Stats requests')
+        if attempt:
+            count('NBA Stats retries')
         try:
             if attempt % 2:
                 import requests
                 alternate = dict(params)
                 if endpoint in ('teamgamelogs','leaguegamelog'):
                     alternate.update(DateFrom='', DateTo='')
-                result = requests.get(f'{NBA_STATS}/{endpoint}',params=alternate,headers=HEADERS,timeout=60)
+                result = requests.get(f'{NBA_STATS}/{endpoint}',params=alternate,headers=HEADERS,timeout=15 if fast else 60)
                 result.raise_for_status()
                 payload = result.json()
             else:
-                with urlopen(request, timeout=35) as response:
+                with urlopen(request, timeout=10 if fast else 35) as response:
                     payload = json.load(response)
             wanted = {'leaguegamelog':'LeagueGameLog','teamgamelogs':'TeamGameLogs',
                       'shotchartdetail':'Shot_Chart_Detail'}[endpoint]
@@ -110,11 +119,12 @@ def request_logs(endpoint, params):
                 atomic_write(cache,lambda p:p.write_text(json.dumps(payload)))
             return payload
         except (URLError, TimeoutError, ValueError, OSError) as error:
-            if attempt == 3 or (
+            count('NBA Stats failed attempts')
+            if attempt == attempts - 1 or (
                 isinstance(error, HTTPError) and error.code < 500 and error.code != 429
             ):
                 raise RuntimeError(f"{endpoint} {params['Season']} {params['SeasonType']}: {error}") from error
-            sleep(3 * 2**attempt)
+            sleep(1 if fast else 3 * 2**attempt)
 
 
 def nba_date(value):
@@ -236,6 +246,8 @@ def refresh_player_game_logs(output, today, stage=None):
         if stage is not None or os.getenv("NBA_LIVE_FALLBACK") != "1":
             raise
         from live_fallback import missing
+        from refresh_stats import count
+        count('CDN fallback box scores')
         print("Using provisional CDN box scores:", exc, flush=True)
         previous = date_window(existing, start, today)
         rows = missing(season_label(season_start_year(today)), start, today,

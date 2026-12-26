@@ -1,4 +1,9 @@
 """Publish only successful datasets, recording failures in the freshness report."""
+from concurrent.futures import ThreadPoolExecutor
+from tempfile import TemporaryDirectory
+from threading import Lock
+from time import monotonic
+import refresh_stats
 import hashlib
 import json
 import os
@@ -22,7 +27,7 @@ LOG = DATA / 'nba_player_game_logs.parquet'
 ZONES = DATA / 'nba-shotdetail-player-season-shot-zones.csv'
 REPORT = DATA / 'freshness.json'
 
-# Steps run in dependency order. Independent siblings still publish on failure.
+# Each provider runs in dependency order. Independent siblings still publish on failure.
 DEPENDENCIES = {
     'game_logs': (),
     'shotdetail': ('game_logs',),
@@ -50,8 +55,12 @@ def start_step(states, name, attempt):
     return True
 
 
+_index_lock = Lock()
+
+
 def git(*args):
-    subprocess.run(['git', *args], check=True)
+    with _index_lock:
+        subprocess.run(['git', *args], check=True)
 
 
 def stamp():
@@ -87,17 +96,39 @@ def snapshot():
 
 
 def daily(cache):
+    started = monotonic()
+    states, durations = {}, {}
+    with TemporaryDirectory() as folder:
+        path = Path(folder) / 'events'
+        path.touch()
+        old = os.environ.get('DAILY_EVENT_LOG')
+        os.environ['DAILY_EVENT_LOG'] = str(path)
+        try:
+            _daily(cache, states, durations)
+        finally:
+            if old is None:
+                del os.environ['DAILY_EVENT_LOG']
+            else:
+                os.environ['DAILY_EVENT_LOG'] = old
+            refresh_stats.summary(path, durations, states, started)
+
+
+def _daily(cache, states, durations):
     season = current_season()
     report = json.loads(REPORT.read_text()) if REPORT.exists() else {}
-    states = report.setdefault('refresh', {})
+    states.update(report.get('refresh', {}))
+    report['refresh'] = states
     failures = []
     attempt = os.getenv('GITHUB_RUN_ID', '') + '-' + os.getenv('GITHUB_RUN_ATTEMPT', '')
     os.environ.setdefault('NBA_LIVE_FALLBACK','1')
+    os.environ.setdefault('NBA_FAST_FALLBACK', '1')
 
     def run(name, action, paths):
         if not start_step(states, name, attempt):
             return
         state = states[name]
+        started = monotonic()
+        print(f"Starting {name}", flush=True)
         try:
             result = action()
             extra = result if name == 'shotdetail' and result else []
@@ -114,7 +145,7 @@ def daily(cache):
                     if 'SOURCE' in frame:
                         state['provisional_games'].extend(sorted(frame.loc[frame.SOURCE.eq('nba_cdn'),'GAME_ID'].unique()))
             git('add','-f','--', *paths, *extra)
-        except Exception as exc:
+        except (Exception, SystemExit) as exc:
             traceback.print_exc()
             failures.append(name)
             state['error'] = str(exc)[:300]
@@ -124,24 +155,34 @@ def daily(cache):
             state.update(status='success', last_success=stamp())
             state.pop('error', None)
             state.pop('reason', None)
+        finally:
+            durations[name] = monotonic() - started
+            print(f"{name} {state['status']} in {durations[name]:.1f}s", flush=True)
 
-    if os.getenv('STAGED_INPUT'):
-        info = staged_feeds.unpack(Path(os.environ['STAGED_INPUT']),cache,LOG)
-        run('game_logs',lambda: staged_feeds.games(LOG,info),[LOG])
-        run('shotdetail',lambda: staged_feeds.zones(LOG,season),[ZONES])
-    else:
-        run('game_logs', lambda: subprocess.run([sys.executable, 'scripts/pull_player_game_logs.py',
-                                                 '--incremental'], check=True), [LOG])
-        run('shotdetail', shots, [ZONES])
-    # Recovery bundles can carry the same validated daily PBPStats checkpoints.
-    # Rebuild the tracked master from them when the scheduled job missed it.
-    master = states.get('master', {})
-    if (not os.getenv('STAGED_INPUT') or master.get('status') != 'success'
-            or master.get('last_success', '')[:10] != stamp()[:10]):
-        run('master', lambda: refresh(DATA, season, cache), [DATA / name for name in TRACKED_OUTPUTS])
-    run('fantasy_rankings', lambda: fantasy_rankings.refresh(LOG, season, fantasy_rankings.OUTPUT),
-        [fantasy_rankings.OUTPUT])
-    run('league_volume', lambda: refresh_league(season, cache), [RAW, STATUS])
+    staged = os.getenv('STAGED_INPUT')
+    if staged:
+        info = staged_feeds.unpack(Path(staged), cache, LOG)
+
+    def nba():
+        if staged:
+            run('game_logs', lambda: staged_feeds.games(LOG, info), [LOG])
+            run('shotdetail', lambda: staged_feeds.zones(LOG, season), [ZONES])
+        else:
+            run('game_logs', lambda: subprocess.run(
+                [sys.executable, 'scripts/pull_player_game_logs.py', '--incremental'], check=True), [LOG])
+            run('shotdetail', shots, [ZONES])
+        run('fantasy_rankings', lambda: fantasy_rankings.refresh(LOG, season, fantasy_rankings.OUTPUT),
+            [fantasy_rankings.OUTPUT])
+
+    # One lane per provider. Only the main thread runs PBPStats collectors.
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        pending = pool.submit(nba)
+        master = states.get('master', {})
+        if (not staged or master.get('status') != 'success'
+                or master.get('last_success', '')[:10] != stamp()[:10]):
+            run('master', lambda: refresh(DATA, season, cache), [DATA / name for name in TRACKED_OUTPUTS])
+        run('league_volume', lambda: refresh_league(season, cache), [RAW, STATUS])
+        pending.result()
     run('award_careers', lambda: current(cache), [CAREERS, DATA/'career_backfill/career_stints.csv.gz'])
     run('rim_events', lambda: subprocess.run(
         [sys.executable, 'scripts/refresh_rim.py'], check=True),

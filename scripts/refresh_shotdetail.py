@@ -142,6 +142,8 @@ def main():
         except RuntimeError as exc:
             if os.getenv('NBA_LIVE_FALLBACK') != '1':
                 raise
+            from refresh_stats import count
+            count('CDN fallback shot events')
             print('Using provisional CDN events:', exc, flush=True)
             frames.extend(live_window(path, group, needed.copy()))
         shots = pd.concat(frames, ignore_index=True).sort_values(['GAME_ID','GAME_EVENT_ID'])
