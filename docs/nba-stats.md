@@ -63,13 +63,23 @@ python scripts/pull_playtypes.py --rebuild   # fetch all seasons again
 python -m unittest discover -s tests -p test_playtypes.py
 ```
 
-The **NBA player play types** GitHub Actions workflow runs at 13:37 UTC
-daily and supports manual runs on main. Enable the rebuild input for a
-historical correction. A fresh archive requires 22 requests per completed
+The **NBA player play types** GitHub Actions workflow supports manual runs
+on main only; scheduled collection is handled by ChatGPT with the verified
+archive backfilled to this repository. The four player tracking reports
+(Drives, Passing, PullUpShot and CatchShoot) use the same daily ChatGPT
+collection; their Actions workflow also remains manual-only. Neither feed is
+fetched by the daily master workflow. The daily ChatGPT job collects the
+current season's regular season and playoff partitions when available. Its
+`data/dot_ingestion_manifest.json` records per-partition collection dates,
+row counts, totals and checksums; the existing `data/player_tracking/current_manifest.csv`
+remains the tracking manifest. Enable the manual play-type rebuild input for
+a historical correction. A fresh archive requires 22 requests per completed
 season. The Toronto season rolls over in October. Normally the job makes
 11 requests for the current regular season, adding 11 playoff requests
-from April through September. The first run after rollover also fills
-any missing historical partitions.
+from April through September. The first manual run after rollover also fills
+any missing historical partitions. For scheduled collection, preserve historical
+partitions unless correcting a verified gap and record the actual successful
+collection date, source, coverage and failed partitions.
 
 The script calls NBA Stats `synergyplaytypes` with LeagueID=00, PlayerOrTeam=P,
 TypeGrouping=offensive and PerMode=Totals. Each request selects a season,
