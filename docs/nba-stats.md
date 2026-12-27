@@ -68,8 +68,12 @@ on main only; scheduled collection is handled by ChatGPT with the verified
 archive backfilled to this repository. The four player tracking reports
 (Drives, Passing, PullUpShot and CatchShoot) use the same daily ChatGPT
 collection; their Actions workflow also remains manual-only. Neither feed is
-fetched by the daily master workflow. Enable the manual play-type rebuild
-input for a historical correction. A fresh archive requires 22 requests per completed
+fetched by the daily master workflow. The daily ChatGPT job collects the
+current season's regular season and playoff partitions when available. Its
+`data/dot_ingestion_manifest.json` records per-partition collection dates,
+row counts, totals and checksums; the existing `data/player_tracking/current_manifest.csv`
+remains the tracking manifest. Enable the manual play-type rebuild input for
+a historical correction. A fresh archive requires 22 requests per completed
 season. The Toronto season rolls over in October. Normally the job makes
 11 requests for the current regular season, adding 11 playoff requests
 from April through September. The first manual run after rollover also fills
